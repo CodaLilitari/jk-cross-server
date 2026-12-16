@@ -16,7 +16,7 @@ The source and the three original PR branches are available on [GitHub](https://
 
 ## Current release
 
-JK Cross Server 0.5.0-dev and Adjoin Arena's `main` carry **Candidate v170**: the MotS ledge, carbonite and Scout fixes of v169, the no-Force cliff and ship navigation of v170, and the locomotion fixes from the native JK Zone tests. Both packaged bot engines match their v170 receipts ([native](../native/v170-stock-build.json), [JKWeb](../web_bots/candidate/unified-v170-wasm.json)). The [changelog](../CHANGELOG.md) has the details.
+JK Cross Server 0.5.0-dev and Adjoin Arena's `main` (`07f5186`) carry **Candidate v170**: the MotS ledge, carbonite and Scout fixes of v169, the no-Force cliff and ship navigation of v170, the locomotion fixes from the native JK Zone tests, and the `9c2eff30` CTF cognizance, spawn-slot cap, and Stage-4 late-join fixes in the native JK Zone patch. Both packaged bot engines match their v170 receipts ([native](../native/v170-stock-build.json), [JKWeb](../web_bots/candidate/unified-v170-wasm.json)). [Changes by release](../CHANGELOG.md) · [Candidates v153 to v168](CANDIDATES_V153_V168.md) · [Candidates v169 and v170](CANDIDATES_V169_V170.md) · [Guide to the documentation](README.md)
 
 Adjoin Arena 0.7.5 packages **Candidate v168** of the bots as two builds of one controller: the native Linux client `bin/bots-linux-x86_64/jk-bot-competitive` and the JKWeb engine in `bin/bots-jkweb`. The native server and bot clients are built from upstream OpenJKDF2 at `b724b7f5`. The JKWeb engine is built from Tristamus's `web-mp` branch at `2bc6a33b`, the revision JediKnight.Zone was serving as kit 265 when the engines were synchronised. [Changes by release](../CHANGELOG.md) · [Candidates v153 to v168](CANDIDATES_V153_V168.md) · [Guide to the documentation](README.md)
 
@@ -28,6 +28,8 @@ Adjoin Arena 0.7.5 packages **Candidate v168** of the bots as two builds of one 
 | Saber Battle X rooms (SBX-JK v31 with SBX Dual Sabers): stances, saber colours and SBX movement | 0.7.4, extended in 0.7.5 | [Mods and Saber Battle X rooms](../web_bots/README.md#mods-and-saber-battle-x-rooms) |
 | Hosting and joining rooms that run one mod or several | 0.7.4 | [Mods and Saber Battle X rooms](../web_bots/README.md#mods-and-saber-battle-x-rooms) |
 | Engines rebased onto current upstream JKWeb and OpenJKDF2 | 0.7.5 | [JKWeb build](../web_bots/README.md#build-and-relink) · [native build](../native/README.md) |
+| Candidate v169/v170: MotS ledge/carbonite/Scout fixes, BGJ No-Force cliff/ship jumps, and Always-Run locomotion QA | 0.5.0-dev (`main`) | [Candidates v169 and v170](CANDIDATES_V169_V170.md) |
+| Native `-headless` JKZone bot stack (`bots.jkzone` on `OpenJKDF2-MotS-Fixes`): Free Demo Room, 60 Hz pacing, direct WebRTC, cross-episode playlists, CTF cognizance, no Chromium/Xvfb | 0.5.0-dev (`main`) | [Native headless JKZone launcher](../bots/README.md#native-headless-jkzone-launcher-botsjkzone) · [Native JKZone build](../native/README.md#native-headless-jkzone-build-openjkdf2-mots-fixes) |
 
 The sections below record the experiments and the inherited server documentation in the order they were written. Each result belongs to the build it names.
 

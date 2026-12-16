@@ -8,9 +8,11 @@ players use their existing clients; the bots consume ordinary player slots.
 
 This extension adds managed rosters, live combat rules, legal Force character
 builds, weapon and pickup decisions, and stock CTF objectives. The packaged
-client is `bin/bots-linux-x86_64/jk-bot-competitive`, currently Candidate v168;
-its [build receipt](../native/v168-stock-build.json) names the patch and the
-executable. The same controller runs in the [JKWeb engine](../web_bots/README.md).
+client is `bin/bots-linux-x86_64/jk-bot-competitive`, currently Candidate v170;
+its [build receipt](../native/v170-stock-build.json) names the patch and the
+executable. The same controller runs in the [JKWeb engine](../web_bots/README.md)
+and in the native `-headless` [JKZone launcher](#native-headless-jkzone-launcher-botsjkzone)
+(`python3 -m bots.jkzone`).
 Changes since the evidence below was gathered are listed in the
 [changelog](../CHANGELOG.md) and the [candidate records](../docs/README.md#candidate-records).
 
@@ -374,6 +376,76 @@ and its own Xvfb, if needed, and leaves the running server and unrelated
 processes alone. If a component exits, a join is rejected, or a bot has not
 joined after 90 seconds, it stops its own roster and returns failure. A bounded
 run that ends before all bots join also returns failure.
+
+## Native headless JKZone launcher (`bots.jkzone`)
+
+`python3 -m bots.jkzone` hosts or joins JediKnight.Zone (or private WSRelay)
+rooms directly with native `-headless` `OpenJKDF2-MotS-Fixes` bot processes
+built from `native/candidate/bot-jkzone-mots-fixes-v170.patch` (see
+[Native headless JKZone build](../native/README.md#native-headless-jkzone-build-openjkdf2-mots-fixes)).
+It requires no Chromium, Xvfb, or GPU, uses `libdatachannel` direct WebRTC links
+by default (`--direct` / `--no-direct`), and reads/writes `navigation_memory.py`
+directly on local disk (`--nav-memory` / `--no-nav-memory`).
+
+Two subcommands are provided: `host` (1 host bot plus 0 or more joining bots)
+and `join` (1 or more joining bots entering an existing room by `--room-id` or
+exact `--room-name`).
+
+```sh
+# Host a public JK1 CTF room with 4 bots on a custom episode
+python3 -m bots.jkzone host \
+  --engine /path/to/openjkdf2 --data /path/to/jk1-data \
+  --runtime /path/to/bot-runs --public-room \
+  --room-name "CTF_NF_Guns" --game jk1 --mode nf-ctf \
+  --episode-gob /path/to/episode.gob --episode EpisodeName --map map.jkl \
+  --playlist EpisodeName:map.jkl --cycle-maps --score-limit 100 \
+  --hit-rules hit-what-you-see --hit-reach 300 --tick-rate 16 \
+  --max-players 10 --host-seat boba --seats jan,yun,greedo \
+  --seat-teams boba=1,jan=2,yun=1,greedo=2
+
+# Host a Free Demo Room match (uses jk1mpdem.gob)
+python3 -m bots.jkzone host \
+  --engine /path/to/openjkdf2 --data /path/to/demo-data \
+  --runtime /path/to/bot-runs --demo --public-room \
+  --room-name "Demo_NF_Guns" --game jk1 --mode nf-guns \
+  --host-seat boba --seats jan,lily,t800
+
+# Join an existing room by ID
+python3 -m bots.jkzone join \
+  --engine /path/to/openjkdf2 --data /path/to/jk1-data \
+  --runtime /path/to/bot-runs --room-id 42 --seats boba,jan
+```
+
+Key options:
+
+- `--game {jk1,mots}` (plus `auto` on `join`) and `--mode` (`ff-guns`,
+  `nf-guns`, `ff-sabers`, `nf-sabers`, `ctf`, `nf-ctf` for JK1;
+  `personalities`, `ranked-jedi`, `sabers`, `ktfy`, `ctf` for MotS).
+- `--demo` enables Free Demo Room mode (`-jkzoneDemo` /
+  `OPENJKDF2_JKZONE_DEMO=1`).
+- Custom content and mods: repeatable `--episode-gob`, `--model-gob`,
+  `--mod-pack`, `--mod-dir`, `--mod-gobs` (highest priority first),
+  `--mod-name`, `--sbx {auto,on,off}`, `--sbx-style`, `--sbx-styles`,
+  `--saber-colors`, `--red-sabers`, `--personalities`, and `--seat-teams`.
+- Host room controls: `--room-name`, `--max-players`, `--episode`, `--map`,
+  `--playlist`, `--cycle-maps`, `--score-limit`, `--time-limit`,
+  `--hit-rules {classic,hit-what-you-see}`, `--hit-reach`, `--tick-rate`,
+  `--password`, and `--public-room`.
+- Lifecycle and diagnostics: `--seconds` (`0` runs until `SIGINT`/`SIGTERM`),
+  `--join-timeout`, `--stagger`, `--stats-interval` (periodic `/proc` RSS and
+  CPU sampling), and `--keep-staged`.
+
+In the 60 Hz headless benchmark recorded in
+[`native/jkzone-mots-fixes-v170-build.json`](../native/jkzone-mots-fixes-v170-build.json),
+four native headless bots on `jk1mpdem:m4.jkl` used `26.7%` total CPU and
+`1079.7 MiB` mean RSS across four processes at steady `0.017 s` frame cadence
+(`0` initial WebRTC timeouts).
+
+Local launcher tests and the mock JKZone relay/spectator harness:
+
+```sh
+python3 -m unittest tests.test_native_jkzone_launcher -v
+```
 
 ## Tactics and the coach
 

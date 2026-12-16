@@ -19,7 +19,7 @@ Open the printed `page` URL in the browser. Use **Open engine credential** to se
 
 Choose `lily`, `red`, `lilivane`, `biddy`, `t800`, or `crownbraid` for the six identities from the JHS recording. The room launcher also offers `boba`, `jan`, and `yun`, and the Mysteries of the Sith specialists listed under [MotS rooms](#mysteries-of-the-sith-mots-rooms). For an unmodified host, these identities use stock appearances. For example, `--seat red` appears as `Bot_Red` with the stock Mandalorian model. The bot joins the selected room as a player, using the rank advertised by the host. Add `--sabers-only` to restrict its weapon choices. For a room using a custom map, supply its matching installed episode or add `--episode-gob "/path/to/episode.gob"`. The launcher checks the GOB name and the advertised JKL. The browser uses this project's WebAssembly controller. The pickup-versus-fight weights and the mapped JHS entrance described in the native arena studies run in the native client.
 
-This path supports open, full-game Jedi Knight and Mysteries of the Sith rooms on the Zone's WSRelay netcode 2. The room list explains exclusions such as a full session or a password. A room that runs a host mod is listed as unavailable until you supply the same mod; see [Mods and Saber Battle X rooms](#mods-and-saber-battle-x-rooms). Demo and Imperial Network Protocol sessions use different game or connection paths. The player reads their own game assets locally. For testing on your own relay, append `--relay ws://127.0.0.1:PORT/relay` to both commands. [JediKnight.Zone game rooms](https://jediknight.zone/) · [Upstream lobby protocol and deployment](https://github.com/tristamus/jkdf2mp-bb-server/blob/main/cloudflare/README.md)
+This path supports open, full-game Jedi Knight and Mysteries of the Sith rooms on the Zone's WSRelay netcode 2. The room list explains exclusions such as a full session or a password. A room that runs a host mod is listed as unavailable until you supply the same mod; see [Mods and Saber Battle X rooms](#mods-and-saber-battle-x-rooms). Demo and Imperial Network Protocol sessions use different game or connection paths; for headless Linux hosting or joining without Chromium/Xvfb (including Free Demo Room matches via `--demo`), see the [native headless JKZone launcher](../bots/README.md#native-headless-jkzone-launcher-botsjkzone). The player reads their own game assets locally. For testing on your own relay, append `--relay ws://127.0.0.1:PORT/relay` to both commands. [JediKnight.Zone game rooms](https://jediknight.zone/) · [Upstream lobby protocol and deployment](https://github.com/tristamus/jkdf2mp-bb-server/blob/main/cloudflare/README.md)
 
 We checked public room discovery against JediKnight.Zone. We tested joining and moving on a local copy of its relay with the unmodified deployed browser client hosting Nar Shaddaa Loading Terminal. The host and bot appeared together on the stock scoreboard. The public lobby had no advertised games at the time of the discovery check. [Host’s Player Scores screen](../docs/images/jkweb-stock-host-scoreboard.png) · [Match evidence](../qa/adjoin-arena-jkzone-join.json)
 
@@ -436,10 +436,10 @@ checks out the exact pin, applies the [ordered source overlays](engine_patches.p
 base build. Original game assets are not included.
 
 The engine packaged in `bin/bots-jkweb` is the current candidate, one step
-beyond the base build. `web_bots/candidate/build_unified_v168.py` checks
+beyond the base build. `web_bots/candidate/build_unified_v170.py` checks
 `engine-relink.tar.gz` against `BUILD.json`, applies
-`candidate/unified-v168.patch`, recompiles the changed objects and relinks.
-Its receipt, [unified-v168-wasm.json](candidate/unified-v168-wasm.json),
+`candidate/unified-v170.patch`, recompiles the changed objects and relinks.
+Its receipt, [unified-v170-wasm.json](candidate/unified-v170-wasm.json),
 carries the hashes of the packaged `openjkdf2.js` and `openjkdf2.wasm`. The
 artifact hashes in `BUILD.json` are those of the base build and differ from
 the packaged files for that reason. Earlier candidates keep their own

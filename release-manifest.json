@@ -14,7 +14,7 @@
     },
     "CHANGELOG.md": {
       "mode": 420,
-      "sha256": "f831259a43c914b81fb9b6b9fc608e47c928f5126d0127086703d90a857689b2"
+      "sha256": "3860bfbd4c210c451857cb07362fe8201e51defa15fe801a50c98bf958cc60d1"
     },
     "LICENSE": {
       "mode": 420,
@@ -22,7 +22,7 @@
     },
     "NOTICE.md": {
       "mode": 420,
-      "sha256": "9abc261f3eeae5d69928b052d837ec07d457106959982d4d0ee9e47e9fbd62c2"
+      "sha256": "f9294f6eb88aa4fd1ad809a8e2467370d1fd6c36a9f64f7e82548b2e0cc8ab4f"
     },
     "PR4.md": {
       "mode": 420,
@@ -30,7 +30,7 @@
     },
     "README.md": {
       "mode": 420,
-      "sha256": "4e9df5c2121977319937ddeb3bfc069c6830238cf2e1b0667fcd22f1edf83150"
+      "sha256": "2ce7052e2d997889a893fde522ee61fc88f61720014d384d2f3422a2aa058544"
     },
     "Start-Server.command": {
       "mode": 493,
@@ -82,7 +82,7 @@
     },
     "bots/README.md": {
       "mode": 420,
-      "sha256": "b66ee73a520e6d71e7a22f9eb84ae3878a526a9fec355e1d53b7dfc6b661f9e0"
+      "sha256": "acad4da3c00fc99878ebd70840fe9d4dee261334559474a326e6ffafdcd0f8d1"
     },
     "bots/SOURCES.json": {
       "mode": 420,
@@ -358,11 +358,11 @@
     },
     "docs/ADJOIN_ARENA.md": {
       "mode": 420,
-      "sha256": "5a260e92d74662b058235beaa1c3ff9ae340be6e2f03003b9a9dd29e08296b48"
+      "sha256": "ed426f5b61396bd7032fdd088c5ed04e381298b600c86368af971252a2605ff2"
     },
     "docs/ARCHITECTURE.md": {
       "mode": 420,
-      "sha256": "5bf9283d4cdc6b8f42ea980f2736115b492db80f9446b3b3443b903b20b7f595"
+      "sha256": "6c78fe01b9df1d1a6978d37214a6df306563b848241b6b4748eb26bd175afa6b"
     },
     "docs/BOTS_BEHAVIOR.md": {
       "mode": 420,
@@ -391,6 +391,10 @@
     "docs/CANDIDATES_V153_V168.md": {
       "mode": 420,
       "sha256": "90d9643b4bbb3fe91fb5f97605e2bd65ce7dcf1754456a4e5033243a600c8250"
+    },
+    "docs/CANDIDATES_V169_V170.md": {
+      "mode": 420,
+      "sha256": "9998d65e5dfc90b5490c580069dfcb376603877a4d4b64e65e6f0b42bb4a15e7"
     },
     "docs/CANDIDATE_V140.md": {
       "mode": 420,
@@ -514,7 +518,7 @@
     },
     "docs/README.md": {
       "mode": 420,
-      "sha256": "6ec34685471561c59c44f70ded38c9f1a0cea0087d7d198b2f50a1feb6d385b0"
+      "sha256": "188dd2dd2ab0f5ea6a39b31f43fb4ad20b9ef3d1b9afce043c9d6d30fcdcee2b"
     },
     "docs/RED_DECISION_EXPERIMENT.md": {
       "mode": 420,
@@ -970,7 +974,7 @@
     },
     "native/README.md": {
       "mode": 420,
-      "sha256": "1be4783c57607b532137c7f46fb2e15305c0a3d236ecc46b4ead3aa9489640c7"
+      "sha256": "45f1111bbdd440267dc79eef2323bb3050674a975b5d57ff6b9f7f3941faaa48"
     },
     "native/arena_pace.c": {
       "mode": 420,
@@ -1062,7 +1066,7 @@
     },
     "native/candidate/bot-jkzone-mots-fixes-v170.patch": {
       "mode": 420,
-      "sha256": "c933944845f87cd7a526fbbef6eff3328be6da92d51e505148c82e9a431fd9ea"
+      "sha256": "b408c7f79fefa3e766380018e8d8c363d80dc79ebf662fba08ac465f352f933d"
     },
     "native/candidate/candidate-v125.patch": {
       "mode": 420,
@@ -1230,7 +1234,7 @@
     },
     "native/jkzone-mots-fixes-v170-build.json": {
       "mode": 420,
-      "sha256": "d54bf9b3a8cd2a5268f0dd07850390f21b2ed0b4800e4071b9d35e24b3e86ce7"
+      "sha256": "357aff75f4eb68419d1f5392c874fcccfa783b979df3c14fea4338e1e5b7636f"
     },
     "native/navigation-memory.patch": {
       "mode": 420,
@@ -3898,7 +3902,7 @@
     },
     "web_bots/README.md": {
       "mode": 420,
-      "sha256": "e0118d6d673ba1452ba59dc854f46781802c2d300cb56427f7d2511aee84f24d"
+      "sha256": "e7e0fd866d99b1a18af6885c303452db3ef6c151379e3874c79346819765463e"
     },
     "web_bots/bot-tactics-web.patch": {
       "mode": 420,

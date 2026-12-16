@@ -29,10 +29,10 @@ index ea373e3d..49630398 100644
      endif()
 diff --git a/src/AI/jkBot.c b/src/AI/jkBot.c
 new file mode 100644
-index 00000000..cedd87cc
+index 00000000..1181b4a3
 --- /dev/null
 +++ b/src/AI/jkBot.c
-@@ -0,0 +1,5082 @@
+@@ -0,0 +1,5152 @@
 +/*
 + * Ordinary-client multiplayer bot input driver, reconstructed October 2026.
 + * Copyright (C) OpenJKDF2 contributors.
@@ -246,6 +246,7 @@ index 00000000..cedd87cc
 +static rdVector3 Bot_Mix(rdVector3 a, rdVector3 b, flex_t t)
 +{ rdVector3 v={a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,a.z+(b.z-a.z)*t}; return v; }
 +static int Bot_CtfOpponent(SithThing *self,int slot);
++static int Bot_HasHeavierGun(SithThing *self);
 +static void Bot_NoteEnemySeen(int slot, rdVector3 pos, int visual);
 +static int botMidairFireCommit=1;
 +static int botTrapBaitBias=1;
@@ -921,8 +922,16 @@ index 00000000..cedd87cc
 +            SithThing *t=jkPlayer_playerInfos[i].pLocalPlayer;
 +            if (!Bot_CanAcquire(self,t)) continue;
 +            flex_t d=Bot_Distance(t->position,self->position);
-+            flex_t carrierWeight=(Main_bMotsCompat && nav.ktfy) ? 0.22f : 0.40f;
-+            flex_t score=d*(t==target ? 0.65f : 1.0f)*(Bot_ObjectiveCarrier(t) ? carrierWeight : 1.0f)*(Bot_Disarmed(t) ? 0.55f : 1.0f);
++            int isCarrier=Bot_ObjectiveCarrier(t);
++            flex_t carrierWeight=(Main_bMotsCompat && nav.ktfy) ? 0.22f : (nav.ctf ? 0.10f : 0.40f);
++            flex_t score=d*(t==target ? 0.65f : 1.0f)*(isCarrier ? carrierWeight : 1.0f)*(Bot_Disarmed(t) ? 0.55f : 1.0f);
++            if (nav.ctf && !isCarrier && self->actorParams.pPlayer &&
++                self->actorParams.pPlayer->teamNum>=1 && self->actorParams.pPlayer->teamNum<=2) {
++                SithThing *ownBase=Bot_NavThing(nav.base[self->actorParams.pPlayer->teamNum-1]);
++                if (ownBase && Bot_Horizontal(Bot_Sub(t->position,ownBase->position))<8.5f &&
++                    fabsf(t->position.z-ownBase->position.z)<6.5f)
++                    score*=0.45f;
++            }
 +            if (Main_bMotsCompat && Bot_MotsTargetFrozen(t)) score*=0.18f;
 +            if (companion.policy.mode && companion.policy.net==jkPlayer_playerInfos[i].playerNetId &&
 +                companion.policy.guid==t->guid && companion.policy.signature==t->signature) score*=0.45f;
@@ -1364,7 +1373,11 @@ index 00000000..cedd87cc
 +        SithSector *sector;
 +        p.z=previous.z+0.04f;
 +        int haveFloor=Bot_Floor(p,hint,floorProbe,&floor,&sector);
-+        if (!haveFloor) haveFloor=Bot_StandingLiftFloor(self,p,&floor,&sector);
++        rdVector3 liftFloor; SithSector *liftSec=NULL;
++        if (Bot_StandingLiftFloor(self,p,&liftFloor,&liftSec) &&
++            (!haveFloor || liftFloor.z>floor.z)) {
++            floor=liftFloor; sector=liftSec; haveFloor=1;
++        }
 +        if (!haveFloor || p.z-floor.z>(Main_bMotsCompat ? 0.36f : 0.035f)) {
 +            rdVector3 brFloor; SithSector *brSec=NULL;
 +            if (Bot_DoorPocketBridge(p,hint,&brFloor,&brSec)) {
@@ -3542,6 +3555,14 @@ index 00000000..cedd87cc
 +        }
 +        if (!sameLvlTop) teacherPickup=0;
 +    }
++    /* When intercepting our stolen flag and already point-blank on the actual
++       carrier with LOS, let close-quarters combat finish them cleanly instead of
++       running past them; against non-carriers stay locked on the intercept route! */
++    if (nav.ctf && nav.objective==BOT_OBJECTIVE_INTERCEPT && Bot_ObjectiveCarrier(target) &&
++        distance<2.2f && bot.nextRecovery<=0 && !Bot_NavigationWaiting(self) &&
++        nav.combatJumpUntil<=bot.now && !nav.seekingSurface) {
++        urgent=0;
++    }
 +    /* Head 3 (carrier_evade_sprint): when loaded and carrying the CTF flag,
 +       allow the policy to turn and duel a close pursuer (act==0) instead of
 +       blindly sprinting past them when distance < 1.25. */
@@ -3553,7 +3574,17 @@ index 00000000..cedd87cc
 +    if (urgent) Bot_Navigate(self);
 +    int routed=urgent;
 +    int needGunRoute=0;
-+    if (!urgent) {
++    /* CTF run-and-gun: once armed with a real weapon and healthy, keep moving
++       along CAPTURE/DEFEND routes while trading mid/long-range shots against
++       non-carriers instead of stalling out in midfield skirmishes. */
++    if (!routed && nav.ctf && !carrying && !Bot_ObjectiveCarrier(target) &&
++        (nav.objective==BOT_OBJECTIVE_CAPTURE || nav.objective==BOT_OBJECTIVE_DEFEND) &&
++        (Bot_HasHeavierGun(self) || bot.sabersOnly) && self->actorParams.health>=45.0f &&
++        distance>3.2f && bot.nNodes>0) {
++        Bot_Navigate(self);
++        routed=(bot.goal>=0 || bot.routeAim);
++    }
++    if (!urgent && !routed) {
 +        int flatGunBreak=Bot_MotsNeedFlatGunBreakout(self,target);
 +        needGunRoute=Main_bMotsCompat && !bot.sabersOnly && !carrying && !Bot_HasHeavierGun(self) &&
 +            ((fabsf(d.z)>0.35f && (melee || !Bot_HasWeapon(self,weapon) || weapon==JKBM_BRYAR)) ||
@@ -4684,38 +4715,57 @@ index 00000000..cedd87cc
 +    Bot_SbxResetState();
 +#endif
 +    companion.identified=0;
++    companion.heardAt=0; companion.heardKind=0;
++    companion.hasPursuit=0; companion.pursuitTime=0;
 +    Companion_ResetPlan();
-+    Red_Marker("BOT_RED_JOIN"); red.live=0;
++    Red_Marker("BOT_RED_JOIN"); red.live=0; redV2.nextLogAt=0;
 +    bot.joined=1; bot.world=NULL; bot.now=bot.nextForceTrace=bot.nextSpeedProbe=0;
++    bot.frameSmooth=0;
 +    bot.tracedFireMode=-1; bot.nextFireTrace=0; bot.nextLog=10.0f;
 +    bot.nextBehavior=tactics.nextFile=tactics.lockedUntil=0;
 +    bot.boostedAt=0; memset(&bot.confine,0,sizeof(bot.confine));
 +    bot.targetSlot=-1; bot.goal=-1; bot.routeCount=bot.routePos=0;
 +    bot.wasDead=0; bot.nextScan=bot.nextPlan=bot.nextSelect=0;
-+    bot.forceBin=bot.forceTarget=bot.forceEffectBin=bot.forceEffectTarget=-1; bot.nextForce=bot.forceStart=bot.forceUntil=0; bot.forceJumpTap=bot.forceJumpTrade=0;
++    bot.nextJump=bot.nextUse=0;
++    bot.reactionUntil=bot.seenAt=bot.deadAt=bot.stuckAt=bot.nextRecovery=0;
++    bot.hurtUntil=0;
++    bot.hintWalkActive=0; bot.hintWalkAt=0;
++    bot.stalledNode=bot.stalledGoal=0; bot.routeStallTime=0;
++    bot.armItem=bot.armNode=bot.armDirect=0; bot.armAt=bot.armNext=0;
++    bot.goalSetAt=bot.strafeUntil=0;
++    memset(bot.crossings,0,sizeof(bot.crossings));
++    bot.entryFrom=bot.entryTo=bot.airReturn=0; bot.crossing=0; bot.crossingAt=0;
++    bot.dodgeBy=0; bot.dodges=0; bot.slipNode=0; bot.wasDrySupported=0;
++    bot.pullItem=bot.pullPhase=bot.pullItemLast=0; bot.pullItemGuid=0;
++    bot.pullPhaseUntil=bot.nextItemPull=bot.pullItemLastUntil=0;
++    bot.pullCheckSlot=bot.pullCheckWeapon=0; bot.pullCheckAt=0;
++    memset(&bot.tele,0,sizeof(bot.tele));
++    bot.forceBin=bot.forceTarget=bot.forceEffectBin=bot.forceEffectTarget=-1;
++    bot.forceThreatUntil=bot.nextForce=bot.forceStart=bot.forceUntil=0;
++    bot.grippedUntil=bot.nextGripLog=0;
++    bot.forceJumpTap=bot.forceJumpTrade=0;
 +    memset(bot.peers,0,sizeof(bot.peers));
 +    memset(bot.seenSlotAt,0,sizeof(bot.seenSlotAt));
 +    memset(bot.seenSlotPos,0,sizeof(bot.seenSlotPos));
 +    memset(bot.seenSlotVel,0,sizeof(bot.seenSlotVel));
 +    bot.lastSawAnyEnemyAt=0; bot.saberGuardUntil=0; bot.saberGuardActive=0;
++    bot.saberGuardWaitSince=bot.saberReleaseUntil=0; bot.saberTapTicks=0;
 +    bot.gripHoldStart=bot.gripSuperNext=0; bot.gripSuperHold=0;
-+    bot.blindCheckAt=0; bot.forceDmgCheckAt=0; bot.disarmStealUntil=0;
-+    bot.throwPlannedCrates=0; bot.throwPlannedMass=0; bot.throwCheckAt=0;
++    bot.blindCheckAt=0; bot.forceDmgCheckAt=0; bot.disarmStealUntil=0; bot.disarmedUntil=0; bot.prevHeavyMask=0;
++    bot.throwPlannedCrates=0; bot.throwPlannedMass=0; bot.throwCheckAt=0; bot.nextThrowAt=0;
 +    memset(bot.enemyWasAlive,0,sizeof(bot.enemyWasAlive));
 +    memset(bot.enemyDeadAt,0,sizeof(bot.enemyDeadAt));
 +    memset(bot.enemySpawnedAt,0,sizeof(bot.enemySpawnedAt));
 +    bot.fragOverwatchUntil=0; bot.lastKillCount=0;
 +    bot.cbtDuckActive=0; bot.edgeBrakeTicks=0;
 +    bot.cbtDuckHoldUntil=bot.peekDuckUntil=bot.duckDodgeUntil=bot.nextDuckDodge=bot.nextEdgeBrake=0;
-+    bot.saberSwingAt=0; bot.saberSwingHeavy=bot.saberSwingDir=bot.saberSwingSnapped=bot.saberWantThrust=0;
++    bot.saberSwingAt=bot.saberSnapNext=0; bot.saberSwingHeavy=bot.saberSwingDir=bot.saberSwingSnapped=bot.saberWantThrust=0;
 +    bot.muzzleBlockSince=bot.muzzleBlockAt=0; bot.muzzleBlockWeapon=0;
 +    bot.kiteAirUntil=bot.nextKiteJump=bot.nextSplashHop=bot.splashHopUntil=0;
 +    bot.nextCornerSplash=bot.nextRailSticky=bot.nextPrefire=bot.nextSaberHop=0;
-+    nav.liftBoardedId=0; nav.liftBoardedAt=0;
-+    nav.crouchEscapeUntil=0; nav.dropEscapeUntil=0; nav.dropEscapeNode=0;
-+    nav.jumpWasForce=0; nav.runUpgradedForce=0;
-+    memset(nav.regJumpFails,0,sizeof(nav.regJumpFails));
-+    nav.mineClearUntil=0; nav.mineClearDir=(rdVector3){0,0,0};
++    memset(&nav,0,sizeof(nav)); nav.lastGoal=-1; nav.objectiveRouteNode=-1; nav.selectedEntry=-1;
++    memset(&traps,0,sizeof(traps));
++    transfer.nextState=transfer.nextExploreLog=0;
 +    memset(bot.axes,0,sizeof(bot.axes)); memset(bot.keys,0,sizeof(bot.keys));
 +    memset(bot.previous,0,sizeof(bot.previous)); memset(bot.presses,0,sizeof(bot.presses));
 +}
@@ -4919,6 +4969,16 @@ index 00000000..cedd87cc
 +        if (Bot_SbxActive()) { Bot_SbxMaintainLoadout(self); Bot_SbxTrackSafePos(self); }
 +#endif
 +        Bot_UpdatePerception(self);
++        /* Refresh CTF flag/carrier/base state every tick so bots react with zero
++           latency when a flag is taken, dropped, or raided even mid-skirmish. */
++        if (nav.ctf && bot.graphDone) {
++            int prevObj=nav.objective;
++            Bot_UpdateObjective(self);
++            if (nav.objective!=prevObj &&
++                (nav.objective==BOT_OBJECTIVE_INTERCEPT || nav.objective==BOT_OBJECTIVE_RECOVER ||
++                 nav.objective==BOT_OBJECTIVE_RETURN || nav.objective==BOT_OBJECTIVE_DEFEND))
++                bot.nextPlan=0;
++        }
 +        SithThing *target=Bot_UpdateTarget(self);
 +#ifdef JKBOT_SBX_ACTIVE
 +        if (Bot_SbxActive()) Bot_SbxNoteCombat(self,target);
@@ -4951,10 +5011,20 @@ index 00000000..cedd87cc
 +            int inc=0; rdVector3 tpos={0,0,0};
 +            Bot_EvalTacticsPolicy(self,NULL,20.0f,sithInventory_GetCurrentWeapon(self),&inc,&tpos);
 +            Bot_SelectWeapon(self,2.0f);
++            int ctfArmedPush=nav.ctf &&
++                (nav.objective==BOT_OBJECTIVE_CAPTURE || nav.objective==BOT_OBJECTIVE_DEFEND ||
++                 nav.objective==BOT_OBJECTIVE_ESCORT) &&
++                (Bot_HasHeavierGun(self) || bot.sabersOnly) && self->actorParams.health>=55.0f;
 +            int navUrgent=bot.nextRecovery>0 || nav.combatJumpUntil>bot.now || Bot_ObjectiveUrgent(self) ||
 +                Bot_SupplyOrder() || Bot_NavigationWaiting(self) || nav.seekingSurface;
-+            if (navUrgent || (!Bot_ArmingMove(self,1e20f) && !Bot_InvestigateSound(self)))
++            if (navUrgent || ctfArmedPush || (!Bot_ArmingMove(self,1e20f) && !Bot_InvestigateSound(self)))
 +                Bot_Navigate(self);
++            /* Defenders already stationed on the flag still pivot toward nearby
++               raider footsteps without leaving the tower. */
++            if (ctfArmedPush && !navUrgent && nav.objective==BOT_OBJECTIVE_DEFEND && !bot.routeAim &&
++                nav.objectiveValid && Bot_Horizontal(Bot_Sub(self->position,nav.objectivePos))<3.5f) {
++                Bot_InvestigateSound(self);
++            }
 +            if (!navUrgent && !bot.routeAim) {
 +                if (!Bot_TryCornerSplash(self) && !Bot_TryRailSticky(self))
 +                    Bot_TrySoundPrefire(self);
@@ -9768,10 +9838,10 @@ index 00000000..1dd8ce77
 +}
 diff --git a/src/AI/jkBotHearing.inc b/src/AI/jkBotHearing.inc
 new file mode 100644
-index 00000000..ce7bc8ee
+index 00000000..b8b15524
 --- /dev/null
 +++ b/src/AI/jkBotHearing.inc
-@@ -0,0 +1,397 @@
+@@ -0,0 +1,401 @@
 +/* Perception of spatial playback requests. Anchors are estimates in world units.
 +   Only an active, attached weapon loop may sample a moving source again. */
 +enum { BOT_HEARD_MOVE=1, BOT_HEARD_WEAPON, BOT_HEARD_PROJECTILE, BOT_HEARD_ARRIVAL };
@@ -10163,7 +10233,11 @@ index 00000000..ce7bc8ee
 +    }
 +    rdVector3 d=Bot_Sub(r->cue.position,self->position);
 +    flex_t error=Bot_Aim(self,r->cue.position,1);
-+    if (error<45 && Bot_Horizontal(d)>0.28f && r->cue.kind!=BOT_HEARD_PROJECTILE) {
++    /* A CTF defender stationed near home base turns to pre-aim nearby raiders
++       without walking off the flag tower to chase distant footsteps. */
++    int holdBase=nav.ctf && nav.objective==BOT_OBJECTIVE_DEFEND && nav.objectiveValid &&
++        Bot_Horizontal(Bot_Sub(self->position,nav.objectivePos))<3.5f;
++    if (!holdBase && error<45 && Bot_Horizontal(d)>0.28f && r->cue.kind!=BOT_HEARD_PROJECTILE) {
 +        bot.moveRun=bot.moveBoost=BT_ON(ALWAYS_RUN);
 +        Bot_Move(self,d,0);
 +    }
@@ -12843,10 +12917,10 @@ index 00000000..a061a527
 +}
 diff --git a/src/AI/jkBotNavigate.inc b/src/AI/jkBotNavigate.inc
 new file mode 100644
-index 00000000..9146a294
+index 00000000..eac0fd3e
 --- /dev/null
 +++ b/src/AI/jkBotNavigate.inc
-@@ -0,0 +1,3357 @@
+@@ -0,0 +1,3455 @@
 +/* Movement execution for jkBotNavigation.inc; ordinary inputs only. */
 +/* Stock FreeCam tilts forward thrust with head pitch. Keep the extra
 +   upward stroke inside checked water clearance, including its lateral drift. */
@@ -13258,13 +13332,13 @@ index 00000000..9146a294
 +/* Verify a point lies solidly on a moving lift's standable top deck.
 +   Bot_FloorProbe excludes moving lifts (loadedFrames >= 2), so deck checks
 +   must test both deck AABB and a direct downward ray against liftThing. */
-+static int Bot_LiftOnDeck(SithThing *self,const BotLift *lift,SithThing *liftThing,rdVector3 pos)
++static int Bot_LiftOnDeckMargin(SithThing *self,const BotLift *lift,SithThing *liftThing,rdVector3 pos,flex_t margin)
 +{
 +    if (!self || !lift || !liftThing || !self->sector) return 0;
 +    if (lift->maxX>lift->minX && lift->maxY>lift->minY) {
 +        flex_t rx=pos.x-liftThing->position.x, ry=pos.y-liftThing->position.y;
-+        if (rx<lift->minX+0.02f || rx>lift->maxX-0.02f ||
-+            ry<lift->minY+0.02f || ry>lift->maxY-0.02f) return 0;
++        if (rx<lift->minX+margin || rx>lift->maxX-margin ||
++            ry<lift->minY+margin || ry>lift->maxY-margin) return 0;
 +    }
 +    rdVector3 origin={pos.x,pos.y,pos.z+0.03f}, down={0,0,-1};
 +    SithSector *sec=Bot_SectorAt(&origin,self->sector);
@@ -13281,8 +13355,13 @@ index 00000000..9146a294
 +        if ((hit->type&SITHCOLLISION_WORLD) ||
 +            ((hit->type&SITHCOLLISION_THING) && hit->pThingCollided!=self)) break;
 +    }
-+        sithCollision_DecreaseStackLevel();
++    sithCollision_DecreaseStackLevel();
 +    return found;
++}
++
++static int Bot_LiftOnDeck(SithThing *self,const BotLift *lift,SithThing *liftThing,rdVector3 pos)
++{
++    return Bot_LiftOnDeckMargin(self,lift,liftThing,pos,0.02f);
 +}
 +
 +static int Bot_StandingLiftFloor(SithThing *self, rdVector3 pos, rdVector3 *floorOut, SithSector **secOut)
@@ -13294,7 +13373,7 @@ index 00000000..9146a294
 +        SithThing *lt=Bot_NavThing(lift->thing);
 +        if (lt!=self->attachedThing) continue;
 +        rdVector3 check={pos.x,pos.y,self->position.z};
-+        if (!Bot_LiftOnDeck(self,lift,lt,check)) return 0;
++        if (!Bot_LiftOnDeckMargin(self,lift,lt,check,-0.005f)) return 0;
 +        if (floorOut) *floorOut=(rdVector3){pos.x,pos.y,lt->position.z+lift->top+BOT_FOOT_HEIGHT};
 +        if (secOut) {
 +            SithSector *s=Bot_SectorAt(&check,self->sector);
@@ -13319,19 +13398,45 @@ index 00000000..9146a294
 +                                             liftThing->trackParams.aFrames[1].pos))<0.05f);
 +    rdVector3 eye=self->position, at={0,0,0}, spot={0,0,0};
 +    eye.x+=self->actorParams.eyeOffset.x; eye.y+=self->actorParams.eyeOffset.y; eye.z+=self->actorParams.eyeOffset.z;
-+    int best=-1;
++    int best=-1, bestFloor=0;
 +    for (int i=0;i<lift->buttons;i++) {
 +        SithSurface *s=&bot.world->surfaces[lift->button[i]];
 +        rdVector3 c, n=s->surfaceInfo.face.normal;
 +        flex_t nh=Bot_Horizontal(n);
-+        if (!Bot_FaceCenter(s,&c) || nh<0.7f || fabsf(c.z-eye.z)>(riding ? 0.35f : 0.25f)) continue;
-+        n.x/=nh; n.y/=nh;
-+        /* Behind the button's own wall the ray meets the wall first. */
-+        if ((eye.x-c.x)*n.x+(eye.y-c.y)*n.y<0.02f) continue;
++        int isFloorBtn=(n.z>0.7f && nh<0.5f);
++        if (!Bot_FaceCenter(s,&c)) continue;
++        if (isFloorBtn) {
++            if (fabsf(c.z+BOT_FOOT_HEIGHT-self->position.z)>(riding ? 0.35f : 0.45f)) continue;
++        } else {
++            if (nh<0.7f || fabsf(c.z-eye.z)>(riding ? 0.35f : 0.25f)) continue;
++            n.x/=nh; n.y/=nh;
++            /* Behind the button's own wall the ray meets the wall first. */
++            if ((eye.x-c.x)*n.x+(eye.y-c.y)*n.y<0.02f) continue;
++        }
 +        flex_t d=Bot_Distance(eye,c);
 +        if (d>reach+room) continue;
-+        flex_t back=self->collideSize+0.03f;
-+        rdVector3 rawCand={c.x+n.x*back,c.y+n.y*back,self->position.z};
++        rdVector3 rawCand;
++        if (isFloorBtn) {
++            /* Stand slightly offset from a floor-mounted switch toward our
++               walkable approach side so Bot_Aim pitches cleanly down within
++               minHeadPitch (-80 deg) and Bot_UseTarget's 0.025u sphere ray
++               strikes the switch face inside moveSize+0.10 reach. */
++            rdVector3 away={self->position.x-c.x,self->position.y-c.y,0};
++            flex_t ah=Bot_Horizontal(away);
++            if (ah<0.02f && liftThing) {
++                away.x=c.x-liftThing->position.x;
++                away.y=c.y-liftThing->position.y;
++                ah=Bot_Horizontal(away);
++            }
++            flex_t ox=(ah>=0.01f) ? (away.x/ah)*0.042f : 0.042f;
++            flex_t oy=(ah>=0.01f) ? (away.y/ah)*0.042f : 0.0f;
++            rawCand=(rdVector3){c.x+ox,c.y+oy,self->position.z};
++            if (!Bot_Clear(self,self->sector,(rdVector3){c.x,c.y,self->position.z},rawCand,self->collideSize*0.5f,0))
++                rawCand=(rdVector3){c.x+ox*0.4f,c.y+oy*0.4f,self->position.z};
++        } else {
++            flex_t back=self->collideSize+0.03f;
++            rawCand=(rdVector3){c.x+n.x*back,c.y+n.y*back,self->position.z};
++        }
 +        rdVector3 cand=rawCand;
 +        flex_t score=d;
 +        if (!riding && verticalLift && hasFootprint) {
@@ -13376,7 +13481,7 @@ index 00000000..9146a294
 +            if (clampDist>0.02f) score+=1.5f+clampDist*2.0f;
 +        }
 +        if (score>=bestScore) continue;
-+        bestScore=score; nearest=d; best=i; at=c; spot=cand;
++        bestScore=score; nearest=d; best=i; bestFloor=isFloorBtn; at=c; spot=cand;
 +    }
 +    if (best<0) return 0;
 +    SithSurface *button=&bot.world->surfaces[lift->button[best]];
@@ -13384,7 +13489,9 @@ index 00000000..9146a294
 +    Bot_Aim(self,Bot_Sub(at,self->actorParams.eyeOffset),0);
 +    int hitBtn=Bot_UseTarget(self) && botUseSurface==button;
 +    flex_t spotDist=Bot_Horizontal(Bot_Sub(spot,self->position));
-+    if (!hitBtn && (nearest>reach-0.025f || (riding && spotDist>0.03f))) {
++    flex_t btnHoriz=Bot_Horizontal(Bot_Sub(at,self->position));
++    int needStep=!hitBtn && (bestFloor ? (btnHoriz>0.060f || btnHoriz<0.015f) : (nearest>reach-0.025f || (riding && spotDist>0.03f)));
++    if (needStep) {
 +        rdVector3 moveTo=spot;
 +        if (!riding && verticalLift && hasFootprint) {
 +            /* If the direct segment to an exterior call button clips the empty
@@ -13433,7 +13540,7 @@ index 00000000..9146a294
 +                Bot_Move(self,Bot_Sub(moveTo,self->position),0);
 +            }
 +        }
-+    } else if (riding) {
++    } else if (riding || bestFloor) {
 +        bot.axes[INPUT_FUNC_FORWARD]=bot.axes[INPUT_FUNC_SLIDE]=0;
 +    }
 +    if (bot.now>=bot.nextUse && !bot.previous[INPUT_FUNC_ACTIVATE] && hitBtn) {
@@ -13632,11 +13739,16 @@ index 00000000..9146a294
 +        if ((self->attach_flags&(SITH_ATTACH_THING|SITH_ATTACH_THINGFACE)) && self->attachedThing==deck) {
 +            /* Keep rider safely centered inside lift->minX..maxX (margin >= moveSize+0.03f)
 +               on a moving vertical lift even during combat so strafing never clips a doorway
-+               ceiling lintel or high-speed 10.0 JKU/s shaft rim (m4, mdm02, mdm17)! */
++               ceiling lintel or high-speed 10.0 JKU/s shaft rim (m4, mdm02, mdm17)!
++               Sample Bot_LiftStill directly while riding so arrival clears nav.liftRate
++               immediately instead of freezing on a stale rate after Bot_LiftMove ends. */
++            Bot_LiftStill(deck,i+1);
++            flex_t d0=Bot_Distance(deck->position,frames[0].pos);
++            flex_t d1=Bot_Distance(deck->position,frames[1].pos);
 +            int movingVert=Bot_Horizontal(Bot_Sub(frames[0].pos,frames[1].pos))<0.025f &&
-+                ((Bot_Distance(deck->position,frames[0].pos)>=0.05f &&
-+                  Bot_Distance(deck->position,frames[1].pos)>=0.05f) ||
-+                 fabsf(nav.liftRate)>0.05f);
++                ((d0>=0.05f && d1>=0.05f) ||
++                 (nav.liftTrack==i+1 && bot.now-nav.liftLastAt<0.25f &&
++                  fabsf(nav.liftRate)>0.05f && d0>=0.02f && d1>=0.02f));
 +            if (movingVert) {
 +                rdVector3 center=(lift->maxX>lift->minX && lift->maxY>lift->minY)
 +                    ? (rdVector3){deck->position.x+0.5f*(lift->minX+lift->maxX),
@@ -14190,6 +14302,24 @@ index 00000000..9146a294
 +                    return 1;
 +                }
 +#endif
++            }
++            return 1;
++        }
++        /* While waiting for a called/approaching lift, stage cleanly at the
++           landing waiting node facing the shaft so boarding finishes well
++           inside short sleeptime stops (e.g. 2.0s in 00_elev_switch.cog). */
++        if (from>=0 && !nav.liftForNode[from] && !lift->plates &&
++            fabsf(bot.nodes[from].pos.z-self->position.z)<0.35f) {
++            rdVector3 waitPos=bot.nodes[from].pos;
++            flex_t waitDist=Bot_Horizontal(Bot_Sub(waitPos,self->position));
++            if (waitDist>0.12f) {
++                Bot_Aim(self,waitPos,0);
++                if (!Bot_NavDirectMove(self,waitPos,0))
++                    Bot_Move(self,Bot_Sub(waitPos,self->position),0);
++            } else {
++                rdVector3 lookShaft=bot.nodes[to].pos;
++                lookShaft.z=self->position.z;
++                Bot_Aim(self,lookShaft,0);
 +            }
 +        }
 +        return 1;
@@ -15228,6 +15358,48 @@ index 00000000..9146a294
 +                arriveHoriz=0.18f;
 +        }
 +    }
++    /* Elevated touchable objective item (e.g. CTF flag suspended above standing
++       height): center smoothly beneath the item on the final leg and jump only
++       within its actual touch cylinder instead of jumping short or oscillating. */
++    if (!waitingForBank && !liftHoldArrival && !inSlideChute &&
++        bot.routePos+1>=bot.routeCount && bot.goal==nav.objectiveRouteNode && nav.objectiveValid &&
++        (nav.objective==BOT_OBJECTIVE_CAPTURE || nav.objective==BOT_OBJECTIVE_RECOVER ||
++         nav.objective==BOT_OBJECTIVE_RETURN)) {
++        SithThing *objThing=(nav.objectiveThing>=0) ? Bot_NavThing(nav.objectiveThing) : NULL;
++        rdVector3 objectiveDelta=Bot_Sub(nav.objectivePos,self->position);
++        flex_t horizontal=Bot_Horizontal(objectiveDelta);
++        if (objThing && objThing->type==SITH_THING_ITEM &&
++            !(objThing->attach_flags&(SITH_ATTACH_THING|SITH_ATTACH_THINGFACE)) &&
++            horizontal<0.65f && objectiveDelta.z>0.07f && objectiveDelta.z<0.38f &&
++            Bot_Clear(self,self->sector,self->position,nav.objectivePos,0.025f,1) &&
++            (horizontal<0.14f || !Bot_UnplannedCliffOrWaterDropEx(self,self->position,self->sector,objectiveDelta,Bot_Min(horizontal,0.35f),0,0.38f))) {
++            flex_t objCol=(objThing->collideSize>0.01f) ? objThing->collideSize : 0.05f;
++            flex_t touchR=Bot_Max(self->moveSize+objCol,0.11f);
++            flex_t vToward=(horizontal>0.001f)
++                ? (self->physicsParams.vel.x*objectiveDelta.x+self->physicsParams.vel.y*objectiveDelta.y)/horizontal : 0.0f;
++            Bot_Aim(self,nav.objectivePos,0);
++            if (horizontal>0.03f) {
++                Bot_ThrustAxes(self,objectiveDelta,0);
++                if (horizontal<0.22f) {
++                    flex_t scale=Bot_Clamp(horizontal/0.22f,0.22f,1.0f);
++                    bot.axes[INPUT_FUNC_FORWARD]*=scale;
++                    bot.axes[INPUT_FUNC_SLIDE]*=scale;
++                    bot.keys[INPUT_FUNC_FAST]=0;
++                } else {
++                    bot.keys[INPUT_FUNC_FAST]=(horizontal>0.35f);
++                }
++            } else {
++                bot.axes[INPUT_FUNC_FORWARD]=bot.axes[INPUT_FUNC_SLIDE]=0;
++                bot.keys[INPUT_FUNC_FAST]=0;
++            }
++            int inTouch=(horizontal<=touchR+0.01f) ||
++                (horizontal<=touchR+0.09f && vToward>0.15f && horizontal-vToward*0.20f<=touchR*0.75f);
++            if (inTouch && self->attach_flags && bot.now>=bot.nextJump) {
++                bot.keys[INPUT_FUNC_JUMP]=1; bot.nextJump=bot.now+0.50f;
++            }
++            return;
++        }
++    }
 +    if ((!waitingForBank && !liftHoldArrival && Bot_Horizontal(d)<arriveHoriz && fabsf(d.z)<0.18f &&
 +         (bot.routePos+1<bot.routeCount || !Bot_PickupNeedsContact(self,node))) || inSlideChute) {
 +        node->visited=bot.now;
@@ -16206,10 +16378,10 @@ index 00000000..9146a294
 +#endif
 diff --git a/src/AI/jkBotNavigation.inc b/src/AI/jkBotNavigation.inc
 new file mode 100644
-index 00000000..c2fab6ed
+index 00000000..cea7fb40
 --- /dev/null
 +++ b/src/AI/jkBotNavigation.inc
-@@ -0,0 +1,4586 @@
+@@ -0,0 +1,4673 @@
 +/* Ordinary-input navigation; see jkBot.c for license.
 + * The graph is made from the loaded map, not a map-name waypoint lookup.
 + * CTF observes stock CTF_MAIN bindings and synchronized flag attachment state;
@@ -16716,6 +16888,25 @@ index 00000000..c2fab6ed
 +         (nav.waterSince>0 && bot.now-nav.waterSince>Bot_Breath()));
 +}
 +
++static int Bot_CtfEnemyNearBase(SithThing *self, const SithThing *base, flex_t horizRadius)
++{
++    if (!nav.ctf || !self || !base) return 0;
++    int sightOn=sithInventory_IsInventoryActivated(self,SITHBIN_F_SEEING);
++    for (unsigned int i=0;i<jkPlayer_maxPlayers && i<JKPLAYER_NUM_INFOS;i++) {
++        if (!Bot_EnemyBase(self,(int)i) || Bot_IsPeaceful(self,(int)i)) continue;
++        SithThing *et=jkPlayer_playerInfos[i].pLocalPlayer;
++        if (!et || et->actorParams.health<=0) continue;
++        rdVector3 epos;
++        if (!bot.fairPerception || sightOn) epos=et->position;
++        else if (bot.seenSlotAt[i]>0.0f && bot.now-bot.seenSlotAt[i]<=6.0f) epos=bot.seenSlotPos[i];
++        else continue;
++        if (Bot_Horizontal(Bot_Sub(epos,base->position))<horizRadius &&
++            fabsf(epos.z-base->position.z)<6.5f)
++            return 1;
++    }
++    return 0;
++}
++
 +static int Bot_ObjectiveUrgent(SithThing *self)
 +{
 +    if (nav.diveEscape || Bot_NeedsAir(self)) return 1;
@@ -16728,8 +16919,23 @@ index 00000000..c2fab6ed
 +    if (!nav.ctf || !self->actorParams.pPlayer) return 0;
 +    int team=self->actorParams.pPlayer->teamNum;
 +    if (team==0 || (team>=1 && team<=2 && Bot_FlagCarrier(3-team)==self)) return 1;
-+    if ((nav.objective==BOT_OBJECTIVE_CAPTURE || nav.objective==BOT_OBJECTIVE_RECOVER) &&
-+        nav.objectiveValid && Bot_Distance(self->position,nav.objectivePos)<2.2f) return 1;
++    /* Enemy carries our flag: never wander off for pickups/sounds or stop to
++       duel non-carriers; relentlessly intercept until the flag is dropped. */
++    if (nav.objective==BOT_OBJECTIVE_INTERCEPT && nav.objectiveValid) return 1;
++    /* Our flag is dropped on the ground: rush to touch-return it immediately. */
++    if (nav.objective==BOT_OBJECTIVE_RECOVER && nav.objectiveValid &&
++        (self->actorParams.health>=35.0f || Bot_Distance(self->position,nav.objectivePos)<6.0f)) return 1;
++    /* Close to grabbing the enemy flag, or armed and closing in: commit. */
++    if (nav.objective==BOT_OBJECTIVE_CAPTURE && nav.objectiveValid &&
++        (Bot_Distance(self->position,nav.objectivePos)<2.6f ||
++         ((Bot_HasHeavierGun(self) || bot.sabersOnly) && self->actorParams.health>=45.0f &&
++          Bot_Distance(self->position,nav.objectivePos)<7.5f))) return 1;
++    /* Defender hurrying back to stop an active base raid: commit until on site. */
++    if (nav.objective==BOT_OBJECTIVE_DEFEND && nav.objectiveValid && team>=1 && team<=2) {
++        SithThing *base=Bot_NavThing(nav.base[team-1]);
++        if (base && Bot_CtfEnemyNearBase(self,base,11.0f) &&
++            Bot_Horizontal(Bot_Sub(self->position,base->position))>3.2f) return 1;
++    }
 +    return 0;
 +}
 +
@@ -18125,7 +18331,7 @@ index 00000000..c2fab6ed
 +    nav.overwatchUntil=0;
 +    SithThing *base1=(nav.ctf && nav.base[0]>=0) ? Bot_NavThing(nav.base[0]) : NULL;
 +    SithThing *base2=(nav.ctf && nav.base[1]>=0) ? Bot_NavThing(nav.base[1]) : NULL;
-+    for (unsigned i=0;i<jkPlayer_maxPlayers && i<JKPLAYER_NUM_INFOS && nav.spawnCount<32;i++) {
++    for (unsigned i=0;i<JKPLAYER_NUM_INFOS && nav.spawnCount<32;i++) {
 +        SithSector *sec=jkPlayer_playerInfos[i].pInSector;
 +        if (!sec || !Bot_SectorSafe(sec)) continue;
 +        rdVector3 sp=jkPlayer_playerInfos[i].orient.scale;
@@ -20110,12 +20316,13 @@ index 00000000..c2fab6ed
 +    int team=self->actorParams.pPlayer->teamNum;
 +    nav.objectiveTeam=team;
 +    if (team<1 || team>2) {
++        if (nav.objective==BOT_OBJECTIVE_JOIN && nav.selectedEntry>=0 && nav.objectiveValid) return;
 +        SithSector *sector=&bot.world->aSectors[nav.mark[nav.requestedTeam-1]];
 +        Bot_ObjectiveSet(BOT_OBJECTIVE_JOIN,NULL,sector->center,sector);
 +        return;
 +    }
 +    SithThing *own=Bot_NavThing(nav.flag[team-1]), *enemy=Bot_NavThing(nav.flag[2-team]);
-+    SithThing *base=Bot_NavThing(nav.base[team-1]);
++    SithThing *base=Bot_NavThing(nav.base[team-1]), *enemyBase=Bot_NavThing(nav.base[2-team]);
 +    if (!own || !enemy || !base || !own->sector || !enemy->sector) return;
 +    SithThing *ownCarrier=Bot_FlagCarrier(team), *enemyCarrier=Bot_FlagCarrier(3-team);
 +    int ownHome=!ownCarrier && Bot_Distance(own->position,base->position)<0.16f;
@@ -20152,6 +20359,28 @@ index 00000000..c2fab6ed
 +    }
 +    nav.standoffSince=0; nav.standoffBreakUntil=0;
 +    if (ownCarrier) {
++        /* Cut off a fleeing carrier ahead toward their scoring base whenever we
++           can beat them there; otherwise pursue the carrier directly. */
++        flex_t dToCarrier=Bot_Distance(self->position,ownCarrier->position);
++        if (enemyBase && enemyBase->sector && dToCarrier>6.5f &&
++            !sithCollision_HasLOS(self,ownCarrier,0)) {
++            flex_t dCarrierToGoal=Bot_Distance(ownCarrier->position,enemyBase->position);
++            flex_t dSelfToGoal=Bot_Distance(self->position,enemyBase->position);
++            if (dSelfToGoal<dCarrierToGoal+2.5f) {
++                if (dCarrierToGoal<9.5f) {
++                    Bot_ObjectiveSet(BOT_OBJECTIVE_INTERCEPT,ownCarrier,enemyBase->position,enemyBase->sector);
++                    return;
++                }
++                rdVector3 cutoff=Bot_Mix(ownCarrier->position,enemyBase->position,0.45f);
++                SithSector *cutSec=Bot_SectorAt(&cutoff,ownCarrier->sector);
++                if (Bot_SectorSafe(cutSec)) {
++                    Bot_ObjectiveSet(BOT_OBJECTIVE_INTERCEPT,ownCarrier,cutoff,cutSec);
++                    return;
++                }
++                Bot_ObjectiveSet(BOT_OBJECTIVE_INTERCEPT,ownCarrier,enemyBase->position,enemyBase->sector);
++                return;
++            }
++        }
 +        Bot_ObjectiveSet(BOT_OBJECTIVE_INTERCEPT,ownCarrier,ownCarrier->position,ownCarrier->sector);
 +        return;
 +    }
@@ -20159,35 +20388,45 @@ index 00000000..c2fab6ed
 +        Bot_ObjectiveSet(BOT_OBJECTIVE_RECOVER,own,own->position,own->sector);
 +        return;
 +    }
-+    if (enemyCarrier) {
-+        Bot_ObjectiveSet(BOT_OBJECTIVE_ESCORT,enemyCarrier,enemyCarrier->position,enemyCarrier->sector);
-+        return;
-+    }
-+    /* One of multiple teammates guards home when an opponent threatens base or
-+       on periodic base sweeps; otherwise coordinate two-bot flag pressure while
-+       ownCarrier/enemyCarrier immediately switch roles to INTERCEPT/ESCORT. */
-+    unsigned int teammates=0; uint32_t first=UINT32_MAX;
++    /* Compute deterministic teammate rank in playerNetId order (rank 1 = dedicated
++       base defender when teammates >= 2, resilient even when a human joins as
++       highest netId and pushes offense). */
++    unsigned int teammates=0, myRank=0;
++    uint32_t selfNet=(uint32_t)self->actorParams.pPlayer->playerNetId;
++    uint32_t secondNet=UINT32_MAX, firstNet=UINT32_MAX;
++    int defenderAlive=0;
 +    for (unsigned int i=0;i<jkPlayer_maxPlayers && i<JKPLAYER_NUM_INFOS;i++) {
 +        SithPlayer *p=&jkPlayer_playerInfos[i];
 +        if (!(p->flags&1) || !p->playerNetId || p->teamNum!=(uint32_t)team || !p->pLocalPlayer) continue;
-+        teammates++; if ((uint32_t)p->playerNetId<first) first=(uint32_t)p->playerNetId;
++        teammates++;
++        uint32_t net=(uint32_t)p->playerNetId;
++        if (net<selfNet) myRank++;
++        if (net<firstNet) { secondNet=firstNet; firstNet=net; }
++        else if (net<secondNet) secondNet=net;
 +    }
-+    int enemyNearBase=0;
-+    for (unsigned int i=0;i<jkPlayer_maxPlayers && i<JKPLAYER_NUM_INFOS && !enemyNearBase;i++) {
-+        if (!Bot_EnemyBase(self,(int)i) || Bot_IsPeaceful(self,(int)i)) continue;
-+        SithThing *et=jkPlayer_playerInfos[i].pLocalPlayer;
-+        if (!et || et->actorParams.health<=0) continue;
-+        if (!bot.fairPerception || sithInventory_IsInventoryActivated(self,SITHBIN_F_SEEING)) {
-+            if (Bot_Distance(et->position,base->position)<6.5f) enemyNearBase=1;
-+        } else if (bot.seenSlotAt[i]>0.0f && bot.now-bot.seenSlotAt[i]<=6.0f &&
-+                   Bot_Distance(bot.seenSlotPos[i],base->position)<6.5f) {
-+            enemyNearBase=1;
++    if (secondNet!=UINT32_MAX) {
++        for (unsigned int i=0;i<jkPlayer_maxPlayers && i<JKPLAYER_NUM_INFOS;i++) {
++            SithPlayer *p=&jkPlayer_playerInfos[i];
++            if ((p->flags&1) && (uint32_t)p->playerNetId==secondNet && p->pLocalPlayer &&
++                !(p->pLocalPlayer->flags&SITH_TF_DEAD) && p->pLocalPlayer->actorParams.health>0)
++                defenderAlive=1;
 +        }
 +    }
-+    int homeSweep=(Bot_Distance(self->position,enemy->position)>=9.5f &&
-+                   fmodf(bot.now+(flex_t)(self->actorParams.pPlayer->playerNetId*7u),36.0f)<9.0f);
-+    if (teammates>1 && (uint32_t)self->actorParams.pPlayer->playerNetId!=first &&
-+        (enemyNearBase || homeSweep)) {
++    int enemyNearBase=Bot_CtfEnemyNearBase(self,base,11.0f);
++    if (enemyCarrier) {
++        /* Keep our home flag secure while our carrier brings the enemy flag home
++           instead of abandoning base to chase behind them from across the map. */
++        if (teammates>=2 && (myRank==1 || enemyNearBase) &&
++            Bot_Distance(self->position,base->position)<Bot_Distance(self->position,enemyCarrier->position)+3.0f &&
++            Bot_Distance(self->position,enemyCarrier->position)>7.0f) {
++            Bot_ObjectiveSet(BOT_OBJECTIVE_DEFEND,own,base->position,base->sector);
++            return;
++        }
++        Bot_ObjectiveSet(BOT_OBJECTIVE_ESCORT,enemyCarrier,enemyCarrier->position,enemyCarrier->sector);
++        return;
++    }
++    if (teammates>=2 && (myRank==1 ||
++        (enemyNearBase && (!defenderAlive || Bot_Horizontal(Bot_Sub(self->position,base->position))<9.5f)))) {
 +        Bot_ObjectiveSet(BOT_OBJECTIVE_DEFEND,own,base->position,base->sector);
 +    } else Bot_ObjectiveSet(BOT_OBJECTIVE_CAPTURE,enemy,enemy->position,enemy->sector);
 +}
@@ -20444,6 +20683,24 @@ index 00000000..c2fab6ed
 +            !Bot_Clear(self,n->sector,n->pos,nav.objectivePos,0.025f,1)) continue;
 +        bestDistance=remaining; best=i;
 +    }
++    /* Airborne carrier / bounce-pad / elevated cutoff fallback: project onto
++       floor beneath objectivePos and pick nearest reachable node so CTF
++       interception and escort never collapse to goal=-1 random wandering. */
++    if (best<0 && nav.ctf && nav.objectiveValid &&
++        nav.objective!=BOT_OBJECTIVE_JOIN && nav.objective!=BOT_OBJECTIVE_AIR) {
++        rdVector3 refPos=nav.objectivePos, flr;
++        SithSector *fsec=NULL;
++        if (nav.objectiveSector && Bot_Floor(nav.objectivePos,nav.objectiveSector,6.0f,&flr,&fsec))
++            refPos=flr;
++        flex_t bestFallback=1e20f;
++        for (int i=0;i<bot.nNodes;i++) {
++            BotNode *n=&bot.nodes[i];
++            if (distance[i]>=1e19f || n->avoidUntil>bot.now || nav.liftForNode[i]) continue;
++            rdVector3 delta=Bot_Sub(n->pos,refPos);
++            flex_t metric=Bot_Horizontal(delta)+0.65f*fabsf(delta.z);
++            if (metric<bestFallback) { bestFallback=metric; best=i; }
++        }
++    }
 +#ifdef JKBOT_SBX_ACTIVE
 +    if (best<0 && Bot_SbxActive()) best=Bot_SbxObjectiveFallbackNode(self,distance);
 +#endif
@@ -20656,6 +20913,8 @@ index 00000000..c2fab6ed
 +    bot.nextPlan=bot.now+1.0f;
 +    if (Bot_Distance(bot.nodes[start].pos,self->position)<0.22f) bot.nodes[start].visited=bot.now;
 +    Bot_UpdateObjective(self);
++    if (nav.ctf && (nav.objective==BOT_OBJECTIVE_INTERCEPT || nav.objective==BOT_OBJECTIVE_ESCORT))
++        bot.nextPlan=bot.now+0.45f;
 +#ifdef JKBOT_MOTS_ACTIVE
 +    if (Main_bMotsCompat && nav.ktfy && nav.objective!=BOT_OBJECTIVE_AIR)
 +        Bot_MotsKtfyUpdateObjective(self,distance);
@@ -27540,10 +27799,10 @@ index 00000000..573372af
 +}
 diff --git a/src/AI/jkBotSbxLoco.inc b/src/AI/jkBotSbxLoco.inc
 new file mode 100644
-index 00000000..28dd0a7a
+index 00000000..2aa5d640
 --- /dev/null
 +++ b/src/AI/jkBotSbxLoco.inc
-@@ -0,0 +1,2522 @@
+@@ -0,0 +1,2529 @@
 +/* Copyright (c) 2026 Coda Lilitari. SPDX-License-Identifier: MIT
 + *
 + * Dedicated Saber Battle X (SBX-JK v3.1 + SBX Dual Sabers) locomotion module.
@@ -28277,7 +28536,14 @@ index 00000000..28dd0a7a
 +        SithSector *sector;
 +        p.z = previous.z + 0.04f;
 +        int haveFloor = Bot_Floor(p, hint, floorProbe, &floor, &sector);
-+        if (!haveFloor) haveFloor = Bot_StandingLiftFloor(self, p, &floor, &sector);
++        rdVector3 liftFloor;
++        SithSector *liftSec = NULL;
++        if (Bot_StandingLiftFloor(self, p, &liftFloor, &liftSec) &&
++            (!haveFloor || liftFloor.z > floor.z)) {
++            floor = liftFloor;
++            sector = liftSec;
++            haveFloor = 1;
++        }
 +        if (!haveFloor || p.z - floor.z > 0.035f) {
 +            rdVector3 brFloor;
 +            SithSector *brSec = NULL;
@@ -34138,15 +34404,86 @@ index 49233468..5f453e6a 100644
  sithPlayingSound* sithSoundMixer_PlaySoundThing(sithSound *hSnd, SithThing *a2, flex_t volume, flex_t minRadius, flex_t maxRadius, int playflags);
  void sithSoundMixer_PlayingSoundReset(sithPlayingSound *sound);
 diff --git a/src/Dss/jkDSS.c b/src/Dss/jkDSS.c
-index 39973cbd..6ca85d27 100644
+index 39973cbd..9de7925d 100644
 --- a/src/Dss/jkDSS.c
 +++ b/src/Dss/jkDSS.c
-@@ -1,3 +1,4 @@
+@@ -1,7 +1,9 @@
 +#include "AI/jkBot.h"
  #include "jkDSS.h"
  
  #include "Cog/sithCog.h"
-@@ -857,6 +858,7 @@ int jkDSS_ProcessJKSetWeaponMesh(SithMessage *msg)
+ #include "Dss/sithMulti.h"
++#include "Dss/sithDSSThing.h"
+ #include "Gameplay/jkSaber.h"
+ #include "World/jkPlayer.h"
+ #include "Gameplay/sithPlayer.h"
+@@ -83,14 +85,10 @@ static const char* jkDSS_GetMotsTeamModel(int personality, int teamNum)
+ // MOTS added
+ int jkDSS_005aec8c = 0;
+ 
+-#ifdef PLATFORM_JKZONE
+ // Added: who player-looks messages go to: everyone (-1), or one id
+-// (jkDSS_SendPlayerLooksTo for spectator feed keyframes).
++// (jkDSS_SendPlayerLooksTo for BigSync late-joiners and spectator feed keyframes).
+ static int jkDSS_looksSendTo = -1;
+ #define JKDSS_LOOKS_SENDTO (jkDSS_looksSendTo)
+-#else
+-#define JKDSS_LOOKS_SENDTO (-1)
+-#endif
+ 
+ int jkDSS_Startup()
+ {
+@@ -646,7 +644,9 @@ void jkDSS_SendSetSaberInfo2(SithThing *thing)
+     NETMSG_PUSHU16(thing->playerInfo->maxTwinkles);
+     NETMSG_PUSHU16(thing->playerInfo->twinkleSpawnRate);
+     NETMSG_PUSHF32(thing->playerInfo->length);
+-    if ( thing->playerInfo->polylineThing.polyline )
++    if ( thing->playerInfo->polylineThing.polyline
++         && thing->playerInfo->polylineThing.polyline->face.material
++         && thing->playerInfo->polylineThing.polyline->tipFace.material )
+     {
+         NETMSG_PUSHF32(thing->playerInfo->polylineThing.polyline->baseRadius);
+         NETMSG_PUSHF32(thing->playerInfo->polylineThing.polyline->tipRadius);
+@@ -689,14 +689,18 @@ void jkDSS_SendSetSaberInfo2(SithThing *thing)
+     sithComm_SendMsgToPlayer(&sithComm_netMsgTmp, JKDSS_LOOKS_SENDTO, 255, 1);
+ }
+ 
+-#ifdef PLATFORM_JKZONE
+ // Added: a player's looks (model, saber, its sparks), as that player's game
+ // sends them to everyone when someone joins (jkDSS_idk4), to idTo only: for
+-// the room's feed keyframe (sithMulti_FeedKeyframe).
++// BigSync Stage 4 late-joiners and spectator feed keyframes (sithMulti_FeedKeyframe).
+ void jkDSS_SendPlayerLooksTo(SithThing *pThing, int idTo)
+ {
+-    if ( !pThing || !pThing->playerInfo || !pThing->renderData.model3 )
++    if ( !pThing || !pThing->renderData.model3 )
++        return;
++    if ( !pThing->playerInfo )
++    {
++        sithDSSThing_SetModel(pThing, idTo);
+         return;
++    }
+     jkDSS_looksSendTo = idTo;
+     jkDSS_SendSetSaberInfo2(pThing);
+     if ( pThing->playerInfo->polyline.face.material && pThing->playerInfo->polyline.tipFace.material )
+@@ -708,9 +712,15 @@ void jkDSS_SendPlayerLooksTo(SithThing *pThing, int idTo)
+ #endif
+             jkDSS_SendSetSaberInfo(pThing);
+     }
++    else
++    {
++        // In CTF (MULTIMODEFLAG_20), DSS_SABERINFO1 returns early so remote
++        // players may lack initialized saber materials on the host even after
++        // ctf_main.cog assigned a team model; still sync the active 3DO model.
++        sithDSSThing_SetModel(pThing, idTo);
++    }
+     jkDSS_looksSendTo = -1;
+ }
+-#endif
+ 
+ // MOTS altered
+ int jkDSS_ProcessSetSaberInfo2(SithMessage *msg)
+@@ -857,6 +867,7 @@ int jkDSS_ProcessJKSetWeaponMesh(SithMessage *msg)
      rdModel3* pModel = sithModel_GetModelByIndex(arg1);
      if (jkSaber_SetWeaponModel(pPlayerInfo, pModel, NULL))
          jkSaber_RefreshGlowForWeapon(pPlayerInfo);
@@ -34154,8 +34491,22 @@ index 39973cbd..6ca85d27 100644
      pPlayerInfo->maxTwinkles = arg2;
      pPlayerInfo->twinkleSpawnRate = arg3;
      return 1;
+diff --git a/src/Dss/jkDSS.h b/src/Dss/jkDSS.h
+index 1b1fd12a..90a7590f 100644
+--- a/src/Dss/jkDSS.h
++++ b/src/Dss/jkDSS.h
+@@ -62,9 +62,7 @@ int jkDSS_ProcessJKEnableSaber(SithMessage *msg);
+ 
+ void jkDSS_SendSetSaberInfo2(SithThing *thing);
+ int jkDSS_ProcessSetSaberInfo2(SithMessage *msg);
+-#ifdef PLATFORM_JKZONE
+ void jkDSS_SendPlayerLooksTo(SithThing *pThing, int idTo); // Added
+-#endif
+ 
+ void jkDSS_SendJKSetWeaponMesh(SithThing *pPlayerThing);
+ int jkDSS_ProcessJKSetWeaponMesh(SithMessage *msg);
 diff --git a/src/Dss/sithMulti.c b/src/Dss/sithMulti.c
-index 722d30ad..71ac63a3 100644
+index 722d30ad..6f2d4aaa 100644
 --- a/src/Dss/sithMulti.c
 +++ b/src/Dss/sithMulti.c
 @@ -20,6 +20,7 @@
@@ -34200,6 +34551,147 @@ index 722d30ad..71ac63a3 100644
  
      if ( arg1 < 0 )
          jk_snwprintf(sithMulti_chatWStrTmp, 256, u"%S", v5); // Added: char -> wchar
+@@ -289,7 +291,17 @@ int sithMulti_GetSpawnIdx(SithThing *pPlayerThing)
+     SithThing *v10; // eax
+     uint32_t v11; // [esp+10h] [ebp-90h]
+     int v12[32]; // [esp+20h] [ebp-80h] BYREF
+-    int realMaxSpawns = jkPlayer_maxPlayers;
++    // Preserve all loaded map spawns (e.g. CTF start-room walkplayers 16..31
++    // selected via respawnMask 0x0000FFFF) even if a peer truncated
++    // jkPlayer_maxPlayers to a smaller session player cap.
++    uint32_t spawnCount = jkPlayer_maxPlayers;
++    if (spawnCount > JKPLAYER_NUM_INFOS)
++        spawnCount = JKPLAYER_NUM_INFOS;
++    for (uint32_t s = spawnCount; s < JKPLAYER_NUM_INFOS; s++)
++    {
++        if (jkPlayer_playerInfos[s].pInSector)
++            spawnCount = s + 1;
++    }
+ 
+     // Added: Spawn at start in co-op.
+     if (sithNet_MultiModeFlags & MULTIMODEFLAG_COOP) {
+@@ -303,14 +315,9 @@ int sithMulti_GetSpawnIdx(SithThing *pPlayerThing)
+     v11 = 0;
+     v4 = v12;
+     v5 = pPlayerThing->actorParams.pPlayer->respawnMask;
+-    for (v3 = 0; v3 < jkPlayer_maxPlayers; v3++)
++    for (v3 = 0; v3 < spawnCount; v3++)
+     {
+-        // Added: HACK for weird maps w/ <32 spawn points
+-        if (!jkPlayer_playerInfos[v3].pInSector && v3 < realMaxSpawns) {
+-            realMaxSpawns = v3;
+-        }
+-
+-        if ( ((1 << v3) & v5) == 0 )
++        if ( jkPlayer_playerInfos[v3].pInSector && (((1u << v3) & (uint32_t)v5) == 0) )
+         {
+             *v4 = v3;
+             ++v2;
+@@ -327,7 +334,6 @@ int sithMulti_GetSpawnIdx(SithThing *pPlayerThing)
+     while ( 1 )
+     {
+         v8 = v12[v7];
+-        v8 = v8 % realMaxSpawns; // Added: HACK for weird maps w/ <32 spawn points
+         sithCollision_SearchForCollisions(
+             jkPlayer_playerInfos[v8].pInSector,
+             0,
+@@ -828,11 +834,15 @@ void sithMulti_SyncPlayers(int idTo, int dpFlags)
+ 
+     NETMSG_START;
+ 
++    uint32_t maxPlayers = jkPlayer_maxPlayers;
++    if (maxPlayers > JKPLAYER_NUM_INFOS)
++        maxPlayers = JKPLAYER_NUM_INFOS;
++
+     NETMSG_PUSHS32(sithNet_MultiModeFlags);
+     NETMSG_PUSHS32(sithNet_serverNetId);
+-    NETMSG_PUSHS16(jkPlayer_maxPlayers)
++    NETMSG_PUSHS16(maxPlayers)
+ 
+-    for (int i = 0; i < jkPlayer_maxPlayers; i++)
++    for (uint32_t i = 0; i < maxPlayers; i++)
+     {
+         SithPlayer* v6 = &jkPlayer_playerInfos[i];
+         NETMSG_PUSHS32((sithNet_isServer && jkGuiNetHost_bIsDedicated && !i) ? v6->flags & ~2 : v6->flags);
+@@ -892,7 +902,9 @@ int sithMulti_ProcessSyncPlayers(SithMessage *pMsg)
+     v4 = NETMSG_POPS16();
+ 
+     sithNet_MultiModeFlags = v2;
+-    jkPlayer_maxPlayers = v4; // TODO cap this to JKPLAYER_NUM_INFOS?
++    if (v4 > JKPLAYER_NUM_INFOS)
++        v4 = JKPLAYER_NUM_INFOS;
++    jkPlayer_maxPlayers = v4;
+     for (v3 = 0; v3 < jkPlayer_maxPlayers; v3++)
+     {
+         v6 = &jkPlayer_playerInfos[v3];
+@@ -1065,13 +1077,31 @@ void sithMulti_InitTick(uint32_t tickrate)
+     sithNet_dword_8C4BA8 = 0;
+ }
+ 
++/* The map's player records also contain spawn positions. Keep that complete
++ * count in jkPlayer_maxPlayers for respawn masks and SyncPlayers, but admit
++ * only the configured session capacity (idx_13b4_related). */
++static int sithMulti_FindJoinSlot(void)
++{
++    uint32_t limit = jkPlayer_maxPlayers;
++    if (limit > JKPLAYER_NUM_INFOS)
++        limit = JKPLAYER_NUM_INFOS;
++    if (idx_13b4_related > 0 && (uint32_t)idx_13b4_related < limit)
++        limit = (uint32_t)idx_13b4_related;
++    for (uint32_t slot = 0; slot < limit; slot++)
++    {
++        SithPlayer *player = &jkPlayer_playerInfos[slot];
++        if ((player->flags & 2) != 0 && !player->playerNetId)
++            return (int)slot;
++    }
++    return -1;
++}
++
+ int sithMulti_ProcessJoinRequest(SithMessage *pMsg)
+ {
+     int v1; // esi
+     uint32_t v3; // eax
+     SithPlayer* v4; // ecx
+-    uint32_t v5; // ecx
+-    SithPlayer* v6; // eax
++    int v5; // ecx
+     uint32_t v7; // eax
+     int *v8; // ecx
+     uint32_t v9; // eax
+@@ -1148,13 +1178,8 @@ int sithMulti_ProcessJoinRequest(SithMessage *pMsg)
+                 return 1;
+             }
+         }
+-        for (v5 = 0; v5 < jkPlayer_maxPlayers; v5++)
+-        {
+-            v6 = &jkPlayer_playerInfos[v5];
+-            if ( (v6->flags & 2) != 0 && !v6->playerNetId )
+-                break;
+-        }
+-        if ( v5 == jkPlayer_maxPlayers )
++        v5 = sithMulti_FindJoinSlot();
++        if ( v5 < 0 )
+         {
+             sithMulti_verbosePrintf("Too many players\n");
+             NETMSG_START;
+@@ -1459,6 +1484,17 @@ void sithMulti_Update(int msecDeltaTime)
+                             sithMulti_verbosePrintf("Last sync %x %x\n", sithMulti_newPlayerId, sithMulti_curWelcomePlayerNum);
+                             jkPlayer_playerInfos[sithMulti_curWelcomePlayerNum].playerNetId = sithMulti_newPlayerId;
+                             sithMulti_SyncPlayers(sithMulti_newPlayerId, 1);
++                            // Authoritatively send existing active players' current models/looks
++                            // directly over the reliable host channel before Welcome so late-joiners
++                            // never stay on default ky.3do (especially host + CTF team models).
++                            for (uint32_t i = 0; i < jkPlayer_maxPlayers && i < JKPLAYER_NUM_INFOS; i++)
++                            {
++                                if ((int)i == sithMulti_curWelcomePlayerNum)
++                                    continue;
++                                SithThing* pActive = jkPlayer_playerInfos[i].pLocalPlayer;
++                                if ((jkPlayer_playerInfos[i].flags & 1) && pActive)
++                                    jkDSS_SendPlayerLooksTo(pActive, sithMulti_newPlayerId);
++                            }
+                             sithMulti_SendWelcome(sithMulti_newPlayerId, sithMulti_curWelcomePlayerNum, sithMulti_newPlayerId);
+ 
+                             sithNet_bNeedsFullThingSyncForLeaveJoin = 0;
 diff --git a/src/Engine/sithIntersect.c b/src/Engine/sithIntersect.c
 index 3c4aab23..6465c5c1 100644
 --- a/src/Engine/sithIntersect.c
@@ -35295,11 +35787,113 @@ index a2c98fde..a3e84d90 100644
          jkMain_bInModalGui = 0;
          if ( v3 == -1 )
          {
+diff --git a/src/Platform/Networking/GNS/stdComm_GNS.cpp b/src/Platform/Networking/GNS/stdComm_GNS.cpp
+index 6ab26c66..28879300 100644
+--- a/src/Platform/Networking/GNS/stdComm_GNS.cpp
++++ b/src/Platform/Networking/GNS/stdComm_GNS.cpp
+@@ -649,7 +649,9 @@ private:
+                 infoPkt.entry.numPlayers = RealConnectedPlayers();
+                 infoPkt.entry.maxPlayers = sithDplayGNS_storedEntry.maxPlayers;
+ 
+-                jkPlayer_maxPlayers = sithDplayGNS_storedEntry.maxPlayers; // Hack?
++                // PlacePlayers owns jkPlayer_maxPlayers (the map's walkplayer/spawn
++                // count). CTF needs starts 16..31 even in a smaller session;
++                // admission is capped in sithMulti_ProcessJoinRequest.
+ 
+                 memcpy(sendBuffer2, &infoPkt, sizeof(infoPkt));
+                 SendBytesToClient( pInfo->m_hConn, sendBuffer2, sizeof(infoPkt)); 
+@@ -709,8 +711,12 @@ private:
+     int RealConnectedPlayers()
+     {
+         int amt = 0;
++        uint32_t limit = jkPlayer_maxPlayers;
++        if (limit > JKPLAYER_NUM_INFOS) limit = JKPLAYER_NUM_INFOS;
++        if (sithDplayGNS_storedEntry.maxPlayers > 0 && (uint32_t)sithDplayGNS_storedEntry.maxPlayers < limit)
++            limit = (uint32_t)sithDplayGNS_storedEntry.maxPlayers;
+         //availableIds = 3;
+-        for (int i = 0; i < jkPlayer_maxPlayers; i++)
++        for (uint32_t i = 0; i < limit; i++)
+         {
+             if (!i && jkGuiNetHost_bIsDedicated) continue;
+ 
 diff --git a/src/Platform/Networking/JKZone/stdComm_JKZone.cpp b/src/Platform/Networking/JKZone/stdComm_JKZone.cpp
-index aa6e7b3b..bf17493a 100644
+index aa6e7b3b..0a0cb8b1 100644
 --- a/src/Platform/Networking/JKZone/stdComm_JKZone.cpp
 +++ b/src/Platform/Networking/JKZone/stdComm_JKZone.cpp
-@@ -628,6 +628,8 @@ static bool s_loadingShown = false;
+@@ -251,11 +251,27 @@ static void ResetSession()
+     Net::Get().EndSession();
+ }
+ 
++// PlacePlayers owns jkPlayer_maxPlayers (the map's walkplayer/spawn count).
++// CTF needs spawn indices 16..31 (respawnMask 0x0000FFFF) even when the room
++// player limit (J.storedEntry.maxPlayers) is smaller, so never truncate
++// jkPlayer_maxPlayers; cap session admission separately here and in
++// sithMulti_ProcessJoinRequest.
++static uint32_t SessionSlotLimit()
++{
++    uint32_t limit = jkPlayer_maxPlayers;
++    if (limit > JKPLAYER_NUM_INFOS)
++        limit = JKPLAYER_NUM_INFOS;
++    if (J.storedEntry.maxPlayers > 0 && (uint32_t)J.storedEntry.maxPlayers < limit)
++        limit = (uint32_t)J.storedEntry.maxPlayers;
++    return limit;
++}
++
+ // Same count GNSServer::RealConnectedPlayers reports to joining clients.
+ static int RealConnectedPlayers()
+ {
+     int amt = 0;
+-    for (uint32_t i = 0; i < jkPlayer_maxPlayers; i++)
++    uint32_t limit = SessionSlotLimit();
++    for (uint32_t i = 0; i < limit; i++)
+     {
+         if (!i && jkGuiNetHost_bIsDedicated)
+             continue;
+@@ -275,10 +291,11 @@ static void Unwelcome(int id)
+ // "too many players" once a joiner has loaded the level.
+ static bool HasFreeSlot()
+ {
++    uint32_t limit = SessionSlotLimit();
+     for (size_t i = 0; i < J.welcomed.size();)
+     {
+         bool seated = false;
+-        for (uint32_t j = 0; j < jkPlayer_maxPlayers; j++)
++        for (uint32_t j = 0; j < limit; j++)
+         {
+             if ((jkPlayer_playerInfos[j].flags & 2) && jkPlayer_playerInfos[j].playerNetId == (uint32_t)J.welcomed[i])
+             {
+@@ -292,7 +309,7 @@ static bool HasFreeSlot()
+             i++;
+     }
+     int numFree = 0;
+-    for (uint32_t j = 0; j < jkPlayer_maxPlayers; j++)
++    for (uint32_t j = 0; j < limit; j++)
+         if ((jkPlayer_playerInfos[j].flags & 2) && !jkPlayer_playerInfos[j].playerNetId)
+             numFree++;
+     return numFree > (int)J.welcomed.size();
+@@ -316,8 +333,9 @@ static void WelcomePeer(int id)
+     entry.numPlayers = RealConnectedPlayers();
+     entry.maxPlayers = J.storedEntry.maxPlayers;
+ 
+-    if (J.storedEntry.maxPlayers > 0 && jkPlayer_maxPlayers > (uint32_t)J.storedEntry.maxPlayers)
+-        jkPlayer_maxPlayers = J.storedEntry.maxPlayers;
++    // Never truncate jkPlayer_maxPlayers to J.storedEntry.maxPlayers: CTF maps
++    // require spawn points 16..31 (respawnMask 0x0000FFFF) to remain visible
++    // to SyncPlayers and sithMulti_GetSpawnIdx on both host and joiners.
+ 
+     // With no slot left, a player count at the limit, which the joiner
+     // takes as full before loading anything.
+@@ -343,7 +361,8 @@ static void PeerLeft(int id)
+     content::PeerLeft(id);
+ 
+     // Only players who finished joining, like GNSServer.
+-    for (uint32_t i = 0; i < jkPlayer_maxPlayers; i++)
++    uint32_t limit = jkPlayer_maxPlayers > JKPLAYER_NUM_INFOS ? JKPLAYER_NUM_INFOS : jkPlayer_maxPlayers;
++    for (uint32_t i = 0; i < limit; i++)
+     {
+         if (!i && jkGuiNetHost_bIsDedicated)
+             continue;
+@@ -628,6 +647,8 @@ static bool s_loadingShown = false;
  
  static void UiProgress(const char* pWhat, uint64_t done, uint64_t total)
  {
@@ -35308,7 +35902,7 @@ index aa6e7b3b..bf17493a 100644
      if (!s_loadingShown)
      {
          static char16_t title[160];
-@@ -657,6 +659,8 @@ static void UiProgressDone()
+@@ -657,6 +678,8 @@ static void UiProgressDone()
  
  static bool UiPump()
  {
@@ -35317,7 +35911,7 @@ index aa6e7b3b..bf17493a 100644
      Window_MessageLoop();
      return !g_should_exit;
  }
-@@ -1715,6 +1719,30 @@ void stdComm_JKZone_SendReceipt(int otherId, int kind, int outcome, float damage
+@@ -1715,6 +1738,30 @@ void stdComm_JKZone_SendReceipt(int otherId, int kind, int outcome, float damage
      SendNs(otherId, JKZONE_NS_RECEIPT, body, sizeof(body));
  }
  
@@ -35365,6 +35959,802 @@ index c1532e98..224d2c89 100644
  #endif // PLATFORM_JKZONE
  
  #ifdef __cplusplus
+diff --git a/src/Platform/Networking/JKZone/test/jkzone_demo_playlist_test.cpp b/src/Platform/Networking/JKZone/test/jkzone_demo_playlist_test.cpp
+index db7b6736..678a223c 100644
+--- a/src/Platform/Networking/JKZone/test/jkzone_demo_playlist_test.cpp
++++ b/src/Platform/Networking/JKZone/test/jkzone_demo_playlist_test.cpp
+@@ -844,6 +844,122 @@ static void TestPlaylistAndHostSessionDesc()
+     fs::remove_all(tmpRoot, ec);
+ }
+ 
++static bool DecodeLastWelcome(int expectedPeerId, jkMultiEntry& outEntry)
++{
++    using namespace jkzone;
++    std::string prefix = "welcome " + std::to_string(expectedPeerId) + " ";
++    for (auto it = g_netImpl->sentText.rbegin(); it != g_netImpl->sentText.rend(); ++it)
++    {
++        if (it->compare(0, prefix.size(), prefix) == 0)
++        {
++            std::string hex = it->substr(prefix.size());
++            return FromHex(hex.c_str(), &outEntry, sizeof(outEntry));
++        }
++    }
++    return false;
++}
++
++static void PumpPeerLine(const std::string& line)
++{
++    using namespace jkzone;
++    InItem item;
++    item.isText = true;
++    item.text = line;
++    g_netImpl->inbound.push_back(item);
++    int from = 0;
++    int msgBuf[16] = {0};
++    int sz = (int)sizeof(msgBuf);
++    stdComm_JKZone_Receive(&from, msgBuf, &sz);
++}
++
++static void TestCtfWelcomePreservesMaxSpawnsAndEnforcesCap()
++{
++    using namespace jkzone;
++
++    jkMultiEntry hostEntry;
++    memset(&hostEntry, 0, sizeof(hostEntry));
++    stdString_SafeWStrCopy(hostEntry.serverName, u"Dralloc_CTF_NF_Guns", 32);
++    stdString_SafeStrCopy(hostEntry.episodeGobName, "DralCTF", 32);
++    stdString_SafeStrCopy(hostEntry.mapJklFname, "DralCTF.jkl", 128);
++    hostEntry.maxPlayers = 10;
++
++    sithNet_isMulti = 1;
++    sithNet_isServer = 1;
++    stdComm_JKZone_bActive = 1;
++    jkGuiNetHost_bIsDedicated = 0;
++    g_netImpl->sentText.clear();
++    g_netImpl->inbound.clear();
++    CHECK(stdComm_JKZone_OpenHost(&hostEntry) == 0, "CTF OpenHost succeeds");
++
++    // Simulate sithPlayer_PlacePlayers loading 32 CTF walkplayers (0..7 Red,
++    // 8..15 Gold, 16..31 Start Room), with host seated in slot 0.
++    memset(jkPlayer_playerInfos, 0, sizeof(jkPlayer_playerInfos));
++    jkPlayer_maxPlayers = JKPLAYER_NUM_INFOS;
++    for (uint32_t i = 0; i < JKPLAYER_NUM_INFOS; i++)
++        jkPlayer_playerInfos[i].flags = 2;
++    jkPlayer_playerInfos[0].flags = 7;
++    jkPlayer_playerInfos[0].playerNetId = 1;
++
++    strcpy(jkRes_episodeGobName, "DralCTF");
++    strcpy(jkMain_aLevelJklFname, "DralCTF.jkl");
++    stdComm_JKZone_SetSessionDesc("DralCTF.jkl", 10);
++    CHECK(jkPlayer_maxPlayers == JKPLAYER_NUM_INFOS, "SetSessionDesc preserves 32 map spawns (got %u)", jkPlayer_maxPlayers);
++
++    // 1. Joiner connects: WelcomePeer must NOT truncate jkPlayer_maxPlayers to 10.
++    g_netImpl->sentText.clear();
++    PumpPeerLine("peer-joined 2");
++    CHECK(jkPlayer_maxPlayers == JKPLAYER_NUM_INFOS, "WelcomePeer preserves jkPlayer_maxPlayers==32 (got %u)", jkPlayer_maxPlayers);
++    jkMultiEntry welcome;
++    memset(&welcome, 0, sizeof(welcome));
++    CHECK(DecodeLastWelcome(2, welcome), "decoded welcome for peer 2");
++    CHECK(welcome.maxPlayers == 10, "welcome reports session cap 10 (got %d)", welcome.maxPlayers);
++    CHECK(welcome.numPlayers == 1, "welcome reports 1 connected player (got %d)", welcome.numPlayers);
++
++    // 2. Fill slots 0..9 (room cap = 10) while slots 10..31 remain empty spawn records.
++    for (uint32_t i = 0; i < 10; i++)
++    {
++        jkPlayer_playerInfos[i].flags = 7;
++        jkPlayer_playerInfos[i].playerNetId = i + 1;
++    }
++    g_netImpl->sentText.clear();
++    PumpPeerLine("peer-joined 11");
++    CHECK(jkPlayer_maxPlayers == JKPLAYER_NUM_INFOS, "full-room WelcomePeer still preserves 32 spawns (got %u)", jkPlayer_maxPlayers);
++    memset(&welcome, 0, sizeof(welcome));
++    CHECK(DecodeLastWelcome(11, welcome), "decoded welcome for 11th peer");
++    CHECK(welcome.maxPlayers == 10 && welcome.numPlayers == 10,
++          "11th peer told room is full (num=%d max=%d)", welcome.numPlayers, welcome.maxPlayers);
++
++    // 3. Vacate slot 9 (9/10 occupied): first pending joiner admitted, second rejected
++    //    while first hasn't seated yet; once first leaves, next joiner admitted again.
++    jkPlayer_playerInfos[9].flags = 2;
++    jkPlayer_playerInfos[9].playerNetId = 0;
++
++    g_netImpl->sentText.clear();
++    PumpPeerLine("peer-joined 12");
++    memset(&welcome, 0, sizeof(welcome));
++    CHECK(DecodeLastWelcome(12, welcome), "decoded welcome for peer 12");
++    CHECK(welcome.numPlayers == 9 && welcome.maxPlayers == 10,
++          "peer 12 admitted into 10th slot (num=%d max=%d)", welcome.numPlayers, welcome.maxPlayers);
++
++    g_netImpl->sentText.clear();
++    PumpPeerLine("peer-joined 13");
++    memset(&welcome, 0, sizeof(welcome));
++    CHECK(DecodeLastWelcome(13, welcome), "decoded welcome for peer 13");
++    CHECK(welcome.numPlayers == 10 && welcome.maxPlayers == 10,
++          "peer 13 rejected while peer 12 holds pending slot (num=%d max=%d)", welcome.numPlayers, welcome.maxPlayers);
++
++    PumpPeerLine("peer-left 12");
++    g_netImpl->sentText.clear();
++    PumpPeerLine("peer-joined 14");
++    memset(&welcome, 0, sizeof(welcome));
++    CHECK(DecodeLastWelcome(14, welcome), "decoded welcome for peer 14");
++    CHECK(welcome.numPlayers == 9 && welcome.maxPlayers == 10,
++          "peer 14 admitted after peer 12 left (num=%d max=%d)", welcome.numPlayers, welcome.maxPlayers);
++    CHECK(jkPlayer_maxPlayers == JKPLAYER_NUM_INFOS, "jkPlayer_maxPlayers remained 32 throughout");
++
++    stdComm_JKZone_Close();
++}
++
+ int main(int argc, char** argv)
+ {
+     const char* pGoodUrl = argc > 1 ? argv[1] : "";
+@@ -859,6 +975,7 @@ int main(int argc, char** argv)
+     TestModNameOverride();
+     TestHostModInfoExtAndWireJson();
+     TestPlaylistAndHostSessionDesc();
++    TestCtfWelcomePreservesMaxSpawnsAndEnforcesCap();
+ 
+     stdComm_JKZone_Shutdown();
+     jkzone::xfer::Shutdown();
+diff --git a/src/Tests/ctf_spawn_slot_test.c b/src/Tests/ctf_spawn_slot_test.c
+new file mode 100644
+index 00000000..6aa5c4ac
+--- /dev/null
++++ b/src/Tests/ctf_spawn_slot_test.c
+@@ -0,0 +1,272 @@
++/* Regression test for CTF respawn masks and session player-cap slot admission:
++ * extracts production sithMulti_GetSpawnIdx and sithMulti_FindJoinSlot from
++ * src/Dss/sithMulti.c via run_ctf_spawn_slot_test.py.
++ *
++ * Verifies:
++ *  1. Standard 32-spawn CTF masks (0x0000FFFF start room 16..31, 0xFFFFFF00 Red 0..7,
++ *     0xFFFF00FF Gold 8..15) pick only matching valid spawns.
++ *  2. Defense-in-depth when an unpatched peer truncated jkPlayer_maxPlayers to 10:
++ *     start-room spawns 16..31 and Gold spawns 8..15 still resolve cleanly.
++ *  3. Sparse non-contiguous pInSector maps never modulo-wrap a valid high spawn
++ *     into a masked lower slot.
++ *  4. Occupied spawn collision avoids live players and cycles to a clear candidate.
++ *  5. sithMulti_FindJoinSlot caps admission at idx_13b4_related (e.g. 10) while
++ *     keeping jkPlayer_maxPlayers at 32. */
++
++#include <assert.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <string.h>
++
++#define JKPLAYER_NUM_INFOS 32
++#define MULTIMODEFLAG_COOP 0x80
++#define SITH_THING_PLAYER 10
++#define SITH_TF_DEAD 0x200
++#define SITH_TF_DESTROYED 0x400
++#define RAYCAST_2 0x2
++#define RAYCAST_80 0x80
++#define RAYCAST_400 0x400
++
++typedef float flex_t;
++typedef double flex_d_t;
++typedef int64_t __int64;
++
++typedef struct rdVector3 {
++    flex_t x, y, z;
++} rdVector3;
++
++typedef struct rdMatrix34 {
++    rdVector3 rvec, lvec, uvec, scale;
++} rdMatrix34;
++
++typedef struct SithSector {
++    int id;
++} SithSector;
++
++typedef struct SithPlayer SithPlayer;
++
++typedef struct SithThing {
++    int type;
++    uint32_t flags;
++    flex_t moveSize;
++    struct {
++        SithPlayer *pPlayer;
++    } actorParams;
++} SithThing;
++
++struct SithPlayer {
++    uint32_t flags;
++    uint32_t playerNetId;
++    uint32_t respawnMask;
++    SithSector *pInSector;
++    rdMatrix34 orient;
++};
++
++typedef struct SithCollision {
++    int type;
++    SithThing *pThingCollided;
++} SithCollision;
++
++#define SITHCOLLISION_THING 1
++
++static uint32_t jkPlayer_maxPlayers = JKPLAYER_NUM_INFOS;
++static int idx_13b4_related = 10;
++static uint32_t sithNet_MultiModeFlags = 0;
++static SithPlayer jkPlayer_playerInfos[JKPLAYER_NUM_INFOS];
++static rdVector3 rdroid_zeroVector3 = {0.0f, 0.0f, 0.0f};
++
++static uint32_t g_rng = 0x12345678u;
++static double _frand(void)
++{
++    g_rng = g_rng * 1664525u + 1013904223u;
++    return (double)(g_rng & 0xFFFFFFu) / (double)0x1000000u;
++}
++
++static SithSector *g_occupiedSector = NULL;
++static SithThing g_occupant;
++static SithCollision g_col;
++static int g_colPopped = 0;
++
++static void sithCollision_SearchForCollisions(
++    SithSector *pSector, int a2, const rdVector3 *pPos, const rdVector3 *pDir,
++    flex_t dist, flex_t radius, int flags)
++{
++    (void)a2; (void)pPos; (void)pDir; (void)dist; (void)radius; (void)flags;
++    assert(pSector != NULL);
++    g_colPopped = 0;
++    if (g_occupiedSector && pSector == g_occupiedSector)
++    {
++        g_col.type = SITHCOLLISION_THING;
++        g_col.pThingCollided = &g_occupant;
++    }
++    else
++    {
++        g_col.type = 0;
++        g_col.pThingCollided = NULL;
++    }
++}
++
++static SithCollision *sithCollision_PopStack(void)
++{
++    if (!g_colPopped && g_col.type)
++    {
++        g_colPopped = 1;
++        return &g_col;
++    }
++    return NULL;
++}
++
++static void sithCollision_DecreaseStackLevel(void) {}
++
++/* NATIVE_FUNCTIONS */
++
++static SithSector g_sectors[JKPLAYER_NUM_INFOS];
++static int g_checks = 0;
++
++static void SetupSpawns(uint32_t maskPresent)
++{
++    memset(jkPlayer_playerInfos, 0, sizeof(jkPlayer_playerInfos));
++    for (uint32_t i = 0; i < JKPLAYER_NUM_INFOS; i++)
++    {
++        g_sectors[i].id = (int)i;
++        jkPlayer_playerInfos[i].flags = 2;
++        if (maskPresent & (1u << i))
++            jkPlayer_playerInfos[i].pInSector = &g_sectors[i];
++    }
++}
++
++int main(void)
++{
++    SithPlayer localPlayer;
++    SithThing localThing;
++    memset(&localPlayer, 0, sizeof(localPlayer));
++    memset(&localThing, 0, sizeof(localThing));
++    localThing.type = SITH_THING_PLAYER;
++    localThing.moveSize = 0.05f;
++    localThing.actorParams.pPlayer = &localPlayer;
++
++    g_occupant.type = SITH_THING_PLAYER;
++    g_occupant.flags = 0;
++
++    /* 1. Standard 32-spawn CTF map (DralCTF / JK1CTF):
++     *    0..7 Red, 8..15 Gold, 16..31 Start Room */
++    SetupSpawns(0xFFFFFFFFu);
++    jkPlayer_maxPlayers = 32;
++    sithNet_MultiModeFlags = 0;
++
++    localPlayer.respawnMask = 0x0000FFFFu;
++    for (int i = 0; i < 128; i++)
++    {
++        int idx = sithMulti_GetSpawnIdx(&localThing);
++        assert(idx >= 16 && idx <= 31);
++        g_checks++;
++    }
++
++    localPlayer.respawnMask = 0xFFFFFF00u;
++    for (int i = 0; i < 64; i++)
++    {
++        int idx = sithMulti_GetSpawnIdx(&localThing);
++        assert(idx >= 0 && idx <= 7);
++        g_checks++;
++    }
++
++    localPlayer.respawnMask = 0xFFFF00FFu;
++    for (int i = 0; i < 64; i++)
++    {
++        int idx = sithMulti_GetSpawnIdx(&localThing);
++        assert(idx >= 8 && idx <= 15);
++        g_checks++;
++    }
++
++    /* 2. Defense-in-depth against an unpatched host that sent jkPlayer_maxPlayers = 10 */
++    jkPlayer_maxPlayers = 10;
++    localPlayer.respawnMask = 0x0000FFFFu;
++    for (int i = 0; i < 64; i++)
++    {
++        int idx = sithMulti_GetSpawnIdx(&localThing);
++        assert(idx >= 16 && idx <= 31);
++        g_checks++;
++    }
++
++    int sawHighGold = 0;
++    localPlayer.respawnMask = 0xFFFF00FFu;
++    for (int i = 0; i < 64; i++)
++    {
++        int idx = sithMulti_GetSpawnIdx(&localThing);
++        assert(idx >= 8 && idx <= 15);
++        if (idx >= 10) sawHighGold = 1;
++        g_checks++;
++    }
++    assert(sawHighGold);
++    g_checks++;
++
++    /* 3. Sparse map (0..7 present, 8..15 NULL, 16..23 present): must never wrap 16..23 % 8 -> 0..7 */
++    SetupSpawns(0x00FF00FFu);
++    jkPlayer_maxPlayers = 32;
++    localPlayer.respawnMask = 0x0000FFFFu;
++    for (int i = 0; i < 64; i++)
++    {
++        int idx = sithMulti_GetSpawnIdx(&localThing);
++        assert(idx >= 16 && idx <= 23);
++        g_checks++;
++    }
++
++    /* 4. Occupied spawn avoidance: if start-room slot 16 is occupied and only 16 & 17 are unmasked, pick 17 */
++    SetupSpawns(0xFFFFFFFFu);
++    jkPlayer_maxPlayers = 32;
++    localPlayer.respawnMask = ~(uint32_t)((1u << 16) | (1u << 17));
++    g_occupiedSector = &g_sectors[16];
++    for (int i = 0; i < 32; i++)
++    {
++        int idx = sithMulti_GetSpawnIdx(&localThing);
++        assert(idx == 17);
++        g_checks++;
++    }
++    g_occupiedSector = NULL;
++
++    /* 5. sithMulti_FindJoinSlot enforces session cap (10) while jkPlayer_maxPlayers == 32 */
++    SetupSpawns(0xFFFFFFFFu);
++    jkPlayer_maxPlayers = 32;
++    idx_13b4_related = 10;
++    jkPlayer_playerInfos[0].flags = 7;
++    jkPlayer_playerInfos[0].playerNetId = 1;
++    assert(sithMulti_FindJoinSlot() == 1);
++    g_checks++;
++
++    for (uint32_t i = 0; i < 10; i++)
++    {
++        jkPlayer_playerInfos[i].flags = 7;
++        jkPlayer_playerInfos[i].playerNetId = i + 1;
++    }
++    /* Slots 10..31 are empty walkplayer spawn records, NOT joinable slots! */
++    assert(sithMulti_FindJoinSlot() == -1);
++    g_checks++;
++
++    /* Vacating slot 5 makes slot 5 joinable again */
++    jkPlayer_playerInfos[5].flags = 2;
++    jkPlayer_playerInfos[5].playerNetId = 0;
++    assert(sithMulti_FindJoinSlot() == 5);
++    g_checks++;
++
++    /* Uncapped session (idx_13b4_related == 0) allows slot 10 when 0..9 are full */
++    jkPlayer_playerInfos[5].flags = 7;
++    jkPlayer_playerInfos[5].playerNetId = 6;
++    idx_13b4_related = 0;
++    assert(sithMulti_FindJoinSlot() == 10);
++    g_checks++;
++
++    /* Map with fewer spawns than cap never allocates past jkPlayer_maxPlayers */
++    SetupSpawns(0x000000FFu);
++    jkPlayer_maxPlayers = 8;
++    idx_13b4_related = 16;
++    for (uint32_t i = 0; i < 8; i++)
++    {
++        jkPlayer_playerInfos[i].flags = 7;
++        jkPlayer_playerInfos[i].playerNetId = i + 1;
++    }
++    assert(sithMulti_FindJoinSlot() == -1);
++    g_checks++;
++
++    printf("ctf spawn & slot cap: %d checks passed\n", g_checks);
++    return 0;
++}
+diff --git a/src/Tests/late_join_looks_test.c b/src/Tests/late_join_looks_test.c
+new file mode 100644
+index 00000000..78f48a1c
+--- /dev/null
++++ b/src/Tests/late_join_looks_test.c
+@@ -0,0 +1,206 @@
++/* Regression test for authoritative late-join player looks delivery:
++ * extracts production jkDSS_SendPlayerLooksTo from src/Dss/jkDSS.c via
++ * run_late_join_looks_test.py and runs under ASan/UBSan.
++ *
++ * Verifies:
++ *  1. Normal JK1 player (saber materials initialized): sends DSS_SABERINFO3
++ *     and DSS_SABERINFO2 targeted strictly to idTo, then restores sendTo = -1.
++ *  2. Normal MotS player: sends DSS_SABERINFO3 and MotS DSS_SABERINFO2 to idTo.
++ *  3. CTF player under MULTIMODEFLAG_20 whose host-side saber materials are NULL
++ *     (only ctf_main.cog SetThingModel ran): sends DSS_SABERINFO3 AND falls back
++ *     to sithDSSThing_SetModel(pThing, idTo) so team models (kyX0.3do / kyU0.3do)
++ *     still reach late-joiners.
++ *  4. Partial saber materials (only one of side/tip set): falls back safely to
++ *     sithDSSThing_SetModel without dereferencing NULL.
++ *  5. Missing playerInfo with valid model3: falls back to sithDSSThing_SetModel.
++ *  6. NULL pThing or NULL model3: safe no-op with zero sends. */
++
++#include <assert.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <string.h>
++
++#define JKM_PARAMS 1
++
++typedef struct rdMaterial {
++    char mat_fpath[32];
++} rdMaterial;
++
++typedef struct rdModel3 {
++    char filename[32];
++} rdModel3;
++
++typedef struct rdFace {
++    rdMaterial *material;
++} rdFace;
++
++typedef struct rdPolyLine {
++    rdFace face;
++    rdFace tipFace;
++} rdPolyLine;
++
++typedef struct jkPlayerInfo {
++    rdPolyLine polyline;
++} jkPlayerInfo;
++
++typedef struct SithThing {
++    uint32_t guid;
++    jkPlayerInfo *playerInfo;
++    struct {
++        rdModel3 *model3;
++    } renderData;
++} SithThing;
++
++static int Main_bMotsCompat = 0;
++static int jkDSS_looksSendTo = -1;
++
++static int g_sentSaberInfo2Count = 0;
++static int g_sentSaberInfo2Target = -999;
++static int g_sentSaberInfoCount = 0;
++static int g_sentSaberInfoTarget = -999;
++static int g_sentSaberInfoMotsCount = 0;
++static int g_sentSaberInfoMotsTarget = -999;
++static int g_sentSaberInfoMotsPers = -999;
++static int g_sentSetModelCount = 0;
++static int g_sentSetModelTarget = -999;
++static const char *g_sentSetModelName = NULL;
++
++static void ResetLog(void)
++{
++    g_sentSaberInfo2Count = 0;
++    g_sentSaberInfo2Target = -999;
++    g_sentSaberInfoCount = 0;
++    g_sentSaberInfoTarget = -999;
++    g_sentSaberInfoMotsCount = 0;
++    g_sentSaberInfoMotsTarget = -999;
++    g_sentSaberInfoMotsPers = -999;
++    g_sentSetModelCount = 0;
++    g_sentSetModelTarget = -999;
++    g_sentSetModelName = NULL;
++}
++
++static void jkDSS_SendSetSaberInfo2(SithThing *pThing)
++{
++    assert(pThing != NULL && pThing->playerInfo != NULL);
++    g_sentSaberInfo2Count++;
++    g_sentSaberInfo2Target = jkDSS_looksSendTo;
++}
++
++static void jkDSS_SendSetSaberInfo(SithThing *pThing)
++{
++    assert(pThing != NULL && pThing->playerInfo != NULL);
++    assert(pThing->playerInfo->polyline.face.material != NULL);
++    assert(pThing->playerInfo->polyline.tipFace.material != NULL);
++    g_sentSaberInfoCount++;
++    g_sentSaberInfoTarget = jkDSS_looksSendTo;
++}
++
++static void jkDSS_SendSetSaberInfoMots(SithThing *pThing, int personality)
++{
++    assert(pThing != NULL && pThing->playerInfo != NULL);
++    assert(pThing->playerInfo->polyline.face.material != NULL);
++    assert(pThing->playerInfo->polyline.tipFace.material != NULL);
++    g_sentSaberInfoMotsCount++;
++    g_sentSaberInfoMotsTarget = jkDSS_looksSendTo;
++    g_sentSaberInfoMotsPers = personality;
++}
++
++static void sithDSSThing_SetModel(SithThing *pThing, int idTo)
++{
++    assert(pThing != NULL && pThing->renderData.model3 != NULL);
++    g_sentSetModelCount++;
++    g_sentSetModelTarget = idTo;
++    g_sentSetModelName = pThing->renderData.model3->filename;
++}
++
++/* NATIVE_FUNCTIONS */
++
++int main(void)
++{
++    rdMaterial sideMat = {"sabergreen0.mat"};
++    rdMaterial tipMat = {"sabergreen1.mat"};
++    rdModel3 redModel = {"kyX0.3do"};
++    rdModel3 goldModel = {"kyU0.3do"};
++    jkPlayerInfo info;
++    SithThing player;
++    int checks = 0;
++
++    /* 1. JK1 player with initialized saber materials */
++    memset(&info, 0, sizeof(info));
++    memset(&player, 0, sizeof(player));
++    Main_bMotsCompat = 0;
++    info.polyline.face.material = &sideMat;
++    info.polyline.tipFace.material = &tipMat;
++    player.guid = 0x1001;
++    player.playerInfo = &info;
++    player.renderData.model3 = &redModel;
++    ResetLog();
++    jkDSS_SendPlayerLooksTo(&player, 42);
++    assert(g_sentSaberInfo2Count == 1 && g_sentSaberInfo2Target == 42);
++    assert(g_sentSaberInfoCount == 1 && g_sentSaberInfoTarget == 42);
++    assert(g_sentSaberInfoMotsCount == 0);
++    assert(g_sentSetModelCount == 0);
++    assert(jkDSS_looksSendTo == -1);
++    checks += 5;
++
++    /* 2. MotS player with initialized saber materials */
++    Main_bMotsCompat = 1;
++    ResetLog();
++    jkDSS_SendPlayerLooksTo(&player, 77);
++    assert(g_sentSaberInfo2Count == 1 && g_sentSaberInfo2Target == 77);
++    assert(g_sentSaberInfoMotsCount == 1 && g_sentSaberInfoMotsTarget == 77 && g_sentSaberInfoMotsPers == 0);
++    assert(g_sentSaberInfoCount == 0);
++    assert(g_sentSetModelCount == 0);
++    assert(jkDSS_looksSendTo == -1);
++    checks += 5;
++
++    /* 3. CTF remote player (MULTIMODEFLAG_20 skipped DSS_SABERINFO1 -> NULL materials) */
++    Main_bMotsCompat = 0;
++    info.polyline.face.material = NULL;
++    info.polyline.tipFace.material = NULL;
++    player.renderData.model3 = &goldModel;
++    ResetLog();
++    jkDSS_SendPlayerLooksTo(&player, 99);
++    assert(g_sentSaberInfo2Count == 1 && g_sentSaberInfo2Target == 99);
++    assert(g_sentSaberInfoCount == 0 && g_sentSaberInfoMotsCount == 0);
++    assert(g_sentSetModelCount == 1 && g_sentSetModelTarget == 99);
++    assert(strcmp(g_sentSetModelName, "kyU0.3do") == 0);
++    assert(jkDSS_looksSendTo == -1);
++    checks += 5;
++
++    /* 4. Partial saber materials (only side set, tip NULL) -> falls back to SetModel */
++    info.polyline.face.material = &sideMat;
++    info.polyline.tipFace.material = NULL;
++    player.renderData.model3 = &redModel;
++    ResetLog();
++    jkDSS_SendPlayerLooksTo(&player, 55);
++    assert(g_sentSaberInfo2Count == 1 && g_sentSaberInfo2Target == 55);
++    assert(g_sentSaberInfoCount == 0);
++    assert(g_sentSetModelCount == 1 && g_sentSetModelTarget == 55);
++    assert(strcmp(g_sentSetModelName, "kyX0.3do") == 0);
++    assert(jkDSS_looksSendTo == -1);
++    checks += 5;
++
++    /* 5. NULL playerInfo with valid model3 -> falls back cleanly to SetModel */
++    player.playerInfo = NULL;
++    ResetLog();
++    jkDSS_SendPlayerLooksTo(&player, 12);
++    assert(g_sentSaberInfo2Count == 0 && g_sentSaberInfoCount == 0);
++    assert(g_sentSetModelCount == 1 && g_sentSetModelTarget == 12);
++    assert(strcmp(g_sentSetModelName, "kyX0.3do") == 0);
++    assert(jkDSS_looksSendTo == -1);
++    checks += 4;
++
++    /* 6. NULL pThing or NULL model3 -> safe no-op */
++    ResetLog();
++    jkDSS_SendPlayerLooksTo(NULL, 12);
++    player.renderData.model3 = NULL;
++    player.playerInfo = &info;
++    jkDSS_SendPlayerLooksTo(&player, 12);
++    assert(g_sentSaberInfo2Count == 0 && g_sentSaberInfoCount == 0 && g_sentSetModelCount == 0);
++    assert(jkDSS_looksSendTo == -1);
++    checks += 2;
++
++    printf("late join looks: %d checks passed\n", checks);
++    return 0;
++}
+diff --git a/src/Tests/run_ctf_spawn_slot_test.py b/src/Tests/run_ctf_spawn_slot_test.py
+new file mode 100644
+index 00000000..7e440b2b
+--- /dev/null
++++ b/src/Tests/run_ctf_spawn_slot_test.py
+@@ -0,0 +1,52 @@
++#!/usr/bin/env python3
++"""Extract sithMulti_GetSpawnIdx and sithMulti_FindJoinSlot from src/Dss/sithMulti.c
++and verify CTF respawn masks (16..31 start room, 0..7 Red, 8..15 Gold), sparse spawn
++safety, and session player-cap admission enforcement under ASan/UBSan."""
++import argparse
++import os
++from pathlib import Path
++import re
++import subprocess
++import tempfile
++
++SRC = Path(__file__).resolve().parents[1]
++MULTI = "Dss/sithMulti.c"
++FUNCTIONS = ("sithMulti_GetSpawnIdx", "sithMulti_FindJoinSlot")
++
++
++def production_code():
++    source = (SRC / MULTI).read_text(encoding="utf-8")
++    code = []
++    for name in FUNCTIONS:
++        match = re.search(
++            r"^(?:static\s+)?[\w *]+\s+" + re.escape(name) + r"\([^;{}]*\)\s*\{",
++            source,
++            re.M,
++        )
++        if not match:
++            raise ValueError(f"Missing definition for {name} in {MULTI}")
++        end = source.index("\n}", match.end()) + 2
++        code.append(source[match.start():end])
++    return "\n\n".join(code)
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--cc", default=os.getenv("CC", "cc"))
++    parser.add_argument("--sanitize", action="store_true")
++    args = parser.parse_args()
++    functions = production_code()
++    fixture = (SRC / "Tests/ctf_spawn_slot_test.c").read_text(encoding="utf-8")
++    code = fixture.replace("/* NATIVE_FUNCTIONS */", functions)
++    with tempfile.TemporaryDirectory(prefix="ctf-spawn-slot-") as temp:
++        work = Path(temp)
++        (work / "fixture.c").write_text(code, encoding="utf-8")
++        flags = ["-std=c11", "-Wall", "-Wextra", "-Werror"]
++        if args.sanitize:
++            flags += ["-fsanitize=address,undefined", "-fno-omit-frame-pointer"]
++        subprocess.run([args.cc, *flags, "fixture.c", "-o", "fixture"], cwd=work, check=True, timeout=45)
++        subprocess.run([work / "fixture"], cwd=work, check=True, timeout=15)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/src/Tests/run_late_join_looks_test.py b/src/Tests/run_late_join_looks_test.py
+new file mode 100644
+index 00000000..8dd0ea8e
+--- /dev/null
++++ b/src/Tests/run_late_join_looks_test.py
+@@ -0,0 +1,107 @@
++#!/usr/bin/env python3
++"""Extract production jkDSS_SendPlayerLooksTo from src/Dss/jkDSS.c and verify
++authoritative late-join model/looks delivery (including CTF NULL saber material
++fallback), Stage 4 call ordering in src/Dss/sithMulti.c, and jkBot_OnJoined
++round-transition timer resets in src/AI/jkBot.c under ASan/UBSan."""
++import argparse
++import os
++from pathlib import Path
++import re
++import subprocess
++import tempfile
++
++SRC = Path(__file__).resolve().parents[1]
++
++
++def extract_function(rel_path: str, name: str) -> str:
++    source = (SRC / rel_path).read_text(encoding="utf-8")
++    match = re.search(
++        r"^(?:static\s+)?[\w *]+\s+" + re.escape(name) + r"\([^;{}]*\)\s*\{",
++        source,
++        re.M,
++    )
++    if not match:
++        raise ValueError(f"Missing definition for {name} in {rel_path}")
++    end = source.index("\n}", match.end()) + 2
++    return source[match.start():end]
++
++
++def verify_source_invariants() -> None:
++    multi = (SRC / "Dss/sithMulti.c").read_text(encoding="utf-8")
++    m = re.search(
++        r"sithMulti_SyncPlayers\(sithMulti_newPlayerId,\s*1\);(.*?)sithMulti_SendWelcome\(sithMulti_newPlayerId,",
++        multi,
++        re.S,
++    )
++    if not m or "jkDSS_SendPlayerLooksTo" not in m.group(1):
++        raise AssertionError(
++            "Stage 4 in src/Dss/sithMulti.c must call jkDSS_SendPlayerLooksTo "
++            "between sithMulti_SyncPlayers and sithMulti_SendWelcome"
++        )
++
++    bot = (SRC / "AI/jkBot.c").read_text(encoding="utf-8")
++    joined = extract_function("AI/jkBot.c", "jkBot_OnJoined")
++    required_resets = [
++        "bot.nextJump",
++        "bot.nextUse",
++        "bot.nextRecovery",
++        "bot.reactionUntil",
++        "bot.hurtUntil",
++        "bot.armNext",
++        "memset(&nav,0,sizeof(nav))",
++        "memset(&traps,0,sizeof(traps))",
++    ]
++    for sym in required_resets:
++        if sym not in joined:
++            raise AssertionError(f"jkBot_OnJoined missing round-transition reset for {sym}")
++
++    nav = (SRC / "AI/jkBotNavigate.inc").read_text(encoding="utf-8")
++    crush = extract_function("AI/jkBotNavigate.inc", "Bot_AvoidOverheadLiftCrush")
++    if "Bot_LiftStill(deck,i+1);" not in crush:
++        raise AssertionError(
++            "Bot_AvoidOverheadLiftCrush must refresh Bot_LiftStill while riding "
++            "so nav.liftRate never stays stale after arrival"
++        )
++
++    urgent = extract_function("AI/jkBotNavigation.inc", "Bot_ObjectiveUrgent")
++    if "BOT_OBJECTIVE_INTERCEPT" not in urgent:
++        raise AssertionError("Bot_ObjectiveUrgent must treat BOT_OBJECTIVE_INTERCEPT as urgent")
++
++    upd = extract_function("AI/jkBotNavigation.inc", "Bot_UpdateObjective")
++    if "myRank==1" not in upd or "dSelfToGoal<dCarrierToGoal+2.5f" not in upd:
++        raise AssertionError("Bot_UpdateObjective must preserve dedicated base defense and cutoff intercept")
++
++    node_fn = extract_function("AI/jkBotNavigation.inc", "Bot_ObjectiveNode")
++    if "best<0 && nav.ctf" not in node_fn:
++        raise AssertionError("Bot_ObjectiveNode must include airborne CTF fallback")
++
++    tick_fn = extract_function("AI/jkBot.c", "jkBot_Tick")
++    if "if (nav.ctf && bot.graphDone)" not in tick_fn:
++        raise AssertionError("jkBot_Tick must refresh CTF objective state per tick")
++
++    print(f"source invariants: {len(required_resets) + 6} checks passed")
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--cc", default=os.getenv("CC", "cc"))
++    parser.add_argument("--sanitize", action="store_true")
++    args = parser.parse_args()
++
++    verify_source_invariants()
++
++    functions = extract_function("Dss/jkDSS.c", "jkDSS_SendPlayerLooksTo")
++    fixture = (SRC / "Tests/late_join_looks_test.c").read_text(encoding="utf-8")
++    code = fixture.replace("/* NATIVE_FUNCTIONS */", functions)
++    with tempfile.TemporaryDirectory(prefix="late-join-looks-") as temp:
++        work = Path(temp)
++        (work / "fixture.c").write_text(code, encoding="utf-8")
++        flags = ["-std=c11", "-Wall", "-Wextra", "-Werror"]
++        if args.sanitize:
++            flags += ["-fsanitize=address,undefined", "-fno-omit-frame-pointer"]
++        subprocess.run([args.cc, *flags, "fixture.c", "-o", "fixture"], cwd=work, check=True, timeout=45)
++        subprocess.run([work / "fixture"], cwd=work, check=True, timeout=15)
++
++
++if __name__ == "__main__":
++    main()
 diff --git a/src/Win95/Window.c b/src/Win95/Window.c
 index 71973312..c4c07116 100644
 --- a/src/Win95/Window.c

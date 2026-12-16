@@ -1,6 +1,6 @@
 # Guide to the documentation
 
-This page lists every document in the repository, says what each one describes, and gives the date it was last revised. Dates were taken on 7 December 2026, at Adjoin Arena release 0.7.5, and updated on 16 December 2026 for JK Cross Server 0.5.0-dev. A dagger marks a document revised in the 0.7.5 documentation refresh; its date is the last revision before that. A double dagger marks one revised for 0.5.0-dev.
+This page lists every document in the repository, says what each one describes, and gives the date it was last revised. Dates were taken on 7 December 2026, at Adjoin Arena release 0.7.5, and updated on 16 December 2026 for JK Cross Server 0.5.0-dev and Candidate v170. A dagger marks a document revised in the 0.7.5 documentation refresh; its date is the last revision before that. A double dagger marks one revised for 0.5.0-dev.
 
 Three kinds of document live here. **Guides** describe how to run the current release and are kept current. **Reports** describe one build or experiment and stay as written; each carries the build it applies to, and several now open with a status note. **Dated records** are plans, reviews and handoffs, and are not revised.
 
@@ -19,14 +19,14 @@ Three kinds of document live here. **Guides** describe how to run the current re
 
 | Document | Describes | Last revised |
 |---|---|---|
-| [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) | How one game simulation serves retail, native and browser clients, and where the bots run | 2026-10-28 † |
+| [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) | How one game simulation serves retail, native and browser clients, and where the bots run | 2026-12-16 |
 | [`docs/NETWORKING.md`](NETWORKING.md) | Endpoints, LAN and remote access, STUN and TURN | 2026-10-25 |
 | [`docs/CHAT_ADMIN.md`](CHAT_ADMIN.md) | Administrator credentials used through game chat | 2026-10-25 |
 | [`docs/SPECTATOR.md`](SPECTATOR.md) | The host spectator view in the control panel | 2026-10-28 |
 | [`docs/BROWSER_SPECTATOR.md`](BROWSER_SPECTATOR.md) | The experimental WebGL geometry spectator | 2026-10-28 |
 | [`docs/SPECTATOR_PROTOCOL.md`](SPECTATOR_PROTOCOL.md) | The private image spectator protocol, version 1 | 2026-10-28 |
 | [`docs/SPECTATOR_GEOMETRY_PROTOCOL.md`](SPECTATOR_GEOMETRY_PROTOCOL.md) | The browser geometry spectator protocol, version 1 | 2026-10-28 |
-| [`native/README.md`](../native/README.md) | Building the native server and bot clients; server changes; research builds | 2026-11-26 † |
+| [`native/README.md`](../native/README.md) | Building the native server, GNS bot clients and headless JKZone bot build; server changes; research builds | 2026-12-16 |
 | [`native/protocol.md`](../native/protocol.md) | The dedicated-server transport gateway: framing and messages | 2026-10-25 † |
 | [`web_gateway/README.md`](../web_gateway/README.md) | The browser transport for unchanged JKDF2Web clients | 2026-10-25 |
 | [`directplay/README.md`](../directplay/README.md) | The original DirectPlay transport adapter | 2026-11-13 |
@@ -36,8 +36,8 @@ Three kinds of document live here. **Guides** describe how to run the current re
 
 | Document | Describes | Last revised |
 |---|---|---|
-| [`web_bots/README.md`](../web_bots/README.md) | JKWeb bots: joining a room, hosting headless games, MotS, mods and Saber Battle X, the four-bot arena, building the engine | 2026-12-02 † |
-| [`bots/README.md`](../bots/README.md) | Native bots: the control panel roster, the standalone launcher, rules, roster and diagnostics | 2026-12-01 † |
+| [`web_bots/README.md`](../web_bots/README.md) | JKWeb bots: joining a room, hosting headless games, MotS, mods and Saber Battle X, the four-bot arena, building the engine | 2026-12-16 |
+| [`bots/README.md`](../bots/README.md) | Native bots: the control panel roster, the standalone GNS launcher, the native headless JKZone launcher (`bots.jkzone`), rules, roster and diagnostics | 2026-12-16 |
 | [`docs/COMPANION.md`](COMPANION.md) | Attaching a local controller to one running bot | 2026-11-22 |
 | [`docs/COMPETITIVE_LEARNING.md`](COMPETITIVE_LEARNING.md) | Practice, challengers and rollback for the learned pickup decision | 2026-11-26 |
 | [`docs/FAST_TRAINING.md`](FAST_TRAINING.md) | Accelerated practice, parallel matches and fit backends | 2026-11-26 |
@@ -84,7 +84,7 @@ Each of these describes the build or experiment named in it.
 
 ## Candidate records
 
-A candidate is one numbered build of the bot controller. The packaged engines are Candidate v168.
+A candidate is one numbered build of the bot controller. The packaged engines are Candidate v170.
 
 | Candidates | Record |
 |---|---|
@@ -101,6 +101,7 @@ A candidate is one numbered build of the bot controller. The packaged engines ar
 | v151 | [`CANDIDATE_V151.md`](CANDIDATE_V151.md) |
 | v152 | [`CANDIDATE_V152.md`](CANDIDATE_V152.md) |
 | v153 to v168 | [`CANDIDATES_V153_V168.md`](CANDIDATES_V153_V168.md), compiled afterwards from the repository's history |
+| v169 and v170 | [`CANDIDATES_V169_V170.md`](CANDIDATES_V169_V170.md), covering v169/v170, the native headless JKZone stack, the 60 Hz pacer and locomotion QA |
 
 The [changelog](../CHANGELOG.md) describes what each promoted candidate changed. From v153 on it is the fullest description there is.
 

@@ -95,11 +95,12 @@ Custom browser episode and active-mod downloads have their own qualification rec
 
 ## Where the bots run
 
-The bots were added after the server described above, and they use it without changing it. One controller, in the engine's `src/AI/jkBot*` sources, is compiled into two engines.
+The bots were added after the server described above, and they use it without changing it. One controller, in the engine's `src/AI/jkBot*` sources, is compiled into three engine targets.
 
 | Path | What runs | How it reaches a game |
 |---|---|---|
-| Native | One `jk-bot-competitive` client process per bot, started by the control panel or `python3 -m bots.run` | It joins this server over the native GNS transport as an ordinary player. |
+| Native (GNS) | One `jk-bot-competitive` client process per bot, started by the control panel or `python3 -m bots.run` | It joins this server over the native GNS transport as an ordinary player. |
+| Native JKZone | One `-headless` `OpenJKDF2-MotS-Fixes` process per bot (built with `native/candidate/bot-jkzone-mots-fixes-v170.patch`), started by `python3 -m bots.jkzone` | It hosts or joins a JKZone room directly over the upstream WebSocket relay and `libdatachannel` WebRTC links (JK1, MotS, Free Demo Room, mods, and playlists), without Chromium, Xvfb, or a GPU. This path does not pass through this server or its browser gateway. |
 | JKWeb | The bot-enabled JKWeb engine in one browser page per bot, started by `web_bots.serve`, `web_bots.headless` or `web_bots.join_room` | It hosts or joins a JKWeb room through the upstream relay, either a private copy or the public JediKnight.Zone relay. This path does not pass through this server or its browser gateway. |
 
-On both paths a bot submits ordinary player inputs, and the stock game rules decide movement, damage, pickups and scoring. Three optional layers sit beside a running bot. The [companion](COMPANION.md) is a local controller that observes one bot, issues short-lived strategy preferences and may speak in chat. The [learning stores](BRAINSTORE.md) persist between matches. The [navigation memory](NAVIGATION_LEARNING.md) keeps route costs for each level. [Native bot guide](../bots/README.md) · [JKWeb bot guide](../web_bots/README.md)
+On all three paths a bot submits ordinary player inputs, and the stock game rules decide movement, damage, pickups and scoring. Three optional layers sit beside a running bot. The [companion](COMPANION.md) is a local controller that observes one bot, issues short-lived strategy preferences and may speak in chat. The [learning stores](BRAINSTORE.md) persist between matches. The [navigation memory](NAVIGATION_LEARNING.md) keeps route costs for each level. [Native bot guide](../bots/README.md) · [JKWeb bot guide](../web_bots/README.md)
