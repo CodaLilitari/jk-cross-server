@@ -1,0 +1,163 @@
+{
+  "repository": "https://github.com/tristamus/OpenJKDF2",
+  "branch": "web-mp",
+  "base_commit": "2bc6a33b09a26da2d73bfbe3bde3cb8bf7b5ea36",
+  "emscripten": "6.0.12",
+  "netcode": 2,
+  "game": "JKDF2",
+  "game_assets_included": false,
+  "method": "CMake source build with ordinary player input hooks; unchanged upstream WSRelay protocol.",
+  "patch": "web_bots/engine.patch",
+  "patches": [
+    "web_bots/engine.patch",
+    "web_bots/external-room.patch",
+    "web_bots/bot-tactics-web.patch",
+    "web_bots/pickup-owner.patch",
+    "web_bots/saber-combat.patch",
+    "web_bots/host-episode.patch",
+    "web_bots/ctf-spawn-slots.patch",
+    "web_bots/social-duels.patch",
+    "web_bots/navigation-memory.patch",
+    "web_bots/competitive-navigation.patch",
+    "web_bots/supported-ramp.patch",
+    "web_bots/navigation-observation.patch",
+    "web_bots/shallow-wading.patch",
+    "web_bots/host-hit-rules.patch",
+    "web_bots/nf-saber-entry.patch"
+  ],
+  "verify_recompiled_libsmacker": true,
+  "relink": "web_bots/engine-relink.tar.gz",
+  "source_pins": [
+    " f5e92d76973a7a53f517579bc95d61483bf108c0 lib/libpng (f5e92d7)",
+    " 5a82f71ed1dfc0bec044d9702463dbdf84ea3b71 lib/zlib (5a82f71)"
+  ],
+  "relink_check": {
+    "objects": 228,
+    "recompiled": [
+      "smacker.c",
+      "smk_bitstream.c",
+      "smk_hufftree.c"
+    ],
+    "byte_identical": [
+      "openjkdf2.js",
+      "openjkdf2.wasm"
+    ]
+  },
+  "changed_sources": {
+    "src/AI/jkBot.c": "e530cc9ab5521c884748c299686c76f371949ab463e6aabd40a9806d7668a6ce",
+    "src/AI/jkBot.h": "ca79130f28aa28014d5a4e49a8db188a829cccd3acf79f966407b14b985cd2cc",
+    "src/AI/jkBotBehavior.h": "59ff972747fb3aa9514fae11c003e803da8b40f1e42b68801db969414a2416df",
+    "src/AI/jkBotBehavior.inc": "734075a19f4b2b14be525f941a5586494cdf49a9b4b3f3aeeaab8ac05ca9ab26",
+    "src/AI/jkBotBrain.inc": "806c9f69361edda58f5f7b06cfeb4ccbe8a8861e9445c4994123c4ec4e52ec5b",
+    "src/AI/jkBotBrainModel.h": "bcdde813d1c7c4dafce0ead106b269d30fe767cc3ea5cdd3ccc56772769281ec",
+    "src/AI/jkBotCombat.inc": "dee8734c61943050c3b6ce5020fac754739b0d33452c191953d2394036de2e1a",
+    "src/AI/jkBotCompanion.inc": "5cdf91003ef9778fa9331c7cda3212a822b39a435a1df34568db93660c27d61c",
+    "src/AI/jkBotForce.inc": "c2d27a2edfd9c9779a4bec5068d6d961c809be84dfb3657085d3be9ae1d2739d",
+    "src/AI/jkBotHearing.inc": "7fe0d477b9f43a9317f0405de3eade5796c193ea1753dc4d9c80e1558120ba6f",
+    "src/AI/jkBotLily.inc": "85c859c37dec81ea43e316227c657069a61c1275938a74a028d2290929dc842d",
+    "src/AI/jkBotLoadout.h": "aab6d025bb9ec2c431beb2d6bd559992b664e9ce075fcaa9c1103ae9ed5dcdc1",
+    "src/AI/jkBotNavigate.inc": "7b0d42bc7e5bdd0b9d5351f47e83daacda6f3db782cdd27697c9f94d27ad94dd",
+    "src/AI/jkBotNavigation.inc": "9af259356ee7859fa11a25e155bee08747954d1df62c4287c5cfecad9b1542d4",
+    "src/AI/jkBotOrdnance.inc": "aa3ae8c206afbcc5dd453ceb7fa26cad96e1beb065c48a3efd6dd63e6891da66",
+    "src/AI/jkBotPersona.c": "1d3233a3dbe4aaf747bfebb23a14a2c9e6ca3da044bd40b804a88c90bd53e5bf",
+    "src/AI/jkBotPersona.h": "d2619c5a27e30c297df3ec91e3d9ffff7f5421b34ee656a5fb6aa2481a5651d6",
+    "src/AI/jkBotRunJump.inc": "305c6a62ee5a0f4780520606efe4f9c12ba06239c0d60cd51ed39b45d61eaa6a",
+    "src/AI/jkBotTactics.inc": "72e3361531b422d5ff6dcaccc27307ed7a20444959f3368f768de9e523cc0a20",
+    "src/AI/jkBotTraps.inc": "9772e4cea3664af17767d27dfbf7ddb9e027858308234e4e44ce7a5f62ba8d01",
+    "src/AI/jkBotWaterExit.inc": "2d1b36d679222c48936b8d4e920991da87fda6e536010e783ea54232dc241383",
+    "src/Cog/sithCog.c": "1b6e11427af188d95868b2d652b14478d9859b74f58f2148ff95537b34343c21",
+    "src/Devices/sithControl.c": "bb0f01cb9839a852353d6cf732e86964a90ba1712543704dcd3389161b09b501",
+    "src/Devices/sithSoundMixer.c": "40a27a9275979e4e80ea98d5bbe0a61764d6c4bec73b34e2a276cb71b587d109",
+    "src/Devices/sithSoundMixer.h": "41d8d29cc9a77d5cd1e55ec2219f31900a43af3fed8999f9d4808846a288b43d",
+    "src/Dss/jkDSS.c": "cd40d5251f19fb397dc56b2b1e212eed254aade17942e20d8f9c297c2bc3a83e",
+    "src/Dss/sithMulti.c": "bb8507f9b108b3012c2ed39d7e1ed40fa327d2bf39e7447192a65163419ace26",
+    "src/Dss/sithMulti.h": "61845e2093f7728db70c1a106ee95e94c918f5181d9e30ecddfeb3bc53f4f184",
+    "src/Gameplay/sithDuel.c": "487c6e257082135ab55e05a4119c434adbf9467f7e2112d2721f4faf1d78176a",
+    "src/Gameplay/sithDuel.h": "2a3a14c4583c3dd845a9b731023b0a9a99ff5c1aa8a8663706c07f4d36d2140e",
+    "src/Gameplay/sithPlayerActions.c": "670fe9000be2d2fae6e87b676311187b65f36f3db2f64391c82f1766b7046af4",
+    "src/Gui/jkGUIMultiplayer.c": "28defc1d5fc7768e17274f6d22a440b86db0ba628b3b8c81fd0cf84bab142905",
+    "src/Gui/jkGUIMultiplayer.h": "504d0390e4d6f4fa31f42230ce273fa3125d24d42053feec9d85cc601a0d4287",
+    "src/Main/Main.c": "2b0d3e7c265ce0e7df3349b3779a29cb653d1be4b08fb500955a1658838250b5",
+    "src/Platform/Networking/WSRelay/stdComm_WSRelay.c": "11d0eae4be41a52d82fcdd84cb8df60cb559bb6bac9df38d061fe23f581566d4",
+    "src/Platform/Networking/WSRelay/stdComm_WSRelay.h": "9e55751c751843a80627d91694abde92f0718939863bc37f4eb805e72e59174b",
+    "src/Win95/stdSound.c": "556fe283fdf24b7c28608b8a39db7fa8c27927eece1092328e654158b1519c0a",
+    "src/World/sithItem.c": "f1eb6ba9d8b8b57097084701ab0a962abfd79a6c126f2f4e6607435da1fc28a2",
+    "src/World/sithSoundClass.c": "fd8d86375f1409a59837beddc34d1e67c4b6330f0e7dae3447e3ec6746607aa0",
+    "src/World/sithThing.c": "4524124eb0e40c545f4c3d711ddd4f2d67b7c4c2b7a872b26e06b74424ed42fb",
+    "src/World/sithWeapon.c": "eca8c7b3286e593ab5f337de34a8de3f34ee3e5c3728ab14b2ce292d2af909ab"
+  },
+  "files": {
+    "web_bots/engine.patch": {
+      "sha256": "f33a25aab26f8055333059bd464cd264b6e8d457a6a92807ace53f2469d828d2",
+      "bytes": 332264
+    },
+    "web_bots/external-room.patch": {
+      "sha256": "a67faeda01e073ed9b6e0a8d85b531cc3a75465ea1d223c5b44bc790e6ba65bf",
+      "bytes": 9609
+    },
+    "web_bots/bot-tactics-web.patch": {
+      "sha256": "020eab7ad8bb9e9b7f8f1023eae41bdb3f5b9e861d37ddb8da8a94c8d987ab9f",
+      "bytes": 357779
+    },
+    "web_bots/pickup-owner.patch": {
+      "sha256": "2c61a388838d6ff56fac9c2c483745294f51e3d25000aa6128c82fe9ac26b383",
+      "bytes": 4828
+    },
+    "web_bots/saber-combat.patch": {
+      "sha256": "7dc46986084f4b399299efaf0e0a75e526a9a074e463c65fc9733fd4c099e72b",
+      "bytes": 5903
+    },
+    "web_bots/host-episode.patch": {
+      "sha256": "6c4364c9afda17f2e58cdfff1cd6f1c72ad210769770e082460fdf0bfc9ea689",
+      "bytes": 3835
+    },
+    "web_bots/ctf-spawn-slots.patch": {
+      "sha256": "7c6a6c7eaa0e250b8fefd982580340586d9f8a874655b91ca25e931300ede589",
+      "bytes": 4009
+    },
+    "web_bots/social-duels.patch": {
+      "sha256": "623f65273333bc736b1e038dee22443227bd3b4abc62ae42a4fd86e5cdcb8e07",
+      "bytes": 8244
+    },
+    "web_bots/navigation-memory.patch": {
+      "sha256": "14d3c14456f98b28e1aa6ff42dc6defa47c74c1e286fe3c2d2b1427d15139ce7",
+      "bytes": 5483
+    },
+    "web_bots/competitive-navigation.patch": {
+      "sha256": "6c50bf0d175007135eaa6aaafcfad6938c4f7cc53354f30e50423874a14ae342",
+      "bytes": 17656
+    },
+    "web_bots/supported-ramp.patch": {
+      "sha256": "4ec504cc26b984b1baa03d7f15d89870cc643169a4bee7c781a708a11a2cf91f",
+      "bytes": 1888
+    },
+    "web_bots/navigation-observation.patch": {
+      "sha256": "1a5b4210745e6f3e88c890036e3a27afef67fcc0977f36682f24a22b0986d036",
+      "bytes": 919
+    },
+    "web_bots/shallow-wading.patch": {
+      "sha256": "5712e415aa58b162e008e30e5ae30ddca98d345b2dc9eac2a1759f45b9ccec55",
+      "bytes": 5170
+    },
+    "web_bots/host-hit-rules.patch": {
+      "sha256": "69f37bf324c22e0aaa52a364bfdd36532ce4d8d370a9656ea2b49b7d8b9143f6",
+      "bytes": 2623
+    },
+    "web_bots/nf-saber-entry.patch": {
+      "sha256": "7bd795c3e9c945e2e255266d52ca1bea2cfc03b08b97cfc73341d68d9e786a43",
+      "bytes": 4383
+    },
+    "bin/bots-jkweb/openjkdf2.js": {
+      "sha256": "bbaedd249a4c1cca515bda80d56fbfcfd612f256a5ee507c58d04a4164a46039",
+      "bytes": 585969
+    },
+    "bin/bots-jkweb/openjkdf2.wasm": {
+      "sha256": "74fd7c6ad70ca6e42f64bcb3783da2ff10eaf70f3b16d13467a72e3fd50f40e9",
+      "bytes": 4714080
+    },
+    "web_bots/engine-relink.tar.gz": {
+      "sha256": "031d152e5858c14eec41d9fae5ecb4df6b17d6a58a953e89af8f2c9be6eb22dd",
+      "bytes": 1819306
+    }
+  }
+}

@@ -59,8 +59,9 @@ def catalog(data: Path) -> dict:
             kind = re.search(r"(?im)^\s*TYPE\s+(\d+)\b", text)
             episode_type = int(kind[1]) if kind else 0
             # Stock JK1CTF declares TYPE 8 (special/CTF), independently of
-            # the deathmatch and cooperative episode bits.
-            if maps and episode_type & 14:
+            # the deathmatch and cooperative episode bits. MotS JKM_SABER.GOO
+            # declares TYPE 16 (JKM_EPISODE_SABER, saber-only deathmatch).
+            if maps and episode_type & 30:
                 episodes.append({"episode": path.stem, "file": path.name, "maps": maps,
                                  "type": episode_type, "title": text.splitlines()[0].strip('"'),
                                  "size": path.stat().st_size})

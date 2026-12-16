@@ -1,0 +1,217 @@
+{
+  "schema": 1,
+  "task": "native_legal_pickup_versus_engage_movement",
+  "capability": "Qualified means held-out imitation above the training majority and actual native nonzero movement read for both choices in a frozen-model match on the exact map and rules. Competition strength is measured separately.",
+  "cells": [
+    {
+      "mode": "ctf",
+      "combat": "guns",
+      "force": false,
+      "map": "c3.jkl",
+      "map_sha256": "b4d804591cebebbd59f05ad42a8e059178dc468e24172bd6bc5b7d6ba1c2f0a7",
+      "status": "separate_flag_or_saber_task"
+    },
+    {
+      "mode": "ctf",
+      "combat": "guns",
+      "force": true,
+      "map": "c1.jkl",
+      "map_sha256": "349fb5beffba7c84fd573fe1184f3fbb569d4fcdad07d2d9b26fcb8afdb849e0",
+      "status": "separate_flag_or_saber_task"
+    },
+    {
+      "mode": "ctf",
+      "combat": "sabers",
+      "force": false,
+      "map": "c2.jkl",
+      "map_sha256": "bc9975eb3c93ee45e83928307d27dfd5d8f94ad4eea3216fa3fecf784e593ade",
+      "status": "separate_flag_or_saber_task"
+    },
+    {
+      "mode": "ctf",
+      "combat": "sabers",
+      "force": true,
+      "map": "c1.jkl",
+      "map_sha256": "349fb5beffba7c84fd573fe1184f3fbb569d4fcdad07d2d9b26fcb8afdb849e0",
+      "status": "separate_flag_or_saber_task"
+    },
+    {
+      "mode": "ffa",
+      "combat": "guns",
+      "force": false,
+      "map": "m2.jkl",
+      "map_sha256": "938f8a892bcdc90a7f54f25aed4fd58baba750293c5d01ac2dec68ef170eef9a",
+      "status": "qualified_imitation",
+      "model": "red_pickup_ffa_guns_noforce_v1.weights",
+      "weights_sha256": "36efcaf03c25d1b0bbb42ae6091d150bca3f41437751ef615606b7b2eb7d50f8",
+      "training_receipt_sha256": "6ee8ee25f9161cddf34674f435a8c88ff87f1a8a7cb5c86496b9b3d24dc1ff69",
+      "evaluation_sha256": "6ffa51eee581d24ef9c8904c4cc2b9ae53b81022a851e0cd716c263565aa9620",
+      "n_heldout_teacher_matches": 2,
+      "n_heldout_model_matches": 2,
+      "candidate_balanced_accuracy": 0.9770216526734423,
+      "training_majority_balanced_accuracy": 0.5,
+      "model_selected_and_read": [
+        33,
+        342
+      ],
+      "heldout_runs": [
+        "ffa-guns-noforce-test-01-teacher",
+        "ffa-guns-noforce-test-01-model",
+        "ffa-guns-noforce-test-02-model",
+        "ffa-guns-noforce-test-02-teacher"
+      ]
+    },
+    {
+      "mode": "ffa",
+      "combat": "guns",
+      "force": true,
+      "map": "m4.jkl",
+      "map_sha256": "150eda1c2e6c7f316c8b76a0f2f060ce5d49dcc9ae24bb43e4fb42a5df20d89c",
+      "status": "qualified_imitation",
+      "model": "red_pickup_engage_v1.weights",
+      "weights_sha256": "23028e60d4203b06f9fb88abb29aaf0ea15082b57501cd869acef9feafdf8171",
+      "training_receipt_sha256": "1096b54509c6dd3af7cf57f8a93455c3a1383a46d3aa8ed0baf7aaa472ed0e91",
+      "evaluation_sha256": "6759e5365d73e6d0e11d8d694804ba62975fa0c51e6bf5a7295dd6f6480b80e0",
+      "n_heldout_teacher_matches": 2,
+      "n_heldout_model_matches": 2,
+      "candidate_balanced_accuracy": 0.9004854368932038,
+      "training_majority_balanced_accuracy": 0.5,
+      "model_selected_and_read": [
+        65,
+        290
+      ],
+      "heldout_runs": [
+        "test-02-m4-dark-model",
+        "test-02-m4-dark-teacher",
+        "test-04-m4-light-teacher",
+        "test-04-m4-light-model"
+      ]
+    },
+    {
+      "mode": "ffa",
+      "combat": "guns",
+      "force": true,
+      "map": "m5.jkl",
+      "map_sha256": "61713ac79aa60bba1b558f8457a1351f720b076c242469110975ac26b2dcff38",
+      "status": "no_qualified_gear_model"
+    },
+    {
+      "mode": "ffa",
+      "combat": "guns",
+      "force": true,
+      "map": "m10.jkl",
+      "map_sha256": "87bb3e919ee1f3749595f1ee37965bc083dbb866148775fd64280b0170926ecc",
+      "status": "missing_live_model_movement_class",
+      "model": "red_pickup_engage_v1.weights",
+      "weights_sha256": "23028e60d4203b06f9fb88abb29aaf0ea15082b57501cd869acef9feafdf8171",
+      "training_receipt_sha256": "1096b54509c6dd3af7cf57f8a93455c3a1383a46d3aa8ed0baf7aaa472ed0e91",
+      "evaluation_sha256": "6759e5365d73e6d0e11d8d694804ba62975fa0c51e6bf5a7295dd6f6480b80e0",
+      "n_heldout_teacher_matches": 2,
+      "n_heldout_model_matches": 2,
+      "candidate_balanced_accuracy": 0.9889030621929644,
+      "training_majority_balanced_accuracy": 0.5,
+      "model_selected_and_read": [
+        0,
+        523
+      ],
+      "heldout_runs": [
+        "test-01-m10-dark-teacher",
+        "test-01-m10-dark-model",
+        "test-03-m10-light-model",
+        "test-03-m10-light-teacher"
+      ]
+    },
+    {
+      "mode": "ffa",
+      "combat": "guns",
+      "force": true,
+      "map": "jhs.jkl",
+      "map_sha256": "90e2641a58e0ec0102355dca9d3ec5eb55c4cbc9945a427227dcc8244885619d",
+      "status": "no_qualified_gear_model"
+    },
+    {
+      "mode": "ffa",
+      "combat": "sabers",
+      "force": false,
+      "map": "m4.jkl",
+      "map_sha256": "150eda1c2e6c7f316c8b76a0f2f060ce5d49dcc9ae24bb43e4fb42a5df20d89c",
+      "status": "separate_flag_or_saber_task"
+    },
+    {
+      "mode": "ffa",
+      "combat": "sabers",
+      "force": true,
+      "map": "m10.jkl",
+      "map_sha256": "87bb3e919ee1f3749595f1ee37965bc083dbb866148775fd64280b0170926ecc",
+      "status": "separate_flag_or_saber_task"
+    },
+    {
+      "mode": "tdm",
+      "combat": "guns",
+      "force": false,
+      "map": "m2.jkl",
+      "map_sha256": "938f8a892bcdc90a7f54f25aed4fd58baba750293c5d01ac2dec68ef170eef9a",
+      "status": "missing_heldout_teacher_class",
+      "model": "red_pickup_tdm_guns_noforce_v1.weights",
+      "weights_sha256": "064a067f4d3afcea9a2863d23eb46c78f648b0ba776925ec5126760a70a0e123",
+      "training_receipt_sha256": "f017b1b00a7b034db30c18ee084636482eb90f57a82c0c433bd83c6b67195623",
+      "evaluation_sha256": "d5d814473127989dfacb4611534ca2cf7e5c7c7d3bbd92e4d0ff3e8a68c9e1e9",
+      "n_heldout_teacher_matches": 2,
+      "n_heldout_model_matches": 2,
+      "candidate_balanced_accuracy": null,
+      "training_majority_balanced_accuracy": null,
+      "model_selected_and_read": [
+        0,
+        256
+      ],
+      "heldout_runs": [
+        "tdm-guns-noforce-test-01-teacher",
+        "tdm-guns-noforce-test-01-model",
+        "tdm-guns-noforce-test-02-model",
+        "tdm-guns-noforce-test-02-teacher"
+      ]
+    },
+    {
+      "mode": "tdm",
+      "combat": "guns",
+      "force": true,
+      "map": "m10.jkl",
+      "map_sha256": "87bb3e919ee1f3749595f1ee37965bc083dbb866148775fd64280b0170926ecc",
+      "status": "qualified_imitation",
+      "model": "red_pickup_tdm_guns_force_v1.weights",
+      "weights_sha256": "a7b7b1107ecb4b24cb4c6e564adbe00180114e140cc8ffe866952eb1c5975dbe",
+      "training_receipt_sha256": "53b068233bd075372b63fd3a67e3425a24fb1dea9a462e827a5c8d2bc7596878",
+      "evaluation_sha256": "55a934b54660a522d1f433ca179841604705a9c525862dcd43f21519872207a0",
+      "n_heldout_teacher_matches": 2,
+      "n_heldout_model_matches": 2,
+      "candidate_balanced_accuracy": 0.6838307209833542,
+      "training_majority_balanced_accuracy": 0.5,
+      "model_selected_and_read": [
+        30,
+        627
+      ],
+      "heldout_runs": [
+        "tdm-guns-force-test-01-teacher",
+        "tdm-guns-force-test-01-model",
+        "tdm-guns-force-test-02-model",
+        "tdm-guns-force-test-02-teacher"
+      ]
+    },
+    {
+      "mode": "tdm",
+      "combat": "sabers",
+      "force": false,
+      "map": "m2.jkl",
+      "map_sha256": "938f8a892bcdc90a7f54f25aed4fd58baba750293c5d01ac2dec68ef170eef9a",
+      "status": "separate_flag_or_saber_task"
+    },
+    {
+      "mode": "tdm",
+      "combat": "sabers",
+      "force": true,
+      "map": "m4.jkl",
+      "map_sha256": "150eda1c2e6c7f316c8b76a0f2f060ce5d49dcc9ae24bb43e4fb42a5df20d89c",
+      "status": "separate_flag_or_saber_task"
+    }
+  ]
+}

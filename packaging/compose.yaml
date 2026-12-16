@@ -1,6 +1,6 @@
 services:
   server:
-    image: jk-cross-server:0.4.0-dev
+    image: jk-cross-server:0.5.0-dev
     platform: linux/amd64
     build:
       context: ..
@@ -31,4 +31,4 @@ services:
 
 volumes:
   application:
-    name: jk-cross-server-app-0.4.0-dev
+    name: jk-cross-server-app-0.5.0-dev

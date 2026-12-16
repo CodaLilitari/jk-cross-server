@@ -7,10 +7,22 @@ damage, death, respawn, scores, flags, and chat. Human retail, OpenJKDF2, and JK
 players use their existing clients; the bots consume ordinary player slots.
 
 This extension adds managed rosters, live combat rules, legal Force character
-builds, weapon and pickup decisions, and stock CTF objectives. It remains a
-prototype. **Live gameplay qualification of the newly integrated build is
-pending.** Configuration and input tests, and a complete stock pickup catalog,
-do not establish complete map traversal or successful CTF matches. Read the
+builds, weapon and pickup decisions, and stock CTF objectives. The packaged
+client is `bin/bots-linux-x86_64/jk-bot-competitive`, currently Candidate v170;
+its [build receipt](../native/v170-stock-build.json) names the patch and the
+executable. The same controller runs in the [JKWeb engine](../web_bots/README.md)
+and in the native `-headless` [JKZone launcher](#native-headless-jkzone-launcher-botsjkzone)
+(`python3 -m bots.jkzone`).
+Changes since the evidence below was gathered are listed in the
+[changelog](../CHANGELOG.md) and the [candidate records](../docs/README.md#candidate-records).
+
+The first qualification, on an earlier build, is recorded here. The qualification harness launched two ordinary native bot clients
+against the packaged dedicated server on each of two stock maps. Both clients joined
+and loaded their rank-eight competitive builds in each session. Both showed active Jump on
+[m2.jkl](../qa/bots-competitive-force-native-m2.json). On
+[m_boss17.jkl](../qa/bots-competitive-force-native-m_boss17.json), the traces
+showed active Seeing on both clients, Grip on the dark client, and Absorb and
+Healing on the light client. Later work verified two playing JKWeb clients and stock CTF captures. See the [integration guide](../docs/COMPETITIVE_LEARNING.md) and [four-ruleset trials](../docs/COMPETITIVE_NATIVE_TRIALS.md). Full traversal and performance against human opponents remain open. Read the
 [current behavior and evidence report](../docs/BOTS_BEHAVIOR.md) for the exact
 build, checks, and outstanding limits. The earlier rank-zero reconstruction and
 its mixed-client results remain in the
@@ -25,7 +37,7 @@ server's normal display/GL dependencies for a host without `DISPLAY`. Follow
 the [server setup instructions](../README.md#start-on-linux) to open the panel.
 
 1. While the session is stopped, select **Jedi Knight: Dark Forces II**, the
-   stock episode and map, and a **Force rank** from 0 through 8.
+   locally installed multiplayer episode and map, and a **Force rank** from 0 through 8.
 2. In **Bot roster**, check **Add bots when the server starts** and choose one
    to four different characters. Set **Player slots** to at least the bot count
    plus two, allowing one slot for the dedicated host and one for a human.
@@ -53,7 +65,7 @@ Existing configurations remain **bots disabled** until explicitly enabled.
 | Add bots when the server starts | `bots_enabled` | `false` |
 | Selected characters | `bots_profiles` | `["boba_fett", "jan_ors"]` |
 | Sabers only | `bots_sabers_only` | `false` |
-| Fists = peace | `bots_fists_peace` | `true` |
+| Fists = peace | `bots_fists_peace` | `false` (taken out for now: bots ignore it) |
 | Use Force powers | `bots_force_enabled` | `true` |
 | Occasional character chat | `bots_taunts` | `true` |
 | Bot client executable | `bots_engine` | Empty: use the packaged client |
@@ -77,8 +89,26 @@ cancel that stock effect.
 | Team deathmatch | As above, **Team game** enabled and **Additional game flags** including `256` for stock team skins | The same six JK1MP maps |
 | Capture the flag | `game: "jk"`, `episode: "JK1CTF"`, rank 0–8, **Team game** enabled | `c1.jkl`, `c2.jkl`, `c3.jkl` |
 
-Leave the legacy game password and mod folder empty. The launcher rejects MotS,
-other episodes, unsupported multiplayer flag bits, passwords, and mod folders.
+To play a custom level, install the same episode GOB in the `episode` folder of
+the server's and bots' JK data directories. For Jedi's High School, choose
+`jhs` and `jhs.jkl` in the server configuration. With the dedicated server
+running, the ordinary Linux launcher can join it directly:
+
+```sh
+python -m bots.run --server-config /path/to/server-config.json \
+  --profiles jan_ors,boba_fett --connect 127.0.0.1:3500 \
+  --runtime /path/to/private/bot-runs
+```
+
+Use the configured native port for `--connect`, or omit this option for the
+local server. The bot checks the selected endpoint, advertised episode, level
+and mode, the installed archive digest and the digest of the level its engine
+actually opened. A map can start with no saved navigation weights. In two JHS
+visits, the launcher staged each seat's learned geometry weights on the second
+visit. [Native JHS match observations](../qa/native-custom-jhs.json)
+
+Leave the legacy game password and mod folder empty. The launcher accepts
+ordinary full-version Jedi Knight multiplayer games with supported flags.
 For advanced configuration, additional flags must be a subset of `0x1bf`;
 normally leave them at `0`, except the `256` team-skin bit for JK1MP team games.
 Selecting **Team game** alone is insufficient for JK1MP bots. Stock CTF uses its
@@ -110,9 +140,10 @@ repeater alternate fire at close range. Bowcasters use the immediate alternate
 shot: their stock primary attack fires on key release, which would otherwise
 make stopping an attack unsafe when a target switches to fists. Splash weapons
 need space around the bot and target; shots are withheld when a teammate or
-peaceful player lies in the checked firing corridor or blast area. Hand
-grenades and planted mines are currently omitted because they need more reliable
-arc and trap planning. These precautions reduce accidental hits; moving players,
+peaceful player lies in the checked firing corridor or blast area. The
+first build omitted hand grenades and planted mines. The packaged controller
+uses thermal detonators, lays sequencer charges as proximity mines out of its
+opponent's sight, and keeps clear of charges and grenades on the ground. These precautions reduce accidental hits; moving players,
 ricochets, network delay, and projectiles already in flight still matter.
 
 With **Fists = peace**, a bot respects a player visibly holding fists until that
@@ -149,13 +180,49 @@ from rank 1, and successive light/dark side powers available at ranks 4–7.
 The normal profile-loading and inventory lifecycle installs that character;
 Force use does not grant live mana, ammunition, health, or extra stars.
 
-Balanced profiles distribute legal stars among neutral and accessible powers
-on their chosen side. Jan and Sariss request a master build: **at rank 8 only**,
-they allocate four stars to each of their four side powers, leave eight stars
-unspent, and let the stock game derive Protection or Deadly Sight. They have no
-neutral powers in that rank-eight build. Below rank 8 they use the balanced
-allocation. These are project persona choices, not claims about a character's
-canonical abilities.
+The shipped profiles request `competitive`, which the packaged
+`jk-bot-competitive` and `jk-bot-client` executables both accept. An older
+executable rejects the style when creating the saved character. At rank 8 the competitive builds put
+four stars in Jump, Speed, Seeing and Pull. Dark adds Grip and Destruction.
+Light adds Absorb and Healing. At lower ranks the planner adds one star per
+eligible power in that order, repeating until the budget is spent.
+
+Custom profiles can still select `balanced` (also the default when
+`force_style` is omitted) or `master`. Balanced distributes stars among
+neutral and accessible side powers. At rank 8 a master build puts four stars
+in each side power and leaves eight stars unspent, allowing the stock game to
+derive Protection or Deadly Sight. A master uses the balanced allocation at
+lower ranks.
+
+Force Jump considers the actual approach to the first route anchor and can use
+the full learned charge: 1.05 seconds at three stars or 1.40 at four. A sustained
+grounded stall can also trigger a bounded search for a nearby higher foothold.
+It checks at most four candidates, requires an attempted move and available
+Force, and predicts the new full-charge landing with the player's body size,
+stock air movement and current control cadence. Charging and flight keep their
+route heading. Stock scripts still own takeoff, the 20-mana cost and bin wait;
+losing support during charge releases the ordinary key.
+
+Seeing requires a specific countering opportunity: the bot is currently Blind,
+or an eligible hostile player's synchronized Persuasion effect is within the
+normal forward view, range and line of sight. Persuasion requires both its
+twinkle flag and actor invisibility flag; Force Jump's brief twinkle alone
+does not trigger Seeing or hide the opponent from ordinary target selection.
+Ordinary combat, damage and a
+generic Force threat do not trigger Seeing. Stock Seeing protects against a
+subsequent Blind; it does not clear an existing Blind timer. Competitive bots
+can still prepare Absorb during a visible engagement or on receiving a Force
+threat. They allow 0.15 seconds between power requests while honoring each
+power’s own cooldown. Before
+releasing Grip, the controller checks the local targeting script’s victim
+against the intended player’s identity. Weapon fire can continue during a
+valid active Grip.
+
+If the game disables the actor's controls during a held power, its inventory
+handler can force a release before a cancellation input is processed. Grip's
+stock script then controls that outcome. The target check above applies to a
+release initiated by the bot; it does not replace the game's forced-release
+handler.
 
 The controller uses ordinary power hotkeys and lets the stock COG scripts
 enforce costs and effects. Decisions check availability, mana, cooldowns,
@@ -180,26 +247,33 @@ The objective policy distinguishes taking the enemy flag, returning a dropped
 own flag, carrying the enemy flag home, and escorting or defending as needed.
 Captures still require touching the own flag at home while carrying the enemy
 flag, through normal movement and the stock scripts. The bot does not write
-flag ownership, teams, teleports, or scores to bypass those rules. Catalog and
-policy checks are available; complete live CTF match qualification is pending
-in the [current evidence report](../docs/BOTS_BEHAVIOR.md).
+flag ownership, teams, teleports, or scores to bypass those rules. Later
+live matches are in the [map and ruleset coverage](../docs/MAP_PLAY_COVERAGE.md):
+both players pursued flag objectives in all 12 stock CTF combinations, and six
+produced a confirmed capture. The first build's catalog and policy checks are
+in the [behavior and evidence report](../docs/BOTS_BEHAVIOR.md).
 
 ## Roster and chat
 
 | Profile id | Visible player name | Stock model | Stock sound class | Force build |
 |---|---|---|---|---|
-| `boba_fett` | `Bot_BobaFett` | `kyh4.3do` | `kybobafett.snd` | Dark, balanced |
-| `jan_ors` | `Bot_JanOrs` | `kya10.3do` | `kyfemale.snd` | Light, master at rank 8 |
-| `kyle_katarn` | `Bot_Katarn` | `ky.3do` | `ky.snd` | Light, balanced |
-| `stormtrooper` | `Bot_Trooper` | `kym13.3do` | `kytrooper.snd` | Dark, balanced |
-| `bossk` | `Bot_Bossk` | `kyi14.3do` | `kybossk.snd` | Dark, balanced |
-| `greedo` | `Bot_Greedo` | `kya17.3do` | `kygreedo.snd` | Dark, balanced |
-| `sariss` | `Bot_Sariss` | `kya9.3do` | `kyfemale.snd` | Dark, master at rank 8 |
-| `yun` | `Bot_Yun` | `kya18.3do` | `kyyun.snd` | Dark, balanced |
+| `boba_fett` | `Bot_BobaFett` | `kyh4.3do` | `kybobafett.snd` | Dark, competitive |
+| `jan_ors` | `Bot_JanOrs` | `kya10.3do` | `kyfemale.snd` | Light, competitive |
+| `kyle_katarn` | `Bot_Katarn` | `ky.3do` | `ky.snd` | Light, competitive |
+| `stormtrooper` | `Bot_Trooper` | `kym13.3do` | `kytrooper.snd` | Dark, competitive |
+| `bossk` | `Bot_Bossk` | `kyi14.3do` | `kybossk.snd` | Dark, competitive |
+| `greedo` | `Bot_Greedo` | `kya17.3do` | `kygreedo.snd` | Dark, competitive |
+| `sariss` | `Bot_Sariss` | `kya9.3do` | `kyfemale.snd` | Dark, competitive |
+| `yun` | `Bot_Yun` | `kya18.3do` | `kyyun.snd` | Dark, competitive |
+| `lily` | `Bot_Lilitari` | `ky.3do` | `ky.snd` | Dark, competitive |
 
-The `Bot_` prefix identifies the players as bots. The roster contains 128
-original fan-written lines, divided into spawn, kill, death, and ambient
-contexts. They are not official dialogue or live language-model output. Bots
+`python3 -m bots.run --list-profiles` prints this roster followed by the
+fourteen Mysteries of the Sith specialists described under
+[Standalone launcher](#standalone-launcher).
+
+The `Bot_` prefix identifies the players as bots. The nine profiles above
+contain 148 original fan-written lines, divided into spawn, kill, death, and
+ambient contexts. They are not official dialogue or live language-model output. Bots
 do not generate replies to arbitrary player chat.
 
 The scheduler uses ordinary multiplayer chat, a per-bot cooldown of 90–150
@@ -236,35 +310,169 @@ python3 -m bots.run --server-config /absolute/path/server.json \
   --profiles boba_fett,jan_ors --seconds 300
 ```
 
+For a Mysteries of the Sith server (`"game": "mots"`, `game_data` pointing
+to the MotS install), each client starts with `-motsCompat` and gets
+`OPENJKMOTS_ROOT` (the engine ignores `OPENJKDF2_ROOT` in MotS mode). It also
+gets `JK_BOT_PERSONALITY`. In a Personalities session (`game_flags` without
+`4096`), bots take their specialist class or a balanced rotation, and wear a
+matching retail `models.dat` skin. Ranked-Jedi sessions (`4096`, plus `8192`
+for saber-only `JKM_SABER`) send `auto`. `--profiles` also accepts the MotS
+specialists from `mots_profiles`: `mara`, `dark_mara`, `luke`, `vader`, `ig88`,
+`scout_trooper`, `tie_pilot`, `cyborg_scout`, `imp_commando`, `rebel_cmdr`,
+`imp_admiral`, `t800`, `emperors_hand` and `lord_vader`.
+
+```bash
+python3 -m bots.run --server-config mots.json --profiles mara,boba_fett,jan_ors,imp_commando
+```
+
+The manager panel's roster and `bots_enabled` switch remain JK-only for now.
+
 | Option | Effect |
 |---|---|
 | `--profiles ID,ID` | Select 1–4 different members of the roster. |
-| `--engine /absolute/path/jk-bot-client` | Use a separately built bot executable. |
+| `--engine /absolute/path/jk-bot-client` | Use another bot executable in place of the server-configured or packaged `jk-bot-competitive`. |
 | `--runtime /absolute/path/bot-runs` | Store isolated run directories here. |
 | `--seconds 300` | Stop this invocation's bots after five minutes. `0` runs until interrupted. |
 | `--no-taunts` | Disable all bot chat for this invocation. |
 | `--behavior-file /absolute/path/behavior.cfg` | Read live rules from an existing file managed by the caller. |
+| `--tactics-file /absolute/path/tactics.cfg` | Baseline tactic values for every bot; see [Tactics and the coach](#tactics-and-the-coach). |
+| `--connect HOST:PORT` | Join this server in place of `127.0.0.1:<native_port>`. |
+| `--companion-port N` | Enable the private loopback [companion](../docs/COMPANION.md) API. `0` chooses a port. |
+| `--companion-chat` | Authorize companion chat for this run. |
+| `--adaptive-lily` | Enable the adaptive controls on a selected `lily` seat. |
+| `--scratch-root /absolute/path` | Stage the private game copy here; `ADJOIN_MATCH_SCRATCH` sets the same directory. |
 
-A standalone run normally creates `behavior.cfg` in its run directory. To
-change it live, atomically replace the complete file with all four lines:
+A standalone run uses fixed rules by default. Its retained `behavior.cfg`
+records the settings, and the engines read a private snapshot. This allows a
+later match with the same seat, engine and rules to apply a learned geometry
+prior at startup. To use live controls from the command line, create a
+behavior file before launching and pass its path with `--behavior-file`.
+The control panel uses live mode for its managed seats.
+
+In a live run, replace the supplied file atomically with all four lines:
 
 ```ini
 version=1
 sabers_only=0
-fists_peace=1
+fists_peace=0
 force_enabled=1
 ```
 
+`fists_peace` is still read so older files stay valid, but bots currently
+ignore it: a player holding fists is fought like anyone else.
+
 Only `0` and `1` are accepted. A missing, partial, duplicate, or invalid setting
-preserves the last valid rules. Editing the server's JSON during a standalone
-run does not update that run's behavior file. The panel handles publication
-automatically for its managed bots.
+preserves the last valid rules. Each seat's engine reports when it applies a
+change. Subsequent edge outcomes train the corresponding guns/sabers and Force
+bank. Intermediate Force ranks can play and train the no-Force bank whenever
+Force is explicitly disabled. Map-specific route recall follows the effective
+rules. The distributed native engine loads a general geometry prior once at
+startup, so live runs leave automatic general priors off. A later fixed run can
+use the weights earned in live games. The panel handles live file updates for
+its managed bots.
 
 Use Ctrl+C to stop the launched bots. The launcher owns their process groups
 and its own Xvfb, if needed, and leaves the running server and unrelated
 processes alone. If a component exits, a join is rejected, or a bot has not
 joined after 90 seconds, it stops its own roster and returns failure. A bounded
 run that ends before all bots join also returns failure.
+
+## Native headless JKZone launcher (`bots.jkzone`)
+
+`python3 -m bots.jkzone` hosts or joins JediKnight.Zone (or private WSRelay)
+rooms directly with native `-headless` `OpenJKDF2-MotS-Fixes` bot processes
+built from `native/candidate/bot-jkzone-mots-fixes-v170.patch` (see
+[Native headless JKZone build](../native/README.md#native-headless-jkzone-build-openjkdf2-mots-fixes)).
+It requires no Chromium, Xvfb, or GPU, uses `libdatachannel` direct WebRTC links
+by default (`--direct` / `--no-direct`), and reads/writes `navigation_memory.py`
+directly on local disk (`--nav-memory` / `--no-nav-memory`).
+
+Two subcommands are provided: `host` (1 host bot plus 0 or more joining bots)
+and `join` (1 or more joining bots entering an existing room by `--room-id` or
+exact `--room-name`).
+
+```sh
+# Host a public JK1 CTF room with 4 bots on a custom episode
+python3 -m bots.jkzone host \
+  --engine /path/to/openjkdf2 --data /path/to/jk1-data \
+  --runtime /path/to/bot-runs --public-room \
+  --room-name "CTF_NF_Guns" --game jk1 --mode nf-ctf \
+  --episode-gob /path/to/episode.gob --episode EpisodeName --map map.jkl \
+  --playlist EpisodeName:map.jkl --cycle-maps --score-limit 100 \
+  --hit-rules hit-what-you-see --hit-reach 300 --tick-rate 16 \
+  --max-players 10 --host-seat boba --seats jan,yun,greedo \
+  --seat-teams boba=1,jan=2,yun=1,greedo=2
+
+# Host a Free Demo Room match (uses jk1mpdem.gob)
+python3 -m bots.jkzone host \
+  --engine /path/to/openjkdf2 --data /path/to/demo-data \
+  --runtime /path/to/bot-runs --demo --public-room \
+  --room-name "Demo_NF_Guns" --game jk1 --mode nf-guns \
+  --host-seat boba --seats jan,lily,t800
+
+# Join an existing room by ID
+python3 -m bots.jkzone join \
+  --engine /path/to/openjkdf2 --data /path/to/jk1-data \
+  --runtime /path/to/bot-runs --room-id 42 --seats boba,jan
+```
+
+Key options:
+
+- `--game {jk1,mots}` (plus `auto` on `join`) and `--mode` (`ff-guns`,
+  `nf-guns`, `ff-sabers`, `nf-sabers`, `ctf`, `nf-ctf` for JK1;
+  `personalities`, `ranked-jedi`, `sabers`, `ktfy`, `ctf` for MotS).
+- `--demo` enables Free Demo Room mode (`-jkzoneDemo` /
+  `OPENJKDF2_JKZONE_DEMO=1`).
+- Custom content and mods: repeatable `--episode-gob`, `--model-gob`,
+  `--mod-pack`, `--mod-dir`, `--mod-gobs` (highest priority first),
+  `--mod-name`, `--sbx {auto,on,off}`, `--sbx-style`, `--sbx-styles`,
+  `--saber-colors`, `--red-sabers`, `--personalities`, and `--seat-teams`.
+- Host room controls: `--room-name`, `--max-players`, `--episode`, `--map`,
+  `--playlist`, `--cycle-maps`, `--score-limit`, `--time-limit`,
+  `--hit-rules {classic,hit-what-you-see}`, `--hit-reach`, `--tick-rate`,
+  `--password`, and `--public-room`.
+- Lifecycle and diagnostics: `--seconds` (`0` runs until `SIGINT`/`SIGTERM`),
+  `--join-timeout`, `--stagger`, `--stats-interval` (periodic `/proc` RSS and
+  CPU sampling), and `--keep-staged`.
+
+In the 60 Hz headless benchmark recorded in
+[`native/jkzone-mots-fixes-v170-build.json`](../native/jkzone-mots-fixes-v170-build.json),
+four native headless bots on `jk1mpdem:m4.jkl` used `26.7%` total CPU and
+`1079.7 MiB` mean RSS across four processes at steady `0.017 s` frame cadence
+(`0` initial WebRTC timeouts).
+
+Local launcher tests and the mock JKZone relay/spectator harness:
+
+```sh
+python3 -m unittest tests.test_native_jkzone_launcher -v
+```
+
+## Tactics and the coach
+
+The tactics overlay first proposed in `native/bot-tactics.patch` is part of the
+packaged engines: the native candidate patch carries its tactic table, and the
+JKWeb base build applies `web_bots/bot-tactics-web.patch`.
+See [Bot movement, tactics and the coach seat](../docs/BOT_TACTICS.md) for the
+design as first written.
+
+Seventy named values steer the planner and the movement code: what each heavy gun is worth, how much water costs, whether
+the bot runs, how long it may stay in one spot before it must go elsewhere,
+whether it fights its way out of water and keeps Force Speed up, whether it
+pulls items on the run, how it goes after dropped packs, whether it keeps
+clear of, springs and disarms the stock levels' traps and works Nar
+Shaddaa's force field, whether it calls a lift that will not come, whether
+it opens the floor door of a pit it fell into, how it gets through a narrow
+opening from against the wall beside it, whether it swings the saber's heavy
+secondary, and how much margin a running jump or a Force Jump leg must have.
+`python3 -m bots.tactics list` prints them with their ranges and presets.
+
+- `python3 -m bots.tactics write PATH --preset NAME --set name=value` writes a
+  baseline file; pass it to the launcher with `--tactics-file PATH`.
+- `python3 -m bots.companion_cli --credentials BOT.json tactics --preset NAME`
+  adjusts a running bot through the companion. The engine accepts one
+  adjustment every 8 seconds.
+- `python3 -m bots.coach --credentials BOT.json --memory FILE --label NAME`
+  tries presets on a running bot and keeps the ones that score.
 
 ## Isolation and diagnostics
 
@@ -287,6 +495,14 @@ including `BOT_LOADOUT`, `BOT_BEHAVIOR`, `BOT_PROVOKED`, `BOT_FORCE_INPUT`, and
 status diagnostics when those events occur. `BOT_JOINED` establishes a joined
 client; `BOT_FORCE_INPUT` establishes a requested input. Neither alone proves
 successful damage, a Force effect, a route, a capture, or client compatibility.
+
+For a direct native diagnostic run, `JK_BOT_TRACE_FORCE=1` enables
+`BOT_FORCE_STATE` at most twice per bot-clock second. It samples only the bot's
+own health, shields, mana, actor flags, stars and active-power mask. The stars
+run from bin 21 through 34; active-mask bit zero is bin 21. An `immobile` sample
+reports the stock actor flag, not which player or power caused it. The managed
+launcher deliberately does not forward arbitrary ambient bot environment
+variables. A sampled trace can miss effects shorter than its interval.
 `xvfb.log` is present when the launcher created the display.
 
 Configuration, lifecycle, and catalog regression checks:
@@ -298,3 +514,17 @@ python3 -m unittest tests.test_bots tests.test_bot_manager tests.test_bot_maps -
 The process tests use small helper programs. Engine policy tests use controlled
 game-state and collision fixtures. Their scope and the separate live evidence
 are recorded in [the current behavior report](../docs/BOTS_BEHAVIOR.md).
+
+### Authored multiplayer starts
+
+Run `python -m bots.spawn_atlas --game-data PATH --output atlas.json` from the
+repository root with your installed JKDF2 game-data directory. The command reads
+`Episode/JK1MP.GOB` and `Episode/JK1CTF.GOB`, recording archive and map SHA-256
+hashes and the authored player starts from the nine expected maps. Keep generated
+map data private. Check the exit code and report status before using the output.
+Incomplete input or invalid records produce an error report and a nonzero exit.
+
+Each start retains the source thing index, zero-based order among all placed
+things, position, orientation (pitch, yaw, roll), sector and effective template
+properties. Authored order can differ from index order. Engine start ordinals,
+team/lobby eligibility and traversable routes require separate qualification.

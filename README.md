@@ -1,15 +1,39 @@
 # JK Cross Server
 
-A dedicated JKDF2 / Mysteries of the Sith host with a small browser control panel and server-side adapters for original DirectPlay, native OpenJKDF2, and the published JKDF2Web client.
+A dedicated Jedi Knight / Mysteries of the Sith host with a small browser control panel and server-side adapters for original DirectPlay, native OpenJKDF2 and the published JKDF2Web client. It comes with competitive player bots: Adjoin Arena's Candidate v170, for native clients, JKWeb rooms and, through OpenJKDF2-MotS-Fixes, JK Zone rooms.
 
-**Development build. Read `docs/QUALIFICATION.md` for the exact clients and checks completed.** An actual OpenJKDF2 game simulation drives the session. Clients do not install an engine patch. JK and MotS are distinct session modes.
+**Development build.** [Server qualification](docs/QUALIFICATION.md) lists the clients and connection paths tested. An actual OpenJKDF2 game simulation drives the session. Clients do not install an engine patch. JK and MotS are distinct session modes.
+
+## What's new in 0.5.0-dev
+
+0.5.0-dev is not published as a release yet; [Downloads](#downloads-for-windows-linux-and-macos) says what to use until it is. Since 0.4.0-dev:
+
+- **Adjoin Arena's bots come back, with their history.** From late November the bot work went on in [Adjoin Arena](https://github.com/CodaLilitari/adjoin-arena), and JK Cross Server's three bot pull requests were closed on 10 December. That repository grew from this one's `main`, so 0.5.0-dev carries all of it: PRs #1 and #2 through their commits, PR #3 through its port into the bot engines, and 200 commits in all (through `07f5186`), covering Candidate v170 and the native JK Zone bots. The native client `jk-bot-competitive` and the JKWeb engine are both v170. The Docker launchers start panel bots with `jk-bot-competitive`. [Results and experiments](docs/ADJOIN_ARENA.md) · [Candidates v169 and v170](docs/CANDIDATES_V169_V170.md) · [Native bot guide](bots/README.md)
+- **Bots in JKWeb rooms.** Mysteries of the Sith Personalities and Kill the Fool with the Ysalamiri, stock and custom Capture the Flag, score limits and map rotation, Saber Battle X and other mods, and joining a room that someone else hosts on JediKnight.Zone. [JKWeb bot guide](web_bots/README.md)
+- **Native bots on JK Zone, through OpenJKDF2-MotS-Fixes.** Headless native bots host and join jediknight.zone rooms using the fork's JK Zone connection, with no browser. [Native JK Zone bots](#native-jk-zone-bots)
+- **Server.** Mysteries of the Sith saber-only episodes (`JKM_SABER`, type 16) now appear in the panel's episode catalog. The legacy browser gateway refuses browsers that ask for netcode 2 with HTTP 409 and points them to the JKWeb bot runtime. The dedicated engine is built from upstream OpenJKDF2 `b724b7f5`; 0.4.0-dev built it from OpenJKDF2-MotS-Fixes `74e4657c`. [Engines](#engines-and-where-each-comes-from)
+- **Updates stay on JK Cross Server's feed.** Adjoin Arena had pointed the updater, the panel and the container names at its own project. 0.5.0-dev points them back at JK Cross Server. Adjoin Arena installations are unaffected.
+
+[Changelog](CHANGELOG.md) · [Handoff note for this update](docs/HANDOFF_0.5.0-dev.md)
+
+## Engines and where each comes from
+
+| Component | File | Built from | Receipt |
+| --- | --- | --- | --- |
+| Dedicated server | `bin/linux-x86_64/openjkdf2` | Upstream OpenJKDF2 `b724b7f5` with `native/crossplay-dedicated.patch` | [Build guide](native/README.md) · [`native/BUILD.json`](native/BUILD.json) |
+| Native competitive bots | `bin/bots-linux-x86_64/jk-bot-competitive` | Upstream OpenJKDF2 `b724b7f5` with `native/candidate/bot-competitive-v170.patch` | [`native/v170-stock-build.json`](native/v170-stock-build.json) |
+| JKWeb bots | `bin/bots-jkweb/openjkdf2.{js,wasm}` | Tristamus's `web-mp` at `2bc6a33b`, JediKnight.Zone kit 265, with `web_bots/candidate/unified-v170.patch` | [`unified-v170-wasm.json`](web_bots/candidate/unified-v170-wasm.json) |
+| Native JK Zone bots | Not packaged; [build it](#native-jk-zone-bots) | [OpenJKDF2-MotS-Fixes](https://github.com/CodaLilitari/OpenJKDF2-MotS-Fixes) `e14bd394` (`feat/jkzone-demo-playlist-watch`) with `native/candidate/bot-jkzone-mots-fixes-v170.patch` | [`jkzone-mots-fixes-v170-build.json`](native/jkzone-mots-fixes-v170-build.json) |
+
+The two packaged bot engines match their v170 receipts byte for byte. Desktop players can join JK Zone rooms with an [OpenJKDF2-MotS-Fixes release](https://github.com/CodaLilitari/OpenJKDF2-MotS-Fixes/releases); its [JK Zone guide](https://github.com/CodaLilitari/OpenJKDF2-MotS-Fixes/blob/main/docs/JKZONE_JOINING.md) shows how.
 
 ## What is included
 
 - Python administration: start/stop, saved settings, stock/custom episode catalog, map selection, limits, log output, file preflight and isolated run directories.
 - Persistent admin credentials for ordinary player chat commands, with explicit key issuance/revocation, an offline proof helper, and server-executed kick/next-level actions. See [Chat administration](docs/CHAT_ADMIN.md).
 - GitLab release checks on startup and every six hours, verified package installation, optional automatic installation between sessions, and rollback recovery.
-- A compiled Linux x86-64 dedicated engine, built from the pinned OpenJKDF2-MotS-Fixes source with server-side transport changes.
+- A compiled Linux x86-64 dedicated engine, built from pinned upstream OpenJKDF2 (`b724b7f5`) with server-side transport changes. JK Cross Server 0.4.0-dev and Adjoin Arena up to 0.7.4 built it from the OpenJKDF2-MotS-Fixes fork.
+- Competitive player bots: a native Linux client and a JKWeb engine, both Candidate v170, with their patches, relink inputs and build receipts, plus the launcher and patch for native JK Zone bots.
 - A compiled Windows 32-bit DirectPlay bridge and its C source. On Linux it runs through Wine with a compatible original DirectPlay runtime.
 - A Python WebSocket/WebRTC gateway with custom episode and active-mod downloads, plus a hash-verifying fetcher for the unchanged published browser client.
 - Source patches, build instructions, tests, and qualification receipts.
@@ -18,19 +42,29 @@ Commercial game archives, retail executables, DirectPlay DLLs, and ISOs are not 
 
 ## Downloads for Windows, Linux and macOS
 
-The [0.4.0-dev release](https://github.com/CodaLilitari/jk-cross-server/releases/tag/v0.4.0-dev)
-is also available on [GitLab](https://gitlab.com/codalilitari/jk-cross-server/-/releases/v0.4.0-dev).
-All downloads include the bots, chat administration and spectator features on main.
+JK Cross Server 0.5.0-dev has no release yet. Until it has:
+
+- The latest JK Cross Server release is [0.4.0-dev](https://github.com/CodaLilitari/jk-cross-server/releases/tag/v0.4.0-dev), also on [GitLab](https://gitlab.com/codalilitari/jk-cross-server/-/releases/v0.4.0-dev). It has the server and the earlier bots.
+- Adjoin Arena's [0.7.5 release](https://github.com/CodaLilitari/adjoin-arena/releases/tag/v0.7.5) packages this server with Candidate v168 bots. An installation from it checks Adjoin Arena's feed for updates.
+- A source checkout has everything in 0.5.0-dev. Start it as [Start on Linux](#start-on-linux) describes.
+
+Each release has the same four packages, named for its version:
 
 | Host | Package | Runtime |
 | --- | --- | --- |
-| Windows | `JK_Cross_Server_0.4.0-dev-windows-docker.zip` | Docker Desktop running Linux containers |
-| macOS | `JK_Cross_Server_0.4.0-dev-macos-docker.zip` | Docker Desktop; Apple Silicon uses amd64 emulation |
-| Linux x86-64 | `JK_Cross_Server_0.4.0-dev-linux-x86_64.zip` | Native Ubuntu 24.04-compatible runtime, or Docker |
+| Windows | `JK_Cross_Server_<version>-windows-docker.zip` | Docker Desktop with Linux containers |
+| macOS | `JK_Cross_Server_<version>-macos-docker.zip` | Docker Desktop, with amd64 emulation on Apple Silicon |
+| Linux x86-64 | `JK_Cross_Server_<version>-linux-x86_64.zip` | Ubuntu 24.04-compatible runtime or Docker |
+| Any (updater) | `JK_Cross_Server_<version>.zip` | The in-place updater, or manual setup |
 
-See [platform setup and launch commands](docs/PLATFORMS.md). Windows and Mac
-packages are Linux-backed launchers, not native engine ports. The existing
-`JK_Cross_Server_0.4.0-dev.zip` remains the updater-compatible package.
+Each ZIP has a SHA-256 checksum file. [Verify a ZIP and launch the server](docs/PLATFORMS.md)
+
+To **join someone else’s JKWeb game**, extract any package, open its `jk-cross-server` directory and use Python 3.11+ and a WebGL 2 browser. List games with the following commands, then select an available room and a bot in the [room guide](web_bots/README.md#join-an-existing-jediknightzone-game).
+
+```sh
+python -m pip install "aiohttp==3.14.5"
+python -m web_bots.join_room list
+```
 
 ## Start on Linux
 
@@ -71,9 +105,7 @@ Automatic installation is opt-in and never interrupts a match. It verifies the
 release, preserves local settings and game data, retains a backup, and restarts
 the panel with the game still stopped.
 
-Existing 0.2 installations need the 0.3 ZIP installed manually once. Git
-checkouts use Git rather than the in-place installer. See [update instructions](docs/UPDATES.md)
-for migration, recovery, multi-instance behavior, and publishing new releases.
+JK Cross Server installations from 0.3.0-dev on check JK Cross Server's GitLab releases, and are offered 0.5.0-dev once it is published there. An Adjoin Arena installation checks Adjoin Arena's releases; to move it to JK Cross Server, install a JK Cross Server ZIP over it once by hand. Source checkouts update through Git. [Updates, migration and recovery](docs/UPDATES.md)
 
 ## Host spectator view
 
@@ -83,10 +115,49 @@ Open **Spectator view** in the existing control panel to follow a joined player 
 
 ![Host spectator view in the JK Cross Server control panel](docs/images/spectator-view.png)
 
-## Optional player bots
+## Current JKWeb bot arena
+
+The experimental [browser bot arena](web_bots/README.md) uses the current
+JKWeb engine and its netcode-2 relay. One browser hosts and the others join
+it. The four-seat private arena and the headless launcher run full-Force and
+no-Force games with guns or sabers, Capture the Flag, and the Mysteries of
+the Sith modes. The headless launcher also selects the episode and map, hosts
+rooms of up to 16 players, and mounts mods, including Saber Battle X. A bot
+can also join a room that someone else hosts. This path runs independently of
+the older Cross Server browser adapter.
+
+The bots can use privileged game-state and sound observations while submitting
+normal movement, weapon, and Force inputs. The [companion bridge](docs/COMPANION.md)
+lets a local controller observe a bot, issue expiring strategy preferences, and
+speak through ordinary game chat. The arena guide includes the pinned build,
+private setup, optional cosmetic model, and hardware capture instructions.
+Competitive strength remains experimental and requires human match evaluation.
+
+The [development tools](scripts/bot_development/README.md) preserve the recording,
+trace analysis, source verification and native observation helpers used during
+the bot refinements. The custom JKWeb JavaScript/WebAssembly runtime, complete
+engine patch and reproducible build inputs are included in this branch.
+The [continuation checkpoint](docs/BOTS_CONTINUATION.md) records that work as
+it stood in November 2026. Later changes are in the [changelog](CHANGELOG.md)
+and the [candidate records](docs/README.md#candidate-records).
+
+## Native JK Zone bots
+
+`bots/jkzone.py` hosts or joins [jediknight.zone](https://jediknight.zone) rooms with native bots that run headless, with no browser, X server or GPU. Each seat is its own OpenJKDF2-MotS-Fixes client with Candidate v170's AI (plus the promoted `9c2eff30` CTF objective cognizance, spawn-slot cap, multi-round timer reset, and Stage-4 late-join look fixes) and the fork's JK Zone connection: the lobby, direct WebRTC links, and the Classic or Hit what you see hit rules. The launcher hosts and joins JK and MotS rooms, the Free Demo Room, custom episodes, mods including Saber Battle X, and cross-episode playlists. In the build receipt, four bots on Demo Bespin used 26.7% CPU in total at 60 frames a second. [Build receipt and benchmarks](native/jkzone-mots-fixes-v170-build.json) · [Candidates v169 and v170](docs/CANDIDATES_V169_V170.md)
+
+The bot executable is not packaged yet. Check out [OpenJKDF2-MotS-Fixes](https://github.com/CodaLilitari/OpenJKDF2-MotS-Fixes) at `e14bd394` (branch `feat/jkzone-demo-playlist-watch`), apply `native/candidate/bot-jkzone-mots-fixes-v170.patch`, and build it for Linux as the fork's `BUILDING.md` describes. The patch applies cleanly at that commit; it does not apply to the fork's `main` until that branch is merged. Put the executable at `bin/bots-linux-x86_64/jk-bot-jkzone`, or name it with `--engine` or `OPENJKDF2_ENGINE`.
+
+```sh
+python3 -m bots.jkzone host --data /path/to/game-data --seats boba,jan --mode ff-guns --public-room
+python3 -m bots.jkzone join --data /path/to/game-data --room-id 1234 --seats lily
+```
+
+Hosting on the public lobby needs `--public-room`. Without `--episode` and `--map`, a JK host starts `JK1MP` on `m10.jkl`. `--relay` points the bots at another lobby, such as the local test lobby in `tests/jkzone_mock_lobby.py`. `--help` lists every option.
+
+## Optional native player bots
 
 The Linux server panel can start one to four ordinary player bots, chosen from
-eight stock multiplayer identities with occasional original character chat.
+nine multiplayer identities with occasional original character chat.
 Each bot runs a separate native client and uses the stock movement, weapons,
 inventory, Force powers, damage, scoring and respawn rules. Retail, OpenJKDF2
 and JKWeb human clients keep their existing executables and connection routes.
@@ -94,9 +165,12 @@ and JKWeb human clients keep their existing executables and connection routes.
 The panel's **Sabers only**, **Fists = peace**, and **Use Force powers** checkboxes
 can be applied during a match without restarting it. Bots seek useful pickups,
 choose weapons according to ammunition and range, and pursue stock CTF
-objectives. Supported content is stock **JK1MP and JK1CTF, ranks 0–8**; the
-implementation remains experimental. MotS bots, passwords and mods are outside
-this version's scope.
+objectives. From the panel, supported content is stock **JK1MP and JK1CTF, ranks 0–8**,
+or a custom episode installed in the game data; the implementation remains
+experimental. The standalone launcher also joins Mysteries of the Sith
+servers. Native sessions with a password or a mod are outside the native
+launcher's scope. Modded rooms, including Saber Battle X, run through the
+[JKWeb launchers](web_bots/README.md#mods-and-saber-battle-x-rooms).
 
 The server also preserves all authored spawn points independently of the
 configured player limit. This is required by stock CTF's lobby and team spawn
@@ -157,4 +231,4 @@ MotS has a known legacy native-client sector-field mismatch. The server adapts t
 
 ## Source and credit
 
-Project direction: Andrei. Implementation and integration: Lilitari, with parallel native-engine, browser-transport, and retail-runtime collaborators. Based on work by the OpenJKDF2 contributors, Coda Lilitari's MotS-fixes fork, and Tristamus's JKDF2Web client and lobby protocol. Original game, community, and dependency authors retain their credits and licenses. See `NOTICE.md` and `licenses/`.
+Project direction: Andrei. Implementation and integration: Lilitari, with parallel native-engine, browser-transport, and retail-runtime collaborators. The bots: Lilitari's competitive foundation and adaptive player, Red's tactics and movement, Muse Code's learner, Wren's coach seat and Lilivane's health, shield and weapon policy, continued in Adjoin Arena; the native JK Zone bots are Coda Lilitari's work with Vespera. Based on work by the OpenJKDF2 contributors, Coda Lilitari's MotS-fixes fork, and Tristamus's JKDF2Web client, lobby protocol and JK Zone work. Original game, community, and dependency authors retain their credits and licenses. See `NOTICE.md` and `licenses/`.

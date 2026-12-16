@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "step_ms": 34,
+  "rates": [
+    0,
+    1,
+    2,
+    4,
+    8,
+    16,
+    32
+  ],
+  "pace_source_sha256": "5f1cfdbfd62b7997108dcedfc16a143d0172bd9c7e1ef8ff9237dca5804e8e85",
+  "builder_sha256": "e15da1c38ce067faebec7a79fc732d8dc8b4171dd0812963ade9ab573c828e6a",
+  "hooks": {
+    "Gameplay/sithTime": {
+      "stdPlatform_GetTimeMsec": "arena_clock_ms",
+      "Linux_TimeUs": "arena_clock_us"
+    },
+    "Main/jkMain": {
+      "jkPlayer_fpslimit": "arena_uncapped_fps"
+    },
+    "Main/sithMain": {
+      "sithTime_Advance": "arena_advance"
+    },
+    "Win95/Window": {
+      "SDL_Delay": "arena_window_delay"
+    }
+  },
+  "toolchain": {
+    "cc": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "c++": "c++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "ld": "GNU ld (GNU Binutils for Ubuntu) 2.46",
+    "objcopy": "GNU objcopy (GNU Binutils for Ubuntu) 2.46"
+  },
+  "host": {
+    "archive_sha256": "836c0fe2e09fa51371223bff3886c1b03d3b91c01ff0215d40a59e8d06b48b9b",
+    "base_binary_sha256": "c48d9c8dee121ca13c964ec236a2dbd17f3d6253dfa5708870d43e335d20b763",
+    "binary_sha256": "e52a5aa238efe6a65e0cffa54203a19c28c40f1bb2b69f81898f08ef381981e9",
+    "gns_sha256": "5cfe0cf2f8a06ed4f3c8da9e9e355b8e7b695bcc1beb08e826f2cf59470539cb"
+  },
+  "bot": {
+    "archive_sha256": "6c50ad90b298041ee79fa2d6abe484fe2f5d4fed4ac781271d2c81ea894b05cf",
+    "base_binary_sha256": "3613074002c1e90c0d23a2d99078b9779cb2b2829993a2ad29c5d27bc0ccfaac",
+    "binary_sha256": "2a0c9a9c5208be5eed93e2376f3846284af8444afcca5e95bdfa18d264e5c8aa",
+    "gns_sha256": "9c4e8293bca05cb9abd802dc6030ee3f6a4c636450671c48a11d6ff107802a7b"
+  }
+}

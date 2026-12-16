@@ -92,3 +92,15 @@ The authenticated panel can control a separate native camera and read bounded RG
 Unit and integration tests cover framing, routing, ownership, session metadata, mode separation, WebRTC/WebSocket transport, and lifecycle behavior. Actual client qualification is recorded separately in `QUALIFICATION.md`, with exact source and binary hashes where available. Synthetic peers, a successful lobby listing, a rendered map, a completed join, and sustained shared gameplay are distinct milestones. The report uses those distinctions rather than treating one as proof of another.
 
 Custom browser episode and active-mod downloads have their own qualification records. They do not establish gameplay compatibility for arbitrary mods. Participants still need matching original game data. Internet NAT traversal, public deployment, all client releases, long-session stability, and all JK/MotS game features require their own qualification before broader support claims.
+
+## Where the bots run
+
+The bots were added after the server described above, and they use it without changing it. One controller, in the engine's `src/AI/jkBot*` sources, is compiled into three engine targets.
+
+| Path | What runs | How it reaches a game |
+|---|---|---|
+| Native (GNS) | One `jk-bot-competitive` client process per bot, started by the control panel or `python3 -m bots.run` | It joins this server over the native GNS transport as an ordinary player. |
+| Native JKZone | One `-headless` `OpenJKDF2-MotS-Fixes` process per bot (built with `native/candidate/bot-jkzone-mots-fixes-v170.patch`), started by `python3 -m bots.jkzone` | It hosts or joins a JKZone room directly over the upstream WebSocket relay and `libdatachannel` WebRTC links (JK1, MotS, Free Demo Room, mods, and playlists), without Chromium, Xvfb, or a GPU. This path does not pass through this server or its browser gateway. |
+| JKWeb | The bot-enabled JKWeb engine in one browser page per bot, started by `web_bots.serve`, `web_bots.headless` or `web_bots.join_room` | It hosts or joins a JKWeb room through the upstream relay, either a private copy or the public JediKnight.Zone relay. This path does not pass through this server or its browser gateway. |
+
+On all three paths a bot submits ordinary player inputs, and the stock game rules decide movement, damage, pickups and scoring. Three optional layers sit beside a running bot. The [companion](COMPANION.md) is a local controller that observes one bot, issues short-lived strategy preferences and may speak in chat. The [learning stores](BRAINSTORE.md) persist between matches. The [navigation memory](NAVIGATION_LEARNING.md) keeps route costs for each level. [Native bot guide](../bots/README.md) · [JKWeb bot guide](../web_bots/README.md)

@@ -1,5 +1,7 @@
 # Qualification record
 
+> **Status at 0.7.5.** Each section applies to the pinned builds it names. From 0.7.5 the dedicated server is built from upstream OpenJKDF2 `b724b7f5` in place of the `74e4657c` base used for these runs. This record contains no runs of that build.
+
 This report accompanies a development build of JK Cross Server. It distinguishes actual game-client behavior from transport fixtures and records the particular clients used. A compatibility result for one pinned build does not automatically qualify every release or mod.
 
 ## Host spectator refresh — 2026-10-28

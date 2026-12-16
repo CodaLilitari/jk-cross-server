@@ -1,0 +1,21 @@
+{
+  "candidate": "jkweb-unified-v157",
+  "emscripten": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.12 (5488e0871d46d19a3209988190fa6a653126256f)",
+  "base_archive_sha256": "92a0489e131d25efff739729117f6d24ce7754644fb4e15cf86e02a09316c850",
+  "c3_door_patch_sha256": "67ea383f11b937ee9eb9c80890a6c9ae73818b2896071508baefc6404e702a2d",
+  "unified_patch_sha256": "7de3b98e6380417134d8af61c73dd69260da8e479d71b9984692fd639258f9e8",
+  "bot_object_sha256": "784fbd578d30e917d8053a33cb6543e25f7dcfa1d24f69f9dbf52ede53ff8866",
+  "persona_object_sha256": "dd9007a27d11fd1b05a11acd4c4786d7bbe105aea06a13dda5dfcf6d100f465c",
+  "gui_multiplayer_object_sha256": "55e9b6b5838550d4dd3b611c2d7d2b4f7f78e4cf0a7a39d756ab4e8893c947cd",
+  "main_object_sha256": "20c45400ce1c920e08657be7d5fe5c6df792b4fed0f66bf55bd07045eca653c7",
+  "files": {
+    "openjkdf2.wasm": {
+      "sha256": "03aa852793b1bdf8d0af8fbf9428a72ac9aa2f25d6afb0d7be5da6a3dface430",
+      "bytes": 4470710
+    },
+    "openjkdf2.js": {
+      "sha256": "2c5aff6f9c37457f78566cccbef18b7975f36c25f8db1898eebe89a378f24635",
+      "bytes": 573024
+    }
+  }
+}

@@ -1,0 +1,834 @@
+{
+  "weights_file": "bots/weights/red_tactics_v3_elite.txt",
+  "sha256": "d718fdb4147e6bf30da0e5b70a12560f4865d6f338062da1802e70fba218d4f8",
+  "bytes": 5078,
+  "candidate": "v151",
+  "native_binary_sha256": "475e7ea5b688e735ca221873e9f7c898faa3d465f267ad665b8c065466d30edc",
+  "previous_weights_sha256": "5966e126bd9102c9a3da2dc3317cb35b9ba02fdf4b813fe4aaf817a36b988d1d",
+  "training_rounds": [
+    "r1 (46 pure-v151 teacher + v149_V3 seed matches across 12 modes)",
+    "r2 (36 pure-v151+r1_V3 vs teacher/v149_V3 matches across 12 modes)",
+    "r3 (26 pure-v151+r2_V3 vs v149_V3 matches across 12 modes)"
+  ],
+  "dataset_logs": 236,
+  "dataset_logs_by_mode": {
+    "bgj-ff-sabers": 20,
+    "ctf-c1": 12,
+    "ctf-c2": 10,
+    "ctf-c3": 10,
+    "jhs-nf-guns": 16,
+    "m10-ff-guns": 28,
+    "m10-nf-sabers": 16,
+    "m2-ff-guns": 20,
+    "m4-bespin-ff": 28,
+    "m5-ff-guns": 20,
+    "mboss17-ff-guns": 16,
+    "tdm-2v2": 40
+  },
+  "dataset_red_state_rows": 267556,
+  "dataset_rows_v3": 95262,
+  "extract_seconds": 2.14,
+  "train_seconds": 2.96,
+  "c_parity": {
+    "sha256": "d718fdb4147e6bf30da0e5b70a12560f4865d6f338062da1802e70fba218d4f8",
+    "bytes": 5078,
+    "vectors_tested": 1004,
+    "active_hidden_units": 32,
+    "bit_exact_match": true,
+    "run_bot_brain_model_pass": true,
+    "test_red_tactics_v2_pass": true
+  },
+  "hyperparams": {
+    "epochs": 2000,
+    "lr": 0.01,
+    "l2": 0.0002,
+    "temperature": 2.0,
+    "max_weight": 4.0,
+    "teacher_anchor": 0.4,
+    "head_teacher_anchors": {
+      "pickup_vs_fight": 0.28,
+      "trap_bait_bias": 0.35,
+      "force_sight_upkeep": 0.45
+    },
+    "head_class_balance": {
+      "pickup_vs_fight": 0.35,
+      "defensive_saber_block": 0.35,
+      "trap_bait_bias": 0.25,
+      "force_sight_upkeep": 0.0
+    },
+    "max_pos_weight": 4.0,
+    "credit_halflife": 0.75,
+    "pit_death_penalty": 5.5,
+    "include_legacy_duel": false,
+    "seed": 20261131
+  },
+  "train_metrics": {
+    "format": "RED_TACTICS_V3",
+    "version": 3,
+    "device": "cuda",
+    "cuda_name": "NVIDIA GeForce RTX 5070 Ti",
+    "rows": 95262,
+    "epochs": 2000,
+    "final_loss": 0.05055,
+    "reward_mean": 0.02,
+    "reward_std": 0.7014,
+    "head_teacher_anchors": {
+      "pickup_vs_fight": 0.28,
+      "saber_aggression": 0.4,
+      "force_offense_bias": 0.4,
+      "carrier_evade_sprint": 0.4,
+      "defensive_saber_block": 0.4,
+      "midair_fire_commit": 0.4,
+      "trap_bait_bias": 0.35,
+      "force_sight_upkeep": 0.45
+    },
+    "class_weights": {
+      "pickup_vs_fight": {
+        "alpha": 0.35,
+        "pos_w": 0.9237,
+        "neg_w": 1.1388
+      },
+      "saber_aggression": {
+        "alpha": 0.0,
+        "pos_w": 1.0,
+        "neg_w": 1.0
+      },
+      "force_offense_bias": {
+        "alpha": 0.0,
+        "pos_w": 1.0,
+        "neg_w": 1.0
+      },
+      "carrier_evade_sprint": {
+        "alpha": 0.0,
+        "pos_w": 1.0,
+        "neg_w": 1.0
+      },
+      "defensive_saber_block": {
+        "alpha": 0.35,
+        "pos_w": 2.7991,
+        "neg_w": 0.9241
+      },
+      "midair_fire_commit": {
+        "alpha": 0.0,
+        "pos_w": 1.0,
+        "neg_w": 1.0
+      },
+      "trap_bait_bias": {
+        "alpha": 0.25,
+        "pos_w": 1.5264,
+        "neg_w": 0.9281
+      },
+      "force_sight_upkeep": {
+        "alpha": 0.0,
+        "pos_w": 1.0,
+        "neg_w": 1.0
+      }
+    },
+    "heads": {
+      "pickup_vs_fight": {
+        "rows": 95262,
+        "vs_action": 0.9481,
+        "vs_teacher": 0.9223,
+        "act_pos_rate": 0.6452,
+        "teacher_pos_rate": 0.676,
+        "pred_pos_rate": 0.6334,
+        "duel_rows": 55720,
+        "duel_act_pos_rate": 0.3935,
+        "duel_teacher_pos_rate": 0.4461,
+        "duel_pred_pos_rate": 0.3732
+      },
+      "saber_aggression": {
+        "rows": 95262,
+        "vs_action": 0.9934,
+        "vs_teacher": 0.994,
+        "act_pos_rate": 0.3019,
+        "teacher_pos_rate": 0.3012,
+        "pred_pos_rate": 0.3044,
+        "duel_rows": 55720,
+        "duel_act_pos_rate": 0.516,
+        "duel_teacher_pos_rate": 0.515,
+        "duel_pred_pos_rate": 0.5204
+      },
+      "force_offense_bias": {
+        "rows": 95262,
+        "vs_action": 0.9915,
+        "vs_teacher": 0.9926,
+        "act_pos_rate": 0.783,
+        "teacher_pos_rate": 0.7838,
+        "pred_pos_rate": 0.7829,
+        "duel_rows": 55720,
+        "duel_act_pos_rate": 0.744,
+        "duel_teacher_pos_rate": 0.7456,
+        "duel_pred_pos_rate": 0.7441
+      },
+      "carrier_evade_sprint": {
+        "rows": 95262,
+        "vs_action": 0.9994,
+        "vs_teacher": 0.9999,
+        "act_pos_rate": 0.0377,
+        "teacher_pos_rate": 0.0383,
+        "pred_pos_rate": 0.0382,
+        "duel_rows": 55720,
+        "duel_act_pos_rate": 0.0326,
+        "duel_teacher_pos_rate": 0.033,
+        "duel_pred_pos_rate": 0.033
+      },
+      "defensive_saber_block": {
+        "rows": 95262,
+        "vs_action": 0.9935,
+        "vs_teacher": 0.9827,
+        "act_pos_rate": 0.0405,
+        "teacher_pos_rate": 0.0267,
+        "pred_pos_rate": 0.0437,
+        "duel_rows": 55720,
+        "duel_act_pos_rate": 0.063,
+        "duel_teacher_pos_rate": 0.0414,
+        "duel_pred_pos_rate": 0.0678
+      },
+      "midair_fire_commit": {
+        "rows": 95262,
+        "vs_action": 0.9896,
+        "vs_teacher": 0.9831,
+        "act_pos_rate": 0.5674,
+        "teacher_pos_rate": 0.5624,
+        "pred_pos_rate": 0.5746,
+        "duel_rows": 55720,
+        "duel_act_pos_rate": 0.97,
+        "duel_teacher_pos_rate": 0.9615,
+        "duel_pred_pos_rate": 0.9824
+      },
+      "trap_bait_bias": {
+        "rows": 95262,
+        "vs_action": 0.9888,
+        "vs_teacher": 0.981,
+        "act_pos_rate": 0.1202,
+        "teacher_pos_rate": 0.1072,
+        "pred_pos_rate": 0.1259,
+        "duel_rows": 55720,
+        "duel_act_pos_rate": 0.2055,
+        "duel_teacher_pos_rate": 0.1833,
+        "duel_pred_pos_rate": 0.2152
+      },
+      "force_sight_upkeep": {
+        "rows": 95262,
+        "vs_action": 0.9582,
+        "vs_teacher": 0.9458,
+        "act_pos_rate": 0.5848,
+        "teacher_pos_rate": 0.5907,
+        "pred_pos_rate": 0.5991,
+        "duel_rows": 55720,
+        "duel_act_pos_rate": 0.4878,
+        "duel_teacher_pos_rate": 0.5037,
+        "duel_pred_pos_rate": 0.5022
+      }
+    },
+    "quant_sign_agreement": {
+      "pickup_vs_fight": 0.9995,
+      "saber_aggression": 0.9995,
+      "force_offense_bias": 1.0,
+      "carrier_evade_sprint": 1.0,
+      "defensive_saber_block": 1.0,
+      "midair_fire_commit": 1.0,
+      "trap_bait_bias": 1.0,
+      "force_sight_upkeep": 1.0
+    },
+    "min_quant_sign_agreement": 0.9995,
+    "sha256": "d718fdb4147e6bf30da0e5b70a12560f4865d6f338062da1802e70fba218d4f8"
+  },
+  "quantized_eval_all_rows": {
+    "pickup_vs_fight": {
+      "accuracy": 0.9481,
+      "precision": 0.9686,
+      "recall": 0.9503,
+      "f1": 0.9594,
+      "tp": 58414,
+      "fp": 1894,
+      "fn": 3052,
+      "tn": 31902
+    },
+    "saber_aggression": {
+      "accuracy": 0.9934,
+      "precision": 0.985,
+      "recall": 0.9931,
+      "f1": 0.989,
+      "tp": 28564,
+      "fp": 434,
+      "fn": 199,
+      "tn": 66065
+    },
+    "force_offense_bias": {
+      "accuracy": 0.9915,
+      "precision": 0.9946,
+      "recall": 0.9945,
+      "f1": 0.9946,
+      "tp": 74178,
+      "fp": 401,
+      "fn": 409,
+      "tn": 20274
+    },
+    "carrier_evade_sprint": {
+      "accuracy": 0.9994,
+      "precision": 0.986,
+      "recall": 0.9994,
+      "f1": 0.9927,
+      "tp": 3591,
+      "fp": 51,
+      "fn": 2,
+      "tn": 91618
+    },
+    "defensive_saber_block": {
+      "accuracy": 0.9935,
+      "precision": 0.8877,
+      "recall": 0.96,
+      "f1": 0.9225,
+      "tp": 3700,
+      "fp": 468,
+      "fn": 154,
+      "tn": 90940
+    },
+    "midair_fire_commit": {
+      "accuracy": 0.9896,
+      "precision": 0.9846,
+      "recall": 0.9972,
+      "f1": 0.9909,
+      "tp": 53899,
+      "fp": 841,
+      "fn": 153,
+      "tn": 40369
+    },
+    "trap_bait_bias": {
+      "accuracy": 0.9888,
+      "precision": 0.9327,
+      "recall": 0.9769,
+      "f1": 0.9543,
+      "tp": 11189,
+      "fp": 807,
+      "fn": 264,
+      "tn": 83002
+    },
+    "force_sight_upkeep": {
+      "accuracy": 0.9582,
+      "precision": 0.9532,
+      "recall": 0.9765,
+      "f1": 0.9647,
+      "tp": 54402,
+      "fp": 2669,
+      "fn": 1311,
+      "tn": 36880
+    }
+  },
+  "inspect": {
+    "format": "RED_TACTICS_V3",
+    "version": 3,
+    "sha256": "d718fdb4147e6bf30da0e5b70a12560f4865d6f338062da1802e70fba218d4f8",
+    "in_dim": 24,
+    "hid_dim": 32,
+    "num_heads": 8,
+    "active_hidden_units": 32,
+    "heads": {
+      "pickup_vs_fight": {
+        "head_index": 0,
+        "bias": 1942568,
+        "w2_l1": 105264,
+        "top_features": [
+          [
+            "carrying_flag",
+            121.6923
+          ],
+          [
+            "enemy_dist_mm",
+            111.8287
+          ],
+          [
+            "enemy_trap_dist_mm",
+            79.7916
+          ],
+          [
+            "sight_active",
+            66.0721
+          ],
+          [
+            "has_heavy_gun",
+            62.0993
+          ],
+          [
+            "wet",
+            45.2811
+          ],
+          [
+            "ammo",
+            45.1192
+          ],
+          [
+            "incoming_deflectable",
+            43.0802
+          ]
+        ]
+      },
+      "saber_aggression": {
+        "head_index": 1,
+        "bias": -1364032,
+        "w2_l1": 125308,
+        "top_features": [
+          [
+            "carrying_flag",
+            122.7951
+          ],
+          [
+            "enemy_dist_mm",
+            105.3772
+          ],
+          [
+            "sight_active",
+            103.9022
+          ],
+          [
+            "ammo",
+            86.2253
+          ],
+          [
+            "weapon",
+            83.6166
+          ],
+          [
+            "enemy_trap_dist_mm",
+            80.0065
+          ],
+          [
+            "has_heavy_gun",
+            67.2739
+          ],
+          [
+            "wet",
+            67.0426
+          ]
+        ]
+      },
+      "force_offense_bias": {
+        "head_index": 2,
+        "bias": 1029635,
+        "w2_l1": 73648,
+        "top_features": [
+          [
+            "mana",
+            73.6917
+          ],
+          [
+            "carrying_flag",
+            72.5873
+          ],
+          [
+            "sight_active",
+            63.6252
+          ],
+          [
+            "enemy_trap_dist_mm",
+            55.3886
+          ],
+          [
+            "enemy_dist_mm",
+            54.6328
+          ],
+          [
+            "wet",
+            49.4948
+          ],
+          [
+            "has_heavy_gun",
+            32.2352
+          ],
+          [
+            "ammo",
+            30.0295
+          ]
+        ]
+      },
+      "carrier_evade_sprint": {
+        "head_index": 3,
+        "bias": -2076754,
+        "w2_l1": 125267,
+        "top_features": [
+          [
+            "carrying_flag",
+            176.1632
+          ],
+          [
+            "sight_active",
+            100.4257
+          ],
+          [
+            "enemy_dist_mm",
+            97.2663
+          ],
+          [
+            "enemy_trap_dist_mm",
+            83.8107
+          ],
+          [
+            "incoming_deflectable",
+            72.4694
+          ],
+          [
+            "has_heavy_gun",
+            63.958
+          ],
+          [
+            "wet",
+            61.9114
+          ],
+          [
+            "ammo",
+            54.5447
+          ]
+        ]
+      },
+      "defensive_saber_block": {
+        "head_index": 4,
+        "bias": -925213,
+        "w2_l1": 86837,
+        "top_features": [
+          [
+            "incoming_deflectable",
+            102.2852
+          ],
+          [
+            "carrying_flag",
+            84.6577
+          ],
+          [
+            "enemy_dist_mm",
+            65.1354
+          ],
+          [
+            "wet",
+            65.1313
+          ],
+          [
+            "sight_active",
+            64.8708
+          ],
+          [
+            "has_heavy_gun",
+            49.3585
+          ],
+          [
+            "ammo",
+            36.5356
+          ],
+          [
+            "force_enabled",
+            33.1158
+          ]
+        ]
+      },
+      "midair_fire_commit": {
+        "head_index": 5,
+        "bias": 10622906,
+        "w2_l1": 133539,
+        "top_features": [
+          [
+            "carrying_flag",
+            170.8734
+          ],
+          [
+            "enemy_dist_mm",
+            129.2483
+          ],
+          [
+            "sight_active",
+            99.5137
+          ],
+          [
+            "enemy_trap_dist_mm",
+            89.3639
+          ],
+          [
+            "has_heavy_gun",
+            82.6563
+          ],
+          [
+            "incoming_deflectable",
+            76.0926
+          ],
+          [
+            "wet",
+            69.7951
+          ],
+          [
+            "ammo",
+            61.1762
+          ]
+        ]
+      },
+      "trap_bait_bias": {
+        "head_index": 6,
+        "bias": -1334442,
+        "w2_l1": 95897,
+        "top_features": [
+          [
+            "carrying_flag",
+            121.3746
+          ],
+          [
+            "enemy_trap_dist_mm",
+            89.461
+          ],
+          [
+            "enemy_dist_mm",
+            86.219
+          ],
+          [
+            "sight_active",
+            80.7829
+          ],
+          [
+            "mana",
+            58.7945
+          ],
+          [
+            "wet",
+            56.8363
+          ],
+          [
+            "unseen_ms",
+            47.2994
+          ],
+          [
+            "has_heavy_gun",
+            44.751
+          ]
+        ]
+      },
+      "force_sight_upkeep": {
+        "head_index": 7,
+        "bias": 1704603,
+        "w2_l1": 154128,
+        "top_features": [
+          [
+            "carrying_flag",
+            162.8485
+          ],
+          [
+            "sight_active",
+            136.016
+          ],
+          [
+            "enemy_dist_mm",
+            114.2239
+          ],
+          [
+            "incoming_deflectable",
+            101.8543
+          ],
+          [
+            "wet",
+            95.6486
+          ],
+          [
+            "enemy_trap_dist_mm",
+            94.2557
+          ],
+          [
+            "mana",
+            93.1982
+          ],
+          [
+            "force_enabled",
+            62.2064
+          ]
+        ]
+      }
+    }
+  },
+  "ab_verification": {
+    "cand_weights": "/root/adjoin-mega-runs/v151-train/models/r3_v151_candB_pit55_h028.txt",
+    "cand_sha256": "d718fdb4147e6bf30da0e5b70a12560f4865d6f338062da1802e70fba218d4f8",
+    "baseline_weights": "/root/adjoin-mega-runs/v151-train/baselines/red_tactics_v3_v149.txt",
+    "baseline_sha256": "5966e126bd9102c9a3da2dc3317cb35b9ba02fdf4b813fe4aaf817a36b988d1d",
+    "matches": 18,
+    "wall_seconds": 87.41,
+    "v151_new_V3": {
+      "W": 9,
+      "L": 7,
+      "D": 2,
+      "net_score": 40,
+      "pvp_kills": 47,
+      "deaths": 59,
+      "sd": 7,
+      "confined": 31,
+      "run_pct": 74.56,
+      "wet_pct": 9.48,
+      "speed_pct": 74.96
+    },
+    "v151_frozen_v149_V3": {
+      "W": 7,
+      "L": 9,
+      "D": 2,
+      "net_score": 39,
+      "pvp_kills": 52,
+      "deaths": 60,
+      "sd": 13,
+      "confined": 38,
+      "run_pct": 72.95,
+      "wet_pct": 7.84,
+      "speed_pct": 75.59
+    },
+    "invariants": {
+      "all_verified": true,
+      "v3_ready_seats": 40,
+      "model_rejections": 0,
+      "loaded_heavy_saber_guards": 0,
+      "fj_mismatches": 1,
+      "tdm_tks": 0,
+      "ctf_drowns": 0,
+      "self_mine_suicides": 0,
+      "fullhp_hp": 0,
+      "nav_dry_duck": 0
+    },
+    "suites": {
+      "bgj_ff_guns": {
+        "W": 0,
+        "L": 1,
+        "D": 0,
+        "new_net": 2,
+        "old_net": 4,
+        "new_pvp_k": 2,
+        "old_pvp_k": 4,
+        "new_sd": 0,
+        "old_sd": 0
+      },
+      "c1_ctf": {
+        "W": 1,
+        "L": 0,
+        "D": 0,
+        "new_net": 6,
+        "old_net": 3,
+        "new_pvp_k": 6,
+        "old_pvp_k": 3,
+        "new_sd": 0,
+        "old_sd": 0
+      },
+      "c2_ctf": {
+        "W": 0,
+        "L": 1,
+        "D": 0,
+        "new_net": 1,
+        "old_net": 3,
+        "new_pvp_k": 1,
+        "old_pvp_k": 3,
+        "new_sd": 0,
+        "old_sd": 0
+      },
+      "c3_ctf": {
+        "W": 1,
+        "L": 0,
+        "D": 0,
+        "new_net": 2,
+        "old_net": 0,
+        "new_pvp_k": 2,
+        "old_pvp_k": 1,
+        "new_sd": 0,
+        "old_sd": 1
+      },
+      "jhs_nf_guns": {
+        "W": 1,
+        "L": 0,
+        "D": 1,
+        "new_net": 4,
+        "old_net": 1,
+        "new_pvp_k": 5,
+        "old_pvp_k": 1,
+        "new_sd": 1,
+        "old_sd": 0
+      },
+      "m10_ff_guns": {
+        "W": 1,
+        "L": 1,
+        "D": 0,
+        "new_net": 6,
+        "old_net": 4,
+        "new_pvp_k": 6,
+        "old_pvp_k": 5,
+        "new_sd": 0,
+        "old_sd": 1
+      },
+      "m10_sabers": {
+        "W": 1,
+        "L": 1,
+        "D": 0,
+        "new_net": 5,
+        "old_net": 5,
+        "new_pvp_k": 5,
+        "old_pvp_k": 5,
+        "new_sd": 0,
+        "old_sd": 0
+      },
+      "m2_ff_guns": {
+        "W": 0,
+        "L": 1,
+        "D": 1,
+        "new_net": 0,
+        "old_net": 5,
+        "new_pvp_k": 1,
+        "old_pvp_k": 7,
+        "new_sd": 1,
+        "old_sd": 2
+      },
+      "m4_ff_guns": {
+        "W": 1,
+        "L": 1,
+        "D": 0,
+        "new_net": -3,
+        "old_net": 1,
+        "new_pvp_k": 1,
+        "old_pvp_k": 5,
+        "new_sd": 4,
+        "old_sd": 4
+      },
+      "m5_ff_guns": {
+        "W": 1,
+        "L": 0,
+        "D": 0,
+        "new_net": 1,
+        "old_net": 0,
+        "new_pvp_k": 1,
+        "old_pvp_k": 1,
+        "new_sd": 0,
+        "old_sd": 1
+      },
+      "mboss17_ff_guns": {
+        "W": 1,
+        "L": 0,
+        "D": 0,
+        "new_net": 5,
+        "old_net": 1,
+        "new_pvp_k": 5,
+        "old_pvp_k": 1,
+        "new_sd": 0,
+        "old_sd": 0
+      },
+      "tdm_m10_2v2": {
+        "W": 0,
+        "L": 1,
+        "D": 0,
+        "new_net": 6,
+        "old_net": 10,
+        "new_pvp_k": 6,
+        "old_pvp_k": 10,
+        "new_sd": 0,
+        "old_sd": 0
+      },
+      "tdm_m2_2v2": {
+        "W": 1,
+        "L": 0,
+        "D": 0,
+        "new_net": 5,
+        "old_net": 2,
+        "new_pvp_k": 6,
+        "old_pvp_k": 6,
+        "new_sd": 1,
+        "old_sd": 4
+      }
+    }
+  }
+}

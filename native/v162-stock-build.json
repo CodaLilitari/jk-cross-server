@@ -1,0 +1,16 @@
+{
+  "candidate": "v162",
+  "clock": "original engine clock",
+  "binary_sha256": "defd5f5b18e671a28082da5a41ee12fa7c380024bc97d93d281f28c2656a6b57",
+  "candidate_build_sha256": "356ff69e87a359444cdc29b70d7c6236abadbb178012b20c821e91a233aeeb79",
+  "target_libm_sha256": "4e7324196b5d12cc5040d71b17fefb9891d103611f5e66debc7225d1884b0505",
+  "required_glibc": "2.38",
+  "rebuilt_objects": {
+    "AI/jkBot": "24810fbce4c6bc47ea24920591c7dcf4c90315276f847f2b4a15681f918ae99a",
+    "AI/jkBotPersona": "ce1500cfd532976d6a4761018474dd6d583b3a91089292c3b98e69603dd23a80",
+    "Devices/sithControl": "5e66f96e086f38da20b8d608ea87e832dc1404d3bd6dca2fbd2f1cbf7c4774a7",
+    "Gui/jkGUIMultiplayer": "9e57796c353c9ac2e4cc33bdaa9af375c66f33d6a6100d278acbffd9531fc44c",
+    "Main/Main": "131a755f8a345a5cd918b931cd24c3cc29a24dab1e32b2e359d7a976894f89d2",
+    "Main/jkMain": "f709be4c6cbbc080d893e7bf85fa51bd50d4a954acd8f1513b875032a2ee3971"
+  }
+}

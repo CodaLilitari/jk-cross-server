@@ -1,0 +1,23 @@
+{
+  "candidate": "v164",
+  "repository": "https://github.com/shinyquagsire23/OpenJKDF2",
+  "base_commit": "b724b7f5bc8c01c4b587b959cb1b47b044f70cbd",
+  "patch": "native/candidate/bot-competitive-v164.patch",
+  "patch_sha256": "0304c2955834b63b21c1ebdac4cb5f7e558666cc46501537075c884038d8c9fa",
+  "clock": "original engine clock",
+  "binary_sha256": "3613074002c1e90c0d23a2d99078b9779cb2b2829993a2ad29c5d27bc0ccfaac",
+  "gns_sha256": "9c4e8293bca05cb9abd802dc6030ee3f6a4c636450671c48a11d6ff107802a7b",
+  "relink_tar_sha256": "6c50ad90b298041ee79fa2d6abe484fe2f5d4fed4ac781271d2c81ea894b05cf",
+  "candidate_build_sha256": "2a0c9a9c5208be5eed93e2376f3846284af8444afcca5e95bdfa18d264e5c8aa",
+  "target_libm_sha256": "4e7324196b5d12cc5040d71b17fefb9891d103611f5e66debc7225d1884b0505",
+  "required_glibc": "2.38",
+  "required_glibcxx": "3.4.32",
+  "rebuilt_objects": {
+    "AI/jkBot": "a2944eeb6a84d8c7ff30d3cf24391826091381aee38a6db6e7b9ea931528e74f",
+    "AI/jkBotPersona": "f9daad9379f439660564ba4ebceeb3c8d84a05c4776358acc7e821aeaf66e75c",
+    "Devices/sithControl": "9de8b2bd5eb1542810fedabb28980088436be2a4fdaafedc92d28a6cd40c2ee5",
+    "Gui/jkGUIMultiplayer": "e743accb4bfb68f5c53eddd0fd44e91ab1eb974e5a9f10cd1c39b8a2de83edea",
+    "Main/Main": "0b0b89d423676bb9571335cbb5794adf1825a6fb6495519a148c5f263d5a53a9",
+    "Main/jkMain": "b1aa21c52dd47c61cefbe01271987367ba47c8452092544c7d6f757f4f7cef64"
+  }
+}

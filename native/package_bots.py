@@ -2,7 +2,7 @@
 """Package optional bot client, corresponding patch and LGPL relink inputs."""
 from pathlib import Path
 import argparse, hashlib, io, json, shlex, shutil, subprocess, tarfile
-BASE='74e4657c4f1751d09af9ad9e056acb8f41997acb'
+BASE='b724b7f5bc8c01c4b587b959cb1b47b044f70cbd'
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def main():
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('source',type=Path);p.add_argument('build',type=Path)

@@ -9,7 +9,7 @@ import shutil
 import subprocess
 import tarfile
 
-BASE = "74e4657c4f1751d09af9ad9e056acb8f41997acb"
+BASE = "b724b7f5bc8c01c4b587b959cb1b47b044f70cbd"
 
 
 def make_relink_plan(link_text, build):
@@ -131,7 +131,7 @@ def main():
             info.mode = 0o755 if name.endswith(".py") else 0o644
             tar.addfile(info, io.BytesIO(data))
     manifest = {
-        "repository": "https://gitlab.com/codalilitari/OpenJKDF2-MotS-Fixes",
+        "repository": "https://github.com/shinyquagsire23/OpenJKDF2",
         "base_commit": BASE,
         "patch": "native/crossplay-dedicated.patch",
         "platform": "Linux x86_64",

@@ -80,6 +80,13 @@ data is read locally by the page.
 
 ## Networking
 
+This adapter serves the pinned `cloudflare-38` client, which speaks the
+original relay protocol. A browser that announces a newer protocol in its
+`/relay` request, with a `net` value other than 0, is refused with HTTP 409 and
+a message that names the [current JKWeb bot runtime](../web_bots/README.md) as
+the path for netcode 2 sessions. A malformed `net` value is refused with HTTP
+400.
+
 The browser offers two reliable, ordered, negotiated RTC data channels:
 `jk` with ID 0 and `jk-map` with ID 1. This adapter answers that offer as host
 ID 1. WebSocket fallback remains available if ICE cannot connect. Native GNS,
