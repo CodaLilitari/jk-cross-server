@@ -1,6 +1,6 @@
 # Platform downloads and setup
 
-JK Cross Server releases are on [GitHub](https://github.com/CodaLilitari/jk-cross-server/releases) and [GitLab](https://gitlab.com/codalilitari/jk-cross-server/-/releases). 0.5.0-dev is not published yet; the [README](../README.md#downloads-for-windows-linux-and-macos) says what to use until it is. The names below are 0.5.0-dev's. All three platform downloads contain the same Linux x86-64 server and browser bot client. The Windows and macOS server launchers run the Linux engine in Docker. To join another host as a browser bot, extract any ZIP and follow the [room guide](../web_bots/README.md#join-an-existing-jediknightzone-game). That route uses Python and a WebGL 2 browser on your machine.
+JK Cross Server releases are on [GitHub](https://github.com/CodaLilitari/jk-cross-server/releases) and [GitLab](https://gitlab.com/codalilitari/jk-cross-server/-/releases). The names below are for **0.5.0-dev**. All three platform downloads contain the same Linux x86-64 server and browser bot client. The Windows and macOS server launchers run the Linux engine in Docker. To join another host as a browser bot, extract any ZIP and follow the [room guide](../web_bots/README.md#join-an-existing-jediknightzone-game). That route uses Python and a WebGL 2 browser on your machine.
 
 | Download | Execution route | Start here |
 | --- | --- | --- |
@@ -32,7 +32,11 @@ Save the ZIP and its matching `.zip.sha256` file to the same folder. On Linux, r
   The launchers check these prerequisites; they do not install software or change
   host firewall/router settings.
 - The first Docker start builds an Ubuntu 24.04 image, installs pinned Python
-  dependencies, and fetches the hash-verified public browser client. It needs
+  dependencies, and optionally fetches the legacy hash-verified `cloudflare-38`
+  browser client into `/opt/jk-web` (if upstream `tristamus/jkdf2mp-bb-server`
+  is unreachable, the build still succeeds and defaults `web_enabled` to `false`
+  while native OpenJKDF2, competitive bots, and host spectator work normally;
+  pass `--build-arg WEB_CLIENT_BASE_URL=...` if hosting a mirror). It needs
   Internet access and sufficient disk space for Docker's image and volume data.
 - Apple Silicon uses `linux/amd64` emulation. This is not a native ARM build;
   performance and graphics compatibility require validation on the actual host.
@@ -117,7 +121,7 @@ when using its resources; a JK session and a MotS session are distinct.
 If your ZIP extractor did not preserve Unix executable permissions:
 
 ```sh
-chmod +x bin/linux-x86_64/openjkdf2 bin/bots-linux-x86_64/jk-bot-client
+chmod +x bin/linux-x86_64/openjkdf2 bin/bots-linux-x86_64/jk-bot-client bin/bots-linux-x86_64/jk-bot-competitive
 ```
 
 For the optional Linux Docker route:

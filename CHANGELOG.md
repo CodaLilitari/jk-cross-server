@@ -1,6 +1,6 @@
 # Changes
 
-## 0.5.0-dev (unreleased) — Adjoin Arena's bots and native JK Zone bots on OpenJKDF2-MotS-Fixes
+## 0.5.0-dev (2026-12-16) — Adjoin Arena's bots and native JK Zone bots on OpenJKDF2-MotS-Fixes
 
 ### What this update brings to JK Cross Server
 
@@ -8,7 +8,7 @@
 - The sections from 0.5.0 to 0.7.5 below are Adjoin Arena releases, published from this code between 25 November and 7 December 2026. JK Cross Server's own releases are 0.4.0-dev and earlier.
 - Point the release updater back at JK Cross Server (GitLab project `88054997`, user agent `JK-Cross-Server-Updater/1`), with the panel's title and release link, the Compose image and volume names, the release-check image tag and the platform README heading. Installations of Adjoin Arena keep its feed. The updater test now requires JK Cross Server's project and rejects Adjoin Arena's.
 - Set `VERSION` to `0.5.0-dev`.
-- Rewrite the [README](README.md) for JK Cross Server 0.5.0-dev: what's new, which source each engine is built from, the download situation before 0.5.0-dev is published, and [native JK Zone bots](README.md#native-jk-zone-bots). Adjoin Arena's README moves to [docs/ADJOIN_ARENA.md](docs/ADJOIN_ARENA.md) with its links rewritten. [UPDATES](docs/UPDATES.md), [PLATFORMS](docs/PLATFORMS.md), [NOTICE](NOTICE.md) and the [documentation guide](docs/README.md) follow, and a [handoff note](docs/HANDOFF_0.5.0-dev.md) lists what is still open.
+- Rewrite the [README](README.md) for JK Cross Server 0.5.0-dev: what's new, which source each engine is built from, the `v0.5.0-dev` downloads, and [native JK Zone bots](README.md#native-jk-zone-bots). Adjoin Arena's README moves to [docs/ADJOIN_ARENA.md](docs/ADJOIN_ARENA.md) with its links rewritten. [UPDATES](docs/UPDATES.md), [PLATFORMS](docs/PLATFORMS.md), [NOTICE](NOTICE.md), [web_gateway/README.md](web_gateway/README.md), [web_bots/README.md](web_bots/README.md), and the [documentation guide](docs/README.md) follow, and a [handoff note](docs/HANDOFF_0.5.0-dev.md) records the initial update snapshot.
 - Make the legacy `cloudflare-38` browser client fetch optional in `web_gateway/fetch_client.py` (`--optional`, `--base-url`, keeping strict SHA-256 verification), `packaging/Dockerfile` (`ARG WEB_CLIENT_BASE_URL`), and `packaging/container_runtime.py` (defaulting `web_enabled` to `false` when `/opt/jk-web` is unpopulated), so Docker builds and containers work out of the box for native OpenJKDF2, competitive bots, and host spectator while `tristamus/jkdf2mp-bb-server` returns HTTP 404.
 - Checked for this update: the native JK Zone bot patch (`b408c7f7…`) applies cleanly to OpenJKDF2-MotS-Fixes `e14bd394` and matches its receipt's SHA-256; the packaged `jk-bot-competitive` and `openjkdf2.{js,wasm}` match their v170 receipts. `release-manifest.json` and `SHA256SUMS` are refreshed.
 

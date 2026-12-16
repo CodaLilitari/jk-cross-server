@@ -249,7 +249,7 @@ This launcher runs the bot-enabled **current JKWeb browser engine**. Lily's brow
 
 Use Python 3.11 or later with `aiohttp`, a WebGL 2 browser, an installed copy of JKDF2, and the bot-enabled `openjkdf2.js` and `openjkdf2.wasm` pair from the same build. The default engine directory is `bin/bots-jkweb`. Select another with `--engine-dir`.
 
-Supply `relay/relay.py` from the upstream `tristamus/jkdf2mp-bb-server` revision `642afa116f392e5734bad742bfd77c65119a0c52`. Its SHA-256 is `c7d24a708e90ad827952f11c18f1095fdb37ceb95128f0820b76df481da18619`. It runs locally in a child process. The launcher accepts the script path explicitly. [Pinned relay source](https://github.com/tristamus/jkdf2mp-bb-server/blob/642afa116f392e5734bad742bfd77c65119a0c52/relay/relay.py)
+Supply `relay/relay.py` from the upstream `tristamus/jkdf2mp-bb-server` revision `642afa116f392e5734bad742bfd77c65119a0c52`. Its SHA-256 is `c7d24a708e90ad827952f11c18f1095fdb37ceb95128f0820b76df481da18619`. It runs locally in a child process. The launcher accepts the script path explicitly. Note: `tristamus/jkdf2mp-bb-server` currently returns HTTP 404, so `web_bots/fetch_relay.py` requires an existing verified local copy of `relay.py`; for local headless testing without `relay.py`, the repository includes `tests/jkzone_mock_lobby.py`.
 
 From the repository root:
 
@@ -451,8 +451,10 @@ JS and WASM byte-for-byte in an empty directory. With the same compiler active, 
 fresh directory, modify its libsmacker sources if desired, and run
 `python relink.py`. The upstream engine and third-party licenses still apply.
 
-The separately distributed relay can be fetched and verified with
-`python -m web_bots.fetch_relay runtime/web-bots/relay.py`. For automated PC
+The separately distributed relay can be verified (or fetched if mirrored) with
+`python -m web_bots.fetch_relay runtime/web-bots/relay.py` (note that upstream
+`tristamus/jkdf2mp-bb-server` currently returns HTTP 404; use an existing
+verified `relay.py` or `tests/jkzone_mock_lobby.py` for local tests). For automated PC
 qualification, install Python Playwright and use an already installed Chrome:
 
 ```sh

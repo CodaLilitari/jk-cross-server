@@ -6,7 +6,7 @@ A dedicated Jedi Knight / Mysteries of the Sith host with a small browser contro
 
 ## What's new in 0.5.0-dev
 
-0.5.0-dev is not published as a release yet; [Downloads](#downloads-for-windows-linux-and-macos) says what to use until it is. Since 0.4.0-dev:
+Since 0.4.0-dev ([Downloads](#downloads-for-windows-linux-and-macos)):
 
 - **Adjoin Arena's bots come back, with their history.** From late November the bot work went on in [Adjoin Arena](https://github.com/CodaLilitari/adjoin-arena), and JK Cross Server's three bot pull requests were closed on 10 December. That repository grew from this one's `main`, so 0.5.0-dev carries all of it: PRs #1 and #2 through their commits, PR #3 through its port into the bot engines, and 200 commits in all (through `07f5186`), covering Candidate v170 and the native JK Zone bots. The native client `jk-bot-competitive` and the JKWeb engine are both v170. The Docker launchers start panel bots with `jk-bot-competitive`. [Results and experiments](docs/ADJOIN_ARENA.md) · [Candidates v169 and v170](docs/CANDIDATES_V169_V170.md) · [Native bot guide](bots/README.md)
 - **Bots in JKWeb rooms.** Mysteries of the Sith Personalities and Kill the Fool with the Ysalamiri, stock and custom Capture the Flag, score limits and map rotation, Saber Battle X and other mods, and joining a room that someone else hosts on JediKnight.Zone. [JKWeb bot guide](web_bots/README.md)
@@ -42,11 +42,7 @@ Commercial game archives, retail executables, DirectPlay DLLs, and ISOs are not 
 
 ## Downloads for Windows, Linux and macOS
 
-JK Cross Server 0.5.0-dev has no release yet. Until it has:
-
-- The latest JK Cross Server release is [0.4.0-dev](https://github.com/CodaLilitari/jk-cross-server/releases/tag/v0.4.0-dev), also on [GitLab](https://gitlab.com/codalilitari/jk-cross-server/-/releases/v0.4.0-dev). It has the server and the earlier bots.
-- Adjoin Arena's [0.7.5 release](https://github.com/CodaLilitari/adjoin-arena/releases/tag/v0.7.5) packages this server with Candidate v168 bots. An installation from it checks Adjoin Arena's feed for updates.
-- A source checkout has everything in 0.5.0-dev. Start it as [Start on Linux](#start-on-linux) describes.
+Download **0.5.0-dev** from [GitHub Releases](https://github.com/CodaLilitari/jk-cross-server/releases/tag/v0.5.0-dev) (GitLab [releases](https://gitlab.com/codalilitari/jk-cross-server/-/releases) carry the same packages once uploaded there; earlier releases remain available at [0.4.0-dev](https://github.com/CodaLilitari/jk-cross-server/releases/tag/v0.4.0-dev), and Adjoin Arena's [0.7.5 release](https://github.com/CodaLilitari/adjoin-arena/releases/tag/v0.7.5) checks Adjoin Arena's feed). A source checkout on `main` also has everything in 0.5.0-dev; start it as [Start on Linux](#start-on-linux) describes.
 
 Each release has the same four packages, named for its version:
 

@@ -28,7 +28,7 @@ Three kinds of document live here. **Guides** describe how to run the current re
 | [`docs/SPECTATOR_GEOMETRY_PROTOCOL.md`](SPECTATOR_GEOMETRY_PROTOCOL.md) | The browser geometry spectator protocol, version 1 | 2026-10-28 |
 | [`native/README.md`](../native/README.md) | Building the native server, GNS bot clients and headless JKZone bot build; server changes; research builds | 2026-12-16 |
 | [`native/protocol.md`](../native/protocol.md) | The dedicated-server transport gateway: framing and messages | 2026-10-25 † |
-| [`web_gateway/README.md`](../web_gateway/README.md) | The browser transport for unchanged JKDF2Web clients | 2026-10-25 |
+| [`web_gateway/README.md`](../web_gateway/README.md) | The browser transport for unchanged JKDF2Web clients (legacy `cloudflare-38` fetch now optional) | 2026-12-16 ‡ |
 | [`directplay/README.md`](../directplay/README.md) | The original DirectPlay transport adapter | 2026-11-13 |
 | [`docs/QUALIFICATION.md`](QUALIFICATION.md) | Report: which clients and connection paths were tested, on the builds it names | 2026-10-28 † |
 
@@ -36,7 +36,7 @@ Three kinds of document live here. **Guides** describe how to run the current re
 
 | Document | Describes | Last revised |
 |---|---|---|
-| [`web_bots/README.md`](../web_bots/README.md) | JKWeb bots: joining a room, hosting headless games, MotS, mods and Saber Battle X, the four-bot arena, building the engine | 2026-12-16 |
+| [`web_bots/README.md`](../web_bots/README.md) | JKWeb bots: joining a room, hosting headless games, MotS, mods and Saber Battle X, the four-bot arena, building the engine | 2026-12-16 ‡ |
 | [`bots/README.md`](../bots/README.md) | Native bots: the control panel roster, the standalone GNS launcher, the native headless JKZone launcher (`bots.jkzone`), rules, roster and diagnostics | 2026-12-16 |
 | [`docs/COMPANION.md`](COMPANION.md) | Attaching a local controller to one running bot | 2026-11-22 |
 | [`docs/COMPETITIVE_LEARNING.md`](COMPETITIVE_LEARNING.md) | Practice, challengers and rollback for the learned pickup decision | 2026-11-26 |

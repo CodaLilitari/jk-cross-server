@@ -14,7 +14,7 @@
     },
     "CHANGELOG.md": {
       "mode": 420,
-      "sha256": "974d556f2a13971d976dff96b6f77cd272ab879f48a2cbbb0496aea32ff1fff2"
+      "sha256": "416c34dd12cbce150722ca4eced00e424b33f326d6ea19fff462e930df1f8dd7"
     },
     "LICENSE": {
       "mode": 420,
@@ -30,7 +30,7 @@
     },
     "README.md": {
       "mode": 420,
-      "sha256": "7c7cd72e4c16000c6d874105ff75f4834a877bbcf1e9aa1003c820079c925b0a"
+      "sha256": "7b68ac0fc69a68e29c3c48bcf242cd9d0c1d70d3ec620ee3528eef8daa7209a9"
     },
     "Start-Server.command": {
       "mode": 493,
@@ -510,7 +510,7 @@
     },
     "docs/PLATFORMS.md": {
       "mode": 420,
-      "sha256": "1b406f29da08b65787d7c92d2fb542f36b0dc2ed0838c6aab408dd513d3aa330"
+      "sha256": "965412f9f8800afc8c3bbf471c6efd40c5fdb9f8d222ad9af2179d95a733d4e1"
     },
     "docs/QUALIFICATION.md": {
       "mode": 420,
@@ -518,7 +518,7 @@
     },
     "docs/README.md": {
       "mode": 420,
-      "sha256": "188dd2dd2ab0f5ea6a39b31f43fb4ad20b9ef3d1b9afce043c9d6d30fcdcee2b"
+      "sha256": "0dfe3bce79b38171da97863e840bdad7fb6a503fd8353628d0b87a61da9c9644"
     },
     "docs/RED_DECISION_EXPERIMENT.md": {
       "mode": 420,
@@ -3902,7 +3902,7 @@
     },
     "web_bots/README.md": {
       "mode": 420,
-      "sha256": "e7e0fd866d99b1a18af6885c303452db3ef6c151379e3874c79346819765463e"
+      "sha256": "ed171b25847f88ce37310e56a1fb88cbee8ea4a11b1bbfb0e8d5552f0cf5d673"
     },
     "web_bots/bot-tactics-web.patch": {
       "mode": 420,
