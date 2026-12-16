@@ -11,7 +11,14 @@ import signal
 import sys
 
 
-def ensure_config(data_root: Path) -> Path:
+WEB_CLIENT_FILES = ("index.html", "openjkdf2.js", "openjkdf2.wasm")
+
+
+def web_client_available(web_client_root: Path) -> bool:
+    return all((web_client_root / name).is_file() for name in WEB_CLIENT_FILES)
+
+
+def ensure_config(data_root: Path, *, web_client_root: Path = Path("/opt/jk-web")) -> Path:
     """Create container defaults once; existing operator settings always win."""
     path = data_root / "config/server.json"
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -23,9 +30,9 @@ def ensure_config(data_root: Path) -> Path:
         "engine": "/app/bin/linux-x86_64/openjkdf2",
         "bots_engine": "/app/bin/bots-linux-x86_64/jk-bot-competitive",
         "game_data": "/game-data",
-        "web_client": "/opt/jk-web",
+        "web_client": str(web_client_root),
         "web_bind": "0.0.0.0",
-        "web_enabled": True,
+        "web_enabled": web_client_available(web_client_root),
         "spectator_rendering": True,
         "bots_enabled": False,
         "retail_enabled": False,
@@ -121,6 +128,8 @@ async def run_runtime(app_root: Path, data_root: Path, *, proxy_port=8766, panel
         # Omitting --start is deliberate: opening the package opens the panel.
         print("Control panel: http://127.0.0.1:8765/ (game session starts from the panel)", flush=True)
         print("Retail DirectPlay is disabled; this container does not include Wine or original DirectPlay runtime files.", flush=True)
+        if not web_client_available(Path("/opt/jk-web")):
+            print("Legacy cloudflare-38 browser client is not installed in /opt/jk-web; browser gateway defaults to disabled (native server, bots and spectator remain enabled).", flush=True)
         waiters = [asyncio.create_task(child.wait()), asyncio.create_task(stop.wait())]
         await asyncio.wait(waiters, return_when=asyncio.FIRST_COMPLETED)
         if child.returncode is None:

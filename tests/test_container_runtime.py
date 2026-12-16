@@ -39,7 +39,32 @@ class ConfigurationTests(unittest.TestCase):
             self.assertEqual((config["game"], config["episode"], config["map"]), ("jk", "JK1MP", "m2.jkl"))
             self.assertFalse(config["bots_enabled"])
             self.assertFalse(config["retail_enabled"])
+            self.assertEqual(config["web_enabled"], runtime.web_client_available(Path("/opt/jk-web")))
             self.assertTrue(config["spectator_rendering"])
+
+    def test_first_launch_disables_browser_gateway_when_legacy_client_is_absent(self):
+        runtime = load_runtime(self)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            web_dir = root / "empty-jk-web"
+            web_dir.mkdir()
+            path = runtime.ensure_config(root / "data", web_client_root=web_dir)
+            config = json.loads(path.read_text())
+            self.assertEqual(config["web_client"], str(web_dir))
+            self.assertFalse(config["web_enabled"])
+
+    def test_first_launch_enables_browser_gateway_when_legacy_client_is_present(self):
+        runtime = load_runtime(self)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            web_dir = root / "jk-web"
+            web_dir.mkdir()
+            for name in ("index.html", "openjkdf2.js", "openjkdf2.wasm"):
+                (web_dir / name).write_bytes(b"fixture")
+            path = runtime.ensure_config(root / "data", web_client_root=web_dir)
+            config = json.loads(path.read_text())
+            self.assertEqual(config["web_client"], str(web_dir))
+            self.assertTrue(config["web_enabled"])
 
     def test_restart_keeps_existing_configuration_bytes_even_if_invalid(self):
         runtime = load_runtime(self)
@@ -163,6 +188,86 @@ class LifecycleTests(unittest.TestCase):
                 "--proxy-port", "0",
             ], capture_output=True, text=True, timeout=5)
             self.assertEqual(result.returncode, 7, result.stdout + result.stderr)
+
+
+class FetchClientTests(unittest.TestCase):
+    def test_optional_fetch_skips_when_upstream_returns_404(self):
+        import urllib.error
+        from unittest import mock
+        from web_gateway import fetch_client
+
+        err = urllib.error.HTTPError("https://example.invalid/index.html", 404, "Not Found", {}, None)
+        with tempfile.TemporaryDirectory() as directory, mock.patch("urllib.request.urlopen", side_effect=err):
+            dest = Path(directory) / "jk-web"
+            record = fetch_client.fetch(dest, optional=True)
+            self.assertFalse(record["available"])
+            self.assertTrue(record["optional"])
+            self.assertFalse((dest / "client-provenance.json").exists())
+
+    def test_optional_fetch_still_rejects_checksum_mismatch(self):
+        import io
+        from unittest import mock
+        from web_gateway import fetch_client
+
+        class FakeResponse(io.BytesIO):
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+
+        with tempfile.TemporaryDirectory() as directory, mock.patch(
+            "urllib.request.urlopen", return_value=FakeResponse(b"tampered")
+        ):
+            dest = Path(directory) / "jk-web"
+            with self.assertRaises(RuntimeError):
+                fetch_client.fetch(dest, optional=True)
+
+    def test_required_fetch_raises_clear_error_on_404(self):
+        import urllib.error
+        from unittest import mock
+        from web_gateway import fetch_client
+
+        err = urllib.error.HTTPError("https://example.invalid/index.html", 404, "Not Found", {}, None)
+        with tempfile.TemporaryDirectory() as directory, mock.patch("urllib.request.urlopen", side_effect=err):
+            dest = Path(directory) / "jk-web"
+            with self.assertRaisesRegex(RuntimeError, "--base-url"):
+                fetch_client.fetch(dest, optional=False)
+
+    def test_fetch_validates_base_url_scheme_and_succeeds_against_mirror(self):
+        import hashlib
+        import io
+        from unittest import mock
+        from web_gateway import fetch_client
+
+        payloads = {
+            "index.html": b"a",
+            "openjkdf2.js": b"bc",
+            "openjkdf2.wasm": b"def",
+        }
+        pinned = {k: (len(v), hashlib.sha256(v).hexdigest()) for k, v in payloads.items()}
+        seen_urls = []
+
+        class FakeResponse(io.BytesIO):
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+
+        def fake_urlopen(req, timeout=60):
+            seen_urls.append(req.full_url)
+            name = req.full_url.rsplit("/", 1)[-1]
+            return FakeResponse(payloads[name])
+
+        with tempfile.TemporaryDirectory() as directory:
+            dest = Path(directory) / "jk-web"
+            with self.assertRaises(ValueError):
+                fetch_client.fetch(dest, base_url="file:///etc/passwd")
+            with mock.patch.object(fetch_client, "FILES", pinned), mock.patch("urllib.request.urlopen", side_effect=fake_urlopen):
+                record = fetch_client.fetch(dest, base_url="https://mirror.example/cloudflare-38")
+            self.assertTrue(record["available"])
+            self.assertEqual(record["source_base"], "https://mirror.example/cloudflare-38/")
+            self.assertEqual(seen_urls, [f"https://mirror.example/cloudflare-38/{k}" for k in payloads])
+            self.assertTrue((dest / "client-provenance.json").is_file())
 
 
 if __name__ == "__main__":

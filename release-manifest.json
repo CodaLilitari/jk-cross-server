@@ -14,7 +14,7 @@
     },
     "CHANGELOG.md": {
       "mode": 420,
-      "sha256": "3860bfbd4c210c451857cb07362fe8201e51defa15fe801a50c98bf958cc60d1"
+      "sha256": "974d556f2a13971d976dff96b6f77cd272ab879f48a2cbbb0496aea32ff1fff2"
     },
     "LICENSE": {
       "mode": 420,
@@ -30,7 +30,7 @@
     },
     "README.md": {
       "mode": 420,
-      "sha256": "2ce7052e2d997889a893fde522ee61fc88f61720014d384d2f3422a2aa058544"
+      "sha256": "7c7cd72e4c16000c6d874105ff75f4834a877bbcf1e9aa1003c820079c925b0a"
     },
     "Start-Server.command": {
       "mode": 493,
@@ -510,7 +510,7 @@
     },
     "docs/PLATFORMS.md": {
       "mode": 420,
-      "sha256": "5be9563a5cf5447ff9b7dcc8cc6ac43b059b3d7fe21553f5837c93d3625c5066"
+      "sha256": "1b406f29da08b65787d7c92d2fb542f36b0dc2ed0838c6aab408dd513d3aa330"
     },
     "docs/QUALIFICATION.md": {
       "mode": 420,
@@ -1778,7 +1778,7 @@
     },
     "packaging/Dockerfile": {
       "mode": 420,
-      "sha256": "796c0ef05ead5b7ac816a552340ea6947bced38f2934e5de972c1d368ca0c6d6"
+      "sha256": "57264ace0db68fdfd76ab9f508268ef0f164ed9319d91ca47d3d7d5cae07609f"
     },
     "packaging/compose.yaml": {
       "mode": 420,
@@ -1786,7 +1786,7 @@
     },
     "packaging/container_runtime.py": {
       "mode": 420,
-      "sha256": "fec24d5420a14af1ab36933ae46802e921cb6d87cb2a8135a0852a305d873a83"
+      "sha256": "830eb3885c25f76eb068d4170a960a3c19a841f1dc8682db5fcf468bb87c3d17"
     },
     "qa/adjoin-arena-competitive-native.json": {
       "mode": 420,
@@ -3614,7 +3614,7 @@
     },
     "tests/test_container_runtime.py": {
       "mode": 420,
-      "sha256": "dc76f95992a46b2d6d8e0f426f12e9d196c3b633c1ee87e4bbd69d60bc1366ad"
+      "sha256": "fd797f27292d6028b560c0fd300db38ca6332ae976b2dea4e9226786012b654b"
     },
     "tests/test_content_ctf.py": {
       "mode": 420,
@@ -4338,7 +4338,7 @@
     },
     "web_gateway/README.md": {
       "mode": 420,
-      "sha256": "381e77f506cd31131612589446d0225d823f75f49ea8eea61ebbb9923552c8d2"
+      "sha256": "d82058490dbadd62f790d675068c66fb3d6998a3ce197ddd80583d0fb2e2c7a9"
     },
     "web_gateway/__init__.py": {
       "mode": 420,
@@ -4358,7 +4358,7 @@
     },
     "web_gateway/fetch_client.py": {
       "mode": 420,
-      "sha256": "189529324455094947b6883fac751fc3702b276eb2c067f23ea4592b082889ca"
+      "sha256": "11e1ab40161286a9184a0198f51ac10e34a82f2460543290ff733d01fcf0e91e"
     },
     "web_gateway/gateway.py": {
       "mode": 420,

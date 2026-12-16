@@ -44,7 +44,7 @@ connection. Close the aiohttp runner as well.
 ## Install an unchanged browser client
 
 ```bash
-python -m web_gateway.fetch_client --destination runtime/browser-client
+python -m web_gateway.fetch_client --destination runtime/browser-client --optional
 ```
 
 The fetcher downloads the published `cloudflare-38` HTML, JavaScript, and WASM
@@ -52,6 +52,12 @@ from immutable repository commit
 `24dc3876f32eff57c8ca98ef657698d1a30170c7`. It verifies exact sizes and SHA-256
 digests against the author's published manifest. No text, bytecode, or engine
 binary is edited. The user's game data remains selected locally in the browser.
+Because `tristamus/jkdf2mp-bb-server` currently returns HTTP 404, pass
+`--optional` when running without the legacy browser gateway (the Docker image
+does this automatically and defaults `web_enabled` to `false` when `/opt/jk-web`
+is empty), or pass `--base-url <https://mirror/...>` (or build-arg
+`WEB_CLIENT_BASE_URL`) pointing at a mirror of the exact hash-pinned files.
+Checksum verification is always enforced, even with `--optional`.
 
 Open this server's URL. The unchanged client connects to same-origin `/relay`.
 The already-deployed public JKDF2Web page connects to its own lobby and does

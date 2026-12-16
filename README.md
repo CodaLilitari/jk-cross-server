@@ -74,11 +74,11 @@ Use Python 3.11 or newer. The tested build environment and exact dependency pins
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r web_gateway/requirements-lock.txt
-python -m web_gateway.fetch_client --destination runtime/browser-client
+python -m web_gateway.fetch_client --destination runtime/browser-client --optional
 python app.py
 ```
 
-Open **http://127.0.0.1:8765**. Set the engine path to the included `bin/linux-x86_64/openjkdf2`, the game-data directory to your install containing `resource` and `episode`, and the browser build folder to `runtime/browser-client`. Read the episode catalog, select a map, save, then start.
+Open **http://127.0.0.1:8765**. Set the engine path to the included `bin/linux-x86_64/openjkdf2`, the game-data directory to your install containing `resource` and `episode`, and (when using the legacy netcode-1 browser gateway) the browser build folder to `runtime/browser-client`. Read the episode catalog, select a map, save, then start. Note: upstream `tristamus/jkdf2mp-bb-server` currently returns HTTP 404, so `--optional` skips the legacy `cloudflare-38` browser client cleanly and Docker containers default `web_enabled` to `false` unless those hash-verified files are supplied via `--base-url` / `WEB_CLIENT_BASE_URL` or copied into `/opt/jk-web`; native OpenJKDF2, competitive bots, host spectator, JKWeb netcode-2 bots (`bin/bots-jkweb`), and native JK Zone bots (`bots.jkzone`) work without it.
 
 The native engine can start without an X server using SDL's offscreen driver and Mesa/EGL. **Engine display** in Advanced settings defaults to **Auto**: it respects an existing display or explicit SDL video driver, and otherwise selects offscreen rendering. Choose **Offscreen**, **Xvfb**, or **Existing display** to select a backend explicitly. A working OpenGL/EGL implementation is still required; sound uses null/dummy drivers. Player bots and the retail Wine adapter have separate display requirements. Install Xvfb and xauth for those components on a host without a display. The panel distinguishes engine IPC connection, actual session readiness and the selected backend.
 

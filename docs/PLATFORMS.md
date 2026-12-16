@@ -101,10 +101,12 @@ python3 -m venv "$HOME/.local/share/jk-cross-server/venv"
 . "$HOME/.local/share/jk-cross-server/venv/bin/activate"
 python -m pip install -r web_gateway/requirements-lock.txt
 python -m web_gateway.fetch_client \
-  --destination "$HOME/.local/share/jk-cross-server/browser-client"
+  --destination "$HOME/.local/share/jk-cross-server/browser-client" --optional
 python app.py --config "$HOME/.jk-cross-server/config/server.json" \
   --state-dir "$HOME/.jk-cross-server/runtime"
 ```
+
+*(Upstream `tristamus/jkdf2mp-bb-server` currently returns HTTP 404, so `--optional` skips the legacy `cloudflare-38` browser client and Docker containers default `web_enabled` to `false` when `/opt/jk-web` is empty; pass `--base-url` / `WEB_CLIENT_BASE_URL` if you host a mirror of the hash-pinned files. Native OpenJKDF2, competitive bots, and host spectator work out of the box.)*
 
 At **http://127.0.0.1:8765**, set the engine to this extracted package's
 `bin/linux-x86_64/openjkdf2`, the game-data folder to your installed game, and
