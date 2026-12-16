@@ -60,9 +60,9 @@ jobs:
           node --test --test-isolation=none tests/test_panel_ui.js tests/test_spectator_ui.js tests/test_spectator_geometry_ui.js
           make -C directplay test
       - name: Build and inspect Linux runtime
-        run: docker build --platform linux/amd64 -f packaging/Dockerfile -t "adjoin-arena:${RELEASE_VERSION}" .
+        run: docker build --platform linux/amd64 -f packaging/Dockerfile -t "jk-cross-server:${RELEASE_VERSION}" .
       - name: Container startup, authentication and persistence smoke test
-        run: python scripts/smoke_container.py --image "adjoin-arena:${RELEASE_VERSION}"
+        run: python scripts/smoke_container.py --image "jk-cross-server:${RELEASE_VERSION}"
       - name: Build updater and platform archives
         shell: bash
         run: |

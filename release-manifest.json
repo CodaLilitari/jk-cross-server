@@ -42,7 +42,7 @@
     },
     "VERSION": {
       "mode": 420,
-      "sha256": "966f2f8695b5c07de3f37c682b1409da1ac84b5c7ce04a27068bb4c017ac0cb8"
+      "sha256": "90c55baf2f7a40eaba6a4502e42e39285710734266feb653b68cff2122ae777d"
     },
     "app.py": {
       "mode": 420,
@@ -926,11 +926,11 @@
     },
     "manager/ui/app.js": {
       "mode": 420,
-      "sha256": "84fd52c3dd33e2bb8b245d8da1d8a5db6f9dbfa0a2f7cfc21ed419d70233e3a8"
+      "sha256": "ee7f2d33002527781bf9d6476cf4fa2033e1d86609d5c1653646effc90755958"
     },
     "manager/ui/index.html": {
       "mode": 420,
-      "sha256": "84896e1b481ef42c76f7ffdf2864ae3139afd69b133f079caabe1b572ddf1f58"
+      "sha256": "ccf9f21af3384bad013c93446c0dcac7b105b44b4a4993622cf7f3a3e2cd8df3"
     },
     "manager/ui/spectator-geometry.js": {
       "mode": 420,
@@ -946,7 +946,7 @@
     },
     "manager/updater.py": {
       "mode": 420,
-      "sha256": "bc1b3729298f2b15877aced4781eecc683a8f6d7d3f52dbdca5cf3610df88ebf"
+      "sha256": "5071f083a60437332e52c7c94367964e4c7d1ef90b2c0b44e338646780ef176e"
     },
     "manager/updates.py": {
       "mode": 420,
@@ -1770,7 +1770,7 @@
     },
     "packaging/compose.yaml": {
       "mode": 420,
-      "sha256": "cb07831e39c3104dfc42db7363322c3baccbc3c5f45407346728b0091739a19a"
+      "sha256": "2a3e68fd143605f2ab356459f4d00466a13ebe2a6988b2f2644443e3285137e7"
     },
     "packaging/container_runtime.py": {
       "mode": 420,
@@ -3414,7 +3414,7 @@
     },
     "scripts/build_platform_releases.py": {
       "mode": 420,
-      "sha256": "7c7f3bd40ea508f10a48ffdfd6003edfec540e663eb9df648dcd775335e2a752"
+      "sha256": "bc2959a05c44ab6a0ce94f707d9309c8cb62431307fe8751fa28c1212d8d7ac5"
     },
     "scripts/build_release.py": {
       "mode": 420,
@@ -3758,7 +3758,7 @@
     },
     "tests/test_panel_ui.js": {
       "mode": 420,
-      "sha256": "3f873b4f9ec35a62563c679ad978920ad739e0c2b98edf174253f69b55cbe985"
+      "sha256": "7fa9c288c38ca0fcbac39328678383dbac1d14701d287baee4f4c2eb4af3c572"
     },
     "tests/test_platform_releases.py": {
       "mode": 420,
@@ -3814,7 +3814,7 @@
     },
     "tests/test_updater.py": {
       "mode": 420,
-      "sha256": "2cb7efd53c3ff604ea6eb787eaf695cd74a6cc308371472e960deea85f2aa8c0"
+      "sha256": "4168469b74ed5b364bd873123582008592b068a95a534d8947c2b4b29df99b79"
     },
     "tests/test_updates.py": {
       "mode": 420,
@@ -4382,5 +4382,5 @@
     }
   },
   "schema": 1,
-  "version": "0.7.5"
+  "version": "0.5.0-dev"
 }

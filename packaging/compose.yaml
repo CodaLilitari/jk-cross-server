@@ -1,6 +1,6 @@
 services:
   server:
-    image: adjoin-arena:0.7.5
+    image: jk-cross-server:0.5.0-dev
     platform: linux/amd64
     build:
       context: ..
@@ -31,4 +31,4 @@ services:
 
 volumes:
   application:
-    name: adjoin-arena-app-0.7.5
+    name: jk-cross-server-app-0.5.0-dev
