@@ -1,6 +1,15 @@
 # Changes
 
-## Unreleased
+## 0.5.0-dev (unreleased) — Adjoin Arena's bots and native JK Zone bots on OpenJKDF2-MotS-Fixes
+
+### What this update brings to JK Cross Server
+
+- Carry Adjoin Arena's `main` (`f1a1f2c`) into JK Cross Server with its history. Adjoin Arena grew from this repository's `main` at `260ef14` (0.4.0-dev), so the 198 commits apply as they are: the competitive bot foundation and adaptive player (closed PRs #1 and #2, by their commits), Red's tactics and movement (closed PR #3, by its port into the bot engines), and Candidates up to v170.
+- The sections from 0.5.0 to 0.7.5 below are Adjoin Arena releases, published from this code between 25 November and 7 December 2026. JK Cross Server's own releases are 0.4.0-dev and earlier.
+- Point the release updater back at JK Cross Server (GitLab project `88054997`, user agent `JK-Cross-Server-Updater/1`), with the panel's title and release link, the Compose image and volume names, the release-check image tag and the platform README heading. Installations of Adjoin Arena keep its feed. The updater test now requires JK Cross Server's project and rejects Adjoin Arena's.
+- Set `VERSION` to `0.5.0-dev`.
+- Rewrite the [README](README.md) for JK Cross Server 0.5.0-dev: what's new, which source each engine is built from, the download situation before 0.5.0-dev is published, and [native JK Zone bots](README.md#native-jk-zone-bots). Adjoin Arena's README moves to [docs/ADJOIN_ARENA.md](docs/ADJOIN_ARENA.md) with its links rewritten. [UPDATES](docs/UPDATES.md), [PLATFORMS](docs/PLATFORMS.md), [NOTICE](NOTICE.md) and the [documentation guide](docs/README.md) follow, and a [handoff note](docs/HANDOFF_0.5.0-dev.md) lists what is still open.
+- Checked for this update: the native JK Zone bot patch applies cleanly to OpenJKDF2-MotS-Fixes `e14bd394` and matches its receipt's SHA-256; the packaged `jk-bot-competitive` and `openjkdf2.{js,wasm}` match their v170 receipts. No engine, bot, patch or weights file is changed. `release-manifest.json` and `SHA256SUMS` are refreshed.
 
 ### Native `-headless` `OpenJKDF2-MotS-Fixes` JKZone Bot Stack (Candidate v170)
 

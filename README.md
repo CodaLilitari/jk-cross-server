@@ -1,173 +1,39 @@
-# Adjoin Arena
+# JK Cross Server
 
-Adjoin Arena runs competitive Jedi Knight bots headlessly on stock game physics and records their play. Jan and Boba begin playing as soon as each joins. Red’s original tactics run inside each native client. A local neural policy can take over the decision to keep pursuing a pickup or turn to fight. [Project design](docs/superpowers/plans/2026-11-24-adjoin-arena.md) · [Native build instructions](native/README.md)
+A dedicated Jedi Knight / Mysteries of the Sith host with a small browser control panel and server-side adapters for original DirectPlay, native OpenJKDF2 and the published JKDF2Web client. It comes with competitive player bots: Adjoin Arena's Candidate v170, for native clients, JKWeb rooms and, through OpenJKDF2-MotS-Fixes, JK Zone rooms.
 
-Both players showed physical play in all 68 tested combinations of the nine stock multiplayer maps and the original Jedi’s High School, using native and JKWeb results. All 12 CTF combinations produced flag objectives for both players. Six produced a confirmed capture. On JHS, Lilivane’s coach took Lily from the original front spawn to the roof under all four Force and weapon rules. The native entrance candidate also cleared the last bridge platform in all three measured starts across two saber matches. [Map and rules results](docs/MAP_PLAY_COVERAGE.md) · [Run the native candidate](docs/NAVIGATION_CANDIDATE.md#run-the-native-candidate)
+**Development build.** [Server qualification](docs/QUALIFICATION.md) lists the clients and connection paths tested. An actual OpenJKDF2 game simulation drives the session. Clients do not install an engine patch. JK and MotS are distinct session modes.
 
-[Persistent navigation and new maps](docs/NAVIGATION_LEARNING.md) · [Storage for test matches](docs/TEST_STORAGE.md) · [JKWeb challenges and coach chat](web_bots/README.md#challenges-and-game-chat)
+## What's new in 0.5.0-dev
 
-**Play on JediKnight.Zone.** List current JKWeb games, choose a room ID, and enter as one named bot. In a test hosted from the stock browser menus on Nar Shaddaa, the host scoreboard showed both the host and Bot_BobaFett. [Join a room](web_bots/README.md#join-an-existing-jediknightzone-game) · [Interoperability test](qa/adjoin-arena-jkzone-join.json)
+0.5.0-dev is not published as a release yet; [Downloads](#downloads-for-windows-linux-and-macos) says what to use until it is. Since 0.4.0-dev:
 
-**Watch six bots play Jedi’s High School.** Follow Darth Lilitari from behind for two minutes with her red saber, Red’s updated red-visor Mandalorian, and four other bots. The native match uses six 16-bit character models, hardware-accelerated graphics and game audio. The dedicated host uses a copy of JHS with one additional player start. [Watch or download the third-person MP4](https://github.com/CodaLilitari/adjoin-arena/releases/download/v0.5.0/Adjoin-Arena-JHS-Third-Person-0.5.0.mp4) · [Recording details](qa/adjoin-arena-jhs-third-person-video.json)
+- **Adjoin Arena's bots come back, with their history.** From late November the bot work went on in [Adjoin Arena](https://github.com/CodaLilitari/adjoin-arena), and JK Cross Server's three bot pull requests were closed on 10 December. That repository grew from this one's `main`, so 0.5.0-dev carries all of it: PRs #1 and #2 through their commits, PR #3 through its port into the bot engines, and 198 commits in all, through Candidate v170 and the native JK Zone bots. The native client `jk-bot-competitive` and the JKWeb engine are both v170. The Docker launchers start panel bots with `jk-bot-competitive`. [Results and experiments](docs/ADJOIN_ARENA.md) · [Native bot guide](bots/README.md)
+- **Bots in JKWeb rooms.** Mysteries of the Sith Personalities and Kill the Fool with the Ysalamiri, stock and custom Capture the Flag, score limits and map rotation, Saber Battle X and other mods, and joining a room that someone else hosts on JediKnight.Zone. [JKWeb bot guide](web_bots/README.md)
+- **Native bots on JK Zone, through OpenJKDF2-MotS-Fixes.** Headless native bots host and join jediknight.zone rooms using the fork's JK Zone connection, with no browser. [Native JK Zone bots](#native-jk-zone-bots)
+- **Server.** Mysteries of the Sith saber-only episodes (`JKM_SABER`, type 16) now appear in the panel's episode catalog. The legacy browser gateway refuses browsers that ask for netcode 2 with HTTP 409 and points them to the JKWeb bot runtime. The dedicated engine is built from upstream OpenJKDF2 `b724b7f5`; 0.4.0-dev built it from OpenJKDF2-MotS-Fixes `74e4657c`. [Engines](#engines-and-where-each-comes-from)
+- **Updates stay on JK Cross Server's feed.** Adjoin Arena had pointed the updater, the panel and the container names at its own project. 0.5.0-dev points them back at JK Cross Server. Adjoin Arena installations are unaffected.
 
-The source and the three original PR branches are available on [GitHub](https://github.com/CodaLilitari/adjoin-arena) and [GitLab](https://gitlab.com/codalilitari/adjoin-arena).
+[Changelog](CHANGELOG.md) · [Handoff note for this update](docs/HANDOFF_0.5.0-dev.md)
 
-## Current release
+## Engines and where each comes from
 
-Adjoin Arena 0.7.5 packages **Candidate v168** of the bots as two builds of one controller: the native Linux client `bin/bots-linux-x86_64/jk-bot-competitive` and the JKWeb engine in `bin/bots-jkweb`. The native server and bot clients are built from upstream OpenJKDF2 at `b724b7f5`. The JKWeb engine is built from Tristamus's `web-mp` branch at `2bc6a33b`, the revision JediKnight.Zone was serving as kit 265 when the engines were synchronised. [Changes by release](CHANGELOG.md) · [Candidates v153 to v168](docs/CANDIDATES_V153_V168.md) · [Guide to the documentation](docs/README.md)
+| Component | File | Built from | Receipt |
+| --- | --- | --- | --- |
+| Dedicated server | `bin/linux-x86_64/openjkdf2` | Upstream OpenJKDF2 `b724b7f5` with `native/crossplay-dedicated.patch` | [Build guide](native/README.md) · [`native/BUILD.json`](native/BUILD.json) |
+| Native competitive bots | `bin/bots-linux-x86_64/jk-bot-competitive` | Upstream OpenJKDF2 `b724b7f5` with `native/candidate/bot-competitive-v170.patch` | [`native/v170-stock-build.json`](native/v170-stock-build.json) |
+| JKWeb bots | `bin/bots-jkweb/openjkdf2.{js,wasm}` | Tristamus's `web-mp` at `2bc6a33b`, JediKnight.Zone kit 265, with `web_bots/candidate/unified-v170.patch` | [`unified-v170-wasm.json`](web_bots/candidate/unified-v170-wasm.json) |
+| Native JK Zone bots | Not packaged; [build it](#native-jk-zone-bots) | [OpenJKDF2-MotS-Fixes](https://github.com/CodaLilitari/OpenJKDF2-MotS-Fixes) `e14bd394` (`feat/jkzone-demo-playlist-watch`) with `native/candidate/bot-jkzone-mots-fixes-v170.patch` | [`jkzone-mots-fixes-v170-build.json`](native/jkzone-mots-fixes-v170-build.json) |
 
-| Added since 0.6.1 | First release | Guide |
-| --- | --- | --- |
-| Mysteries of the Sith rooms: the four Personalities classes, Kill the Fool with the Ysalamiri, MotS weapons and Force powers | 0.7.0 | [JKWeb rooms](web_bots/README.md#mysteries-of-the-sith-mots-rooms) · [native launcher](bots/README.md#standalone-launcher) |
-| Stock and custom Capture the Flag in JKWeb rooms, with Red and Gold seat teams | 0.7.0 | [Host a headless game](web_bots/README.md#host-a-headless-game) |
-| Score limits and map rotation for hosted rooms | 0.7.0 | [Match length and map rotation](web_bots/README.md#match-length-and-map-rotation) |
-| Saber Battle X rooms (SBX-JK v31 with SBX Dual Sabers): stances, saber colours and SBX movement | 0.7.4, extended in 0.7.5 | [Mods and Saber Battle X rooms](web_bots/README.md#mods-and-saber-battle-x-rooms) |
-| Hosting and joining rooms that run one mod or several | 0.7.4 | [Mods and Saber Battle X rooms](web_bots/README.md#mods-and-saber-battle-x-rooms) |
-| Engines rebased onto current upstream JKWeb and OpenJKDF2 | 0.7.5 | [JKWeb build](web_bots/README.md#build-and-relink) · [native build](native/README.md) |
-
-The sections below record the experiments and the inherited server documentation in the order they were written. Each result belongs to the build it names.
-
-## Competitive bots in this integration branch
-
-The native and JKWeb bots keep moving through close saber swings when the floor permits, and aim at the target's collision geometry and relative vertical motion. The live comparison covers full-Force sabers, no-Force sabers, no-Force guns, and stock CTF. Two independent browser builds produced identical JS, WASM and relink packages. [JKWeb matches](qa/jkweb-competitive-rebuild.json) The mobile rank-eight Light build remains available. [Native trials](docs/COMPETITIVE_NATIVE_TRIALS.md) · [Saber tests](qa/saber-tracking.md)
-
-Red provides a playable script from the first input and a fallback for unfamiliar levels. Muse Code's persistent learner can accumulate practice matches and fit a challenger between batches. Wren's live coach seat supports human takeover and Lilivane's health, shield and weapon policy. [Practice, challenges and rollback](docs/COMPETITIVE_LEARNING.md)
-
-## What has the bot learned?
-
-Six matches supplied 4,948 examples from Red. In four fresh scripted matches the first model agreed with Red on 95.71% of decisions. In four corresponding games with the model driving one player, the learned players totaled four kills and six deaths. The scripted players in the control games totaled seven kills and six deaths. On Bespin, a map absent from training, the native engine recorded the model changing Boba’s movement from pickup pursuit to combat. [Model, training corpus and results by player](docs/RED_PICKUP_MODEL.md)
-
-Practice keeps learning locally between games. In two subsequent games Jan used the previous practice model and Boba loaded the new version that Jan’s game had qualified. The match runner records which weights each player actually used. The scored comparison can therefore be repeated while practice continues. [How to run the learner](docs/RED_DECISION_EXPERIMENT.md) · [Sixteen native match results](qa/adjoin-arena-red-runtime.json)
-
-The native arena also runs free-for-all, team deathmatch and CTF with guns or saber-only controls and Force on or off. Four stock CTF games produced eight completed flag captures. Both bots reused remembered route costs on a second visit to a held-out stock level. On Jedi's High School an editable ten-point route guides Red's controller off the raised starting pad and across three catwalks. Its first test produced two completed crossings in three encounters. [CTF, unfamiliar levels and the annotated JHS route](docs/RED_TRANSFER_OBSERVATIONS.md) · [Run the bots on your own level](docs/RUN_RED_ARENA.md)
-
-The optional pickup-model registry enables armed FFA on Bespin with Force, armed FFA on Nar Shaddaa without Force, and armed team deathmatch on Canyon Oasis with Force. In the Nar Shaddaa team tests, Red never chose to fight at an eligible decision in the held-out games, so this combination keeps Red's script. JHS uses Red's tactics with navigation assistance. [Ruleset studies and held-out results](docs/RED_PICKUP_MODEL.md) · [Policy registry](bots/models/red_pickup_registry.json)
-
-## Starting revisions
-
-| Branch in this repository | Starting point |
-| --- | --- |
-| `source/pr1-foundation` | Lilitari’s competitive JKWeb foundation, `04d482e`. |
-| `source/pr2-adaptive-player` | Lilitari’s adaptive player, `a8e6bdf`. The initial `main` derives from this branch and includes the foundation. |
-| `source/pr3-tactics-movement` | Red’s tactics and movement work, `f453778`. Its source overlay has a separate build procedure. |
-
-Adjoin Arena builds on JK Cross Server’s launchers, server and updater. The original PR commits, engine patches, notices and build receipts are retained. Release archives keep the inherited filenames and directory layout for the updater. Supply your own game data. [Source attribution](NOTICE.md)
-
-## Run the pacing experiment
-
-Use Linux, the patched engine source and native build described in the [stock-water fixture guide](native/tests/stock_water_replay/README.md), and your own Canyon Oasis JKL. Supply a new directory outside Git for the physical traces and timing receipt. This example runs the same committed start three times per mode.
-
-```sh
-python3 native/tests/stock_water_replay/pace_parity.py \
-  --source "$PATCHED_SOURCE" --build "$NATIVE_BUILD" --map "$OWNED_JKL" \
-  --case pool-90 --yaw 0 --samples 3 --output "$EXTERNAL_OUTPUT"
-```
-
-The script builds one fixture and uses it for both modes. Use `--help` for the prebuilt fixture option. Timing covers process start to exit, including initialization and trace output. The large traces and owned map stay outside Git.
-
-### First measured result
-
-The same Canyon Oasis water exit ran three times at 1× and three times uncapped on Ubuntu under WSL, using GCC 15.2.0 and the PR #2 web engine sources compiled as a native fixture. All six runs produced byte-identical start, input and state traces across 268 control ticks and 1,608 physics steps. The actor reached sector 10 with 100 health after 10.720 simulated seconds and 38 consecutive grounded steps.
-
-Median elapsed time fell from 10.798 seconds (range 10.748–11.453) to 0.667 seconds (range 0.617–0.918), a **16.19× speedup for this single-actor case**. Timing includes process startup, initialization and trace output. The two-player series below first establishes an ordinary-speed baseline and then measures a matched 2× opening. [Six-run receipt and source hashes](qa/adjoin-arena-m0-pool90.json)
-
-## Two-player Canyon Oasis baseline
-
-A native dedicated host and two ordinary native bot clients played two 55-second, full-Force guns duels on stock Canyon Oasis. Both seats pursued the map's concussion rifle in each run. The sparse status reports and fire-input reports did not show either seat selecting or firing it. The first gear choices and the sectors, weapons and goals observed at 10 seconds differed across the two runs. [Comparison and input hashes](qa/adjoin-arena-native-duel-1x.json)
-
-Each run includes a 640×360 native host follow-camera clip. The camera can intersect the followed player's body and obscure its actions. [Run and compare a duel](scripts/bot_development/legacy/README.md#repeat-a-native-canyon-oasis-duel)
-
-### Controlled rifle opening
-
-A private test variant places each bot at a known stock start and restores its normal respawn mask immediately. Boba starts in sector 41 near the rifle alcove. Jan starts in sector 18. The game reports the local player's rifle inventory ten times per simulated second. A stationary host camera looks into the alcove from outside, giving an unobstructed view of the pickup.
-
-In two runs Boba's first rifle inventory gain appeared at 1.124 and 1.125 seconds on his local game clock. He later requested alternate fire in each run. The launcher joined the players in sequence. Boba had already collected the rifle when the camera first reported both players present. These results qualify placement, acquisition and recording. [Controlled opening receipt](qa/adjoin-arena-controlled-opening.json)
-
-### Shared start for the rifle opening
-
-The optional ready gate holds each player's position, facing and collision state at the assigned start until both clients report ready. Slot 1 broadcasts the release, and the host records a separate acknowledgement from each player. Both bots can still choose routes during the hold. Each player's pickup time is measured from its own local release.
-
-In two 1× runs, the host received the release acknowledgements 40 and 20 milliseconds apart. Boba first acquired the concussion rifle 9.418 and 9.792 simulated seconds after his release. Both times the first gear plans were already different during the hold. Boba chose the concussion rifle (map thing 29, sector 58), and Jan chose the repeater (map thing 34, sector 59). Jan had no recorded concussion rifle gain in either run. Boba started nearer the rifle. The runs establish a repeatable acquisition from his assigned seat. Measuring a tactical advantage requires other starts and opponents. A third run using the final launcher recorded the same opening choices and a Boba pickup at 9.690 seconds. [Two-run shared-start evidence](qa/adjoin-arena-ready-gate.json) · [Final launcher run](qa/adjoin-arena-ready-gate-cli.json)
-
-### What changed when the starts were swapped?
-
-Boba kept slot 1, Jan kept slot 2, and the same native bots played four 22-second trials in normal, swapped, swapped, normal order. Both test episodes used the same map and sampled the owner's repeater and concussion rifle inventory. The only difference in the episode contents was the pair of starting-position masks.
-
-| Opening position | Boba Fett, time to possession | Jan Ors, time to possession |
-| --- | --- | --- |
-| Sector 41 | Concussion rifle at 9.894 and 11.630 s | Concussion rifle at 1.156 and 1.190 s |
-| Sector 18 | Repeater at 9.588 and 9.725 s | Repeater at 1.360 and 1.360 s |
-
-All eight first gear plans matched the weapon subsequently gained. Times run from each player's local release to the first sampled inventory gain during the opening life. Sector 41 is 1.278 world units from the rifle. Sector 18 is 1.164 units from the nearby repeater. The planner considers pickup value, traversability and route cost. These trials isolate the effect of exchanging the two starts on the observed first choice. They leave the exact scoring calculation and the competitive value of each route open.
-
-Acquisition speed stayed associated with the player and seat. Boba waited 3.573 to 4.391 seconds behind the gate and changed gear plans en route. Jan waited 0.138 to 0.171 seconds and kept her first gear plan until the stock pickup message in all four trials. Both planners ran during the hold. The experiment below reverses the join order. [Four-match evidence](qa/adjoin-arena-start-crossover.json) and [reproduction command](scripts/bot_development/legacy/README.md#exchange-the-starting-positions).
-
-During the first attempt video encoding delayed shutdown and extended the native logs beyond the observation window. The four trials above use the corrected recorder, which ends capture and reaps the game processes before encoding. The measured shared windows were 22.08 to 22.10 seconds. The host and bots finished shutting down in 30 to 61 ms.
-
-### Does the opening detour follow the player or the first seat?
-
-Jan joined first in four new 22-second native matches. The sequence of physical starts was normal, swapped, swapped, normal, matching the earlier Boba-first series. Jan kept her light Force profile and Boba kept his dark profile. The host roster, each native client, and the recorded Force loadouts all confirmed the assignments.
-
-| Join order | First player planning another item before pickup | Second player planning another item before pickup |
-| --- | --- | --- |
-| Boba then Jan | Boba in 4 of 4 | Jan in 0 of 4 |
-| Jan then Boba | Jan in 4 of 4 | Boba in 0 of 4 |
-
-Every first joiner planned another item after release and before acquiring the initially planned weapon. Every second joiner stayed on the original target through pickup. Each intended pickup was confirmed by its stock HUD message and first-life inventory gain. The median time from local release to sampled gain was 9.852 seconds in slot 1 and 1.275 seconds in slot 2. All 16 acquisitions still followed the starting position.
-
-In these openings the target changes followed the first seat across both profiles and both layouts. Slot 1 also coordinated release and spent 3.573 to 4.391 seconds held with its planner active. Slot 2 spent 0.138 to 0.175 seconds held. The next experiment tests what happens when both planners start at release. The fixed camera shows the rifle rack. The ordered gear logs establish target changes en route. [Eight-match evidence](qa/adjoin-arena-join-crossover.json) and [reproduction command](scripts/bot_development/legacy/README.md#reverse-the-join-order).
-
-### Starting both bots' planners on GO
-
-This historical Canyon Oasis timing study used the research client with `--planner-quarantine on`. Each bot began planning when its own game client observed GO and regained movement. The control could already plan and track items while movement was locked. The switch is specific to reproducing this instrumented opening.
-
-Sixteen native 1x matches crossed both join orders with normal, swapped, swapped, normal starting positions in each mode. A detour means the bot planned a different item between release and the stock pickup message for its initially chosen weapon. Pickup times run from that player's local release to the first inventory sample showing possession.
-
-| Main experiment | Ordinary planning | Planning starts on GO |
-|---|---:|---:|
-| First player changed target before pickup | 8/8 | 0/8 |
-| First player's median pickup | 10.064 s | 1.224 s |
-| Second player changed target before pickup | 0/8 | 0/8 |
-| Second player's median pickup | 1.275 s | 1.225 s |
-
-Jan and Boba each changed targets in all four ordinary openings where they joined first. Both kept the original target in all four of their starts on GO. In a separate confirmation pair, Jan joined first at the rifle start. She acquired it in 1.122 s with planning held until GO and 14.521 s with ordinary planning. Boba collected the repeater in 1.360 s both times. All 18 matches qualified on their first attempt. All 36 opening pickups matched the weapon expected for the starting sector. Each was confirmed by a stock HUD message and an inventory gain.
-
-The native markers locate the difference at release. With ordinary planning, slot 1 already had 3.44 to 4.39 s on its policy clock and had selected gear in every run. With planning held, both players' policy clocks read zero at release and every first gear plan came afterward. The change delays planning and perception together, so the particular timer or observation responsible for the former detour is still open. The confirmation uses the same map, and the game seeds were unrecorded. Duel strength and accelerated multiplayer require their own comparisons.
-
-[Per-match results](qa/adjoin-arena-planner-start.json) | [Experimental design](docs/superpowers/plans/2026-11-24-planner-start.md) | [Trial schedule](qa/adjoin-arena-planner-start-schedule.json) | [Rebuild and reproduce](scripts/bot_development/legacy/README.md#compare-ordinary-planning-with-a-start-on-go)
-
-### Do the openings carry over to double speed?
-
-Yes for the observed gear decisions. In 16 headless matches, Jan and Boba kept the same target through pickup in every paired comparison. Each player chose the concussion rifle when starting in sector 41 and the repeater when starting in sector 18. Both starting layouts and join orders were tested twice at each speed. Each bot started planning at its own physical GO.
-
-| Eight matched 1×/2× pairs | Result |
-|---|---:|
-| Same first target, target sequence and weapon collected | 16 of 16 player comparisons |
-| Identical release-to-possession time on the owning game clock | 4 of 16 |
-| Within 0.10 game seconds | 16 of 16 |
-| Median absolute time difference | 0.034 s |
-| Largest absolute difference | 0.068 s |
-
-The median signed difference (2× minus 1×) was zero. Boba's largest difference was 0.034 s and Jan's was 0.068 s. Pickup times come from the first sampled inventory gain after local release, corroborated by the stock pickup message. For comparison, repeated runs at ordinary speed in the earlier study differed by up to 0.068 s under the same join order and layout.
-
-The research host and both clients use 34 ms simulation steps at each pace. The 1× control schedules a step every 34 real ms and the 2× condition every 17 real ms. All 48 process measurements covered 22.100 game seconds. That took 22.100 and 11.050 wall seconds respectively at the median. Across the shorter release-to-pickup intervals the two owners also independently measured the intended pace. Including startup, joins and spectator-video processing, median launcher time fell from 29.91 to 16.76 seconds, a 1.78× speedup.
-
-Use 2× for repeated measurements of this opening. Keep 1× as the comparison for new scenarios. The game seeds were unrecorded, and these observations end at the opening pickup. All 16 scored runs qualified on the first attempt. Two successful pilots and an earlier host-loading timeout before either player joined were kept separately. The matches ran in a loopback-only Linux network.
-
-[Matched outcomes and measured clocks](qa/adjoin-arena-opening-pace.json) | [Frozen trial schedule](qa/adjoin-arena-opening-pace-schedule.json) | [Rebuild and reproduce](scripts/bot_development/legacy/README.md#run-the-same-opening-at-normal-and-double-speed)
-
-## Inherited JK Cross Server documentation
-
-A dedicated JKDF2 / Mysteries of the Sith host with a small browser control panel and server-side adapters for original DirectPlay, native OpenJKDF2, and the published JKDF2Web client.
-
-[Server qualification](docs/QUALIFICATION.md) lists the clients and connection paths tested. An actual OpenJKDF2 game simulation drives the session. Clients do not install an engine patch. JK and MotS are distinct session modes.
+The two packaged bot engines match their v170 receipts byte for byte. Desktop players can join JK Zone rooms with an [OpenJKDF2-MotS-Fixes release](https://github.com/CodaLilitari/OpenJKDF2-MotS-Fixes/releases); its [JK Zone guide](https://github.com/CodaLilitari/OpenJKDF2-MotS-Fixes/blob/main/docs/JKZONE_JOINING.md) shows how.
 
 ## What is included
 
 - Python administration: start/stop, saved settings, stock/custom episode catalog, map selection, limits, log output, file preflight and isolated run directories.
 - Persistent admin credentials for ordinary player chat commands, with explicit key issuance/revocation, an offline proof helper, and server-executed kick/next-level actions. See [Chat administration](docs/CHAT_ADMIN.md).
 - GitLab release checks on startup and every six hours, verified package installation, optional automatic installation between sessions, and rollback recovery.
-- A compiled Linux x86-64 dedicated engine, built from pinned upstream OpenJKDF2 (`b724b7f5`) with server-side transport changes. Releases up to 0.7.4 built it from the OpenJKDF2-MotS-Fixes fork.
+- A compiled Linux x86-64 dedicated engine, built from pinned upstream OpenJKDF2 (`b724b7f5`) with server-side transport changes. JK Cross Server 0.4.0-dev and Adjoin Arena up to 0.7.4 built it from the OpenJKDF2-MotS-Fixes fork.
+- Competitive player bots: a native Linux client and a JKWeb engine, both Candidate v170, with their patches, relink inputs and build receipts, plus the launcher and patch for native JK Zone bots.
 - A compiled Windows 32-bit DirectPlay bridge and its C source. On Linux it runs through Wine with a compatible original DirectPlay runtime.
 - A Python WebSocket/WebRTC gateway with custom episode and active-mod downloads, plus a hash-verifying fetcher for the unchanged published browser client.
 - Source patches, build instructions, tests, and qualification receipts.
@@ -176,15 +42,22 @@ Commercial game archives, retail executables, DirectPlay DLLs, and ISOs are not 
 
 ## Downloads for Windows, Linux and macOS
 
-Download Adjoin Arena 0.7.5 from [GitHub](https://github.com/CodaLilitari/adjoin-arena/releases/tag/v0.7.5) or [GitLab](https://gitlab.com/codalilitari/adjoin-arena/-/releases/v0.7.5). Choose the package for the machine hosting the server.
+JK Cross Server 0.5.0-dev has no release yet. Until it has:
 
-| Host | Download | Runtime |
+- The latest JK Cross Server release is [0.4.0-dev](https://github.com/CodaLilitari/jk-cross-server/releases/tag/v0.4.0-dev), also on [GitLab](https://gitlab.com/codalilitari/jk-cross-server/-/releases/v0.4.0-dev). It has the server and the earlier bots.
+- Adjoin Arena's [0.7.5 release](https://github.com/CodaLilitari/adjoin-arena/releases/tag/v0.7.5) packages this server with Candidate v168 bots. An installation from it checks Adjoin Arena's feed for updates.
+- A source checkout has everything in 0.5.0-dev. Start it as [Start on Linux](#start-on-linux) describes.
+
+Each release has the same four packages, named for its version:
+
+| Host | Package | Runtime |
 | --- | --- | --- |
-| Windows | [Windows launcher ZIP](https://github.com/CodaLilitari/adjoin-arena/releases/download/v0.7.5/JK_Cross_Server_0.7.5-windows-docker.zip) | Docker Desktop with Linux containers |
-| macOS | [macOS launcher ZIP](https://github.com/CodaLilitari/adjoin-arena/releases/download/v0.7.5/JK_Cross_Server_0.7.5-macos-docker.zip) | Docker Desktop, with amd64 emulation on Apple Silicon |
-| Linux x86-64 | [Linux ZIP](https://github.com/CodaLilitari/adjoin-arena/releases/download/v0.7.5/JK_Cross_Server_0.7.5-linux-x86_64.zip) | Ubuntu 24.04-compatible runtime or Docker |
+| Windows | `JK_Cross_Server_<version>-windows-docker.zip` | Docker Desktop with Linux containers |
+| macOS | `JK_Cross_Server_<version>-macos-docker.zip` | Docker Desktop, with amd64 emulation on Apple Silicon |
+| Linux x86-64 | `JK_Cross_Server_<version>-linux-x86_64.zip` | Ubuntu 24.04-compatible runtime or Docker |
+| Any (updater) | `JK_Cross_Server_<version>.zip` | The in-place updater, or manual setup |
 
-Each ZIP includes the server, browser bot engine, operator tools and documentation. The release also provides the common updater ZIP and a SHA-256 checksum for every download. [Verify a ZIP and launch the server](docs/PLATFORMS.md)
+Each ZIP has a SHA-256 checksum file. [Verify a ZIP and launch the server](docs/PLATFORMS.md)
 
 To **join someone else’s JKWeb game**, extract any package, open its `jk-cross-server` directory and use Python 3.11+ and a WebGL 2 browser. List games with the following commands, then select an available room and a bot in the [room guide](web_bots/README.md#join-an-existing-jediknightzone-game).
 
@@ -232,7 +105,7 @@ Automatic installation is opt-in and never interrupts a match. It verifies the
 release, preserves local settings and game data, retains a backup, and restarts
 the panel with the game still stopped.
 
-If you have JK Cross Server installed, extract Adjoin Arena into a fresh folder and point it at your existing game data. Adjoin Arena ZIP installations check this project’s GitLab feed. Source checkouts update through Git. [Updates, migration and recovery](docs/UPDATES.md)
+JK Cross Server installations from 0.3.0-dev on check JK Cross Server's GitLab releases, and are offered 0.5.0-dev once it is published there. An Adjoin Arena installation checks Adjoin Arena's releases; to move it to JK Cross Server, install a JK Cross Server ZIP over it once by hand. Source checkouts update through Git. [Updates, migration and recovery](docs/UPDATES.md)
 
 ## Host spectator view
 
@@ -267,6 +140,19 @@ engine patch and reproducible build inputs are included in this branch.
 The [continuation checkpoint](docs/BOTS_CONTINUATION.md) records that work as
 it stood in November 2026. Later changes are in the [changelog](CHANGELOG.md)
 and the [candidate records](docs/README.md#candidate-records).
+
+## Native JK Zone bots
+
+`bots/jkzone.py` hosts or joins [jediknight.zone](https://jediknight.zone) rooms with native bots that run headless, with no browser, X server or GPU. Each seat is its own OpenJKDF2-MotS-Fixes client with Candidate v170's AI and the fork's JK Zone connection: the lobby, direct WebRTC links, and the Classic or Hit what you see hit rules. The launcher hosts and joins JK and MotS rooms, the Free Demo Room, custom episodes, mods including Saber Battle X, and cross-episode playlists. In the build receipt, four bots on Demo Bespin used 26.7% CPU in total at 60 frames a second. [Build receipt and benchmarks](native/jkzone-mots-fixes-v170-build.json)
+
+The bot executable is not packaged yet. Check out [OpenJKDF2-MotS-Fixes](https://github.com/CodaLilitari/OpenJKDF2-MotS-Fixes) at `e14bd394` (branch `feat/jkzone-demo-playlist-watch`), apply `native/candidate/bot-jkzone-mots-fixes-v170.patch`, and build it for Linux as the fork's `BUILDING.md` describes. The patch applies cleanly at that commit; it does not apply to the fork's `main` until that branch is merged. Put the executable at `bin/bots-linux-x86_64/jk-bot-jkzone`, or name it with `--engine` or `OPENJKDF2_ENGINE`.
+
+```sh
+python3 -m bots.jkzone host --data /path/to/game-data --seats boba,jan --mode ff-guns --public-room
+python3 -m bots.jkzone join --data /path/to/game-data --room-id 1234 --seats lily
+```
+
+Hosting on the public lobby needs `--public-room`. Without `--episode` and `--map`, a JK host starts `JK1MP` on `m10.jkl`. `--relay` points the bots at another lobby, such as the local test lobby in `tests/jkzone_mock_lobby.py`. `--help` lists every option.
 
 ## Optional native player bots
 
@@ -345,4 +231,4 @@ MotS has a known legacy native-client sector-field mismatch. The server adapts t
 
 ## Source and credit
 
-Project direction: Andrei. Implementation and integration: Lilitari, with parallel native-engine, browser-transport, and retail-runtime collaborators. Based on work by the OpenJKDF2 contributors, Coda Lilitari's MotS-fixes fork, and Tristamus's JKDF2Web client and lobby protocol. Original game, community, and dependency authors retain their credits and licenses. See `NOTICE.md` and `licenses/`.
+Project direction: Andrei. Implementation and integration: Lilitari, with parallel native-engine, browser-transport, and retail-runtime collaborators. The bots: Lilitari's competitive foundation and adaptive player, Red's tactics and movement, Muse Code's learner, Wren's coach seat and Lilivane's health, shield and weapon policy, continued in Adjoin Arena; the native JK Zone bots are Coda Lilitari's work with Vespera. Based on work by the OpenJKDF2 contributors, Coda Lilitari's MotS-fixes fork, and Tristamus's JKDF2Web client, lobby protocol and JK Zone work. Original game, community, and dependency authors retain their credits and licenses. See `NOTICE.md` and `licenses/`.

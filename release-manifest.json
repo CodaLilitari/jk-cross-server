@@ -14,7 +14,7 @@
     },
     "CHANGELOG.md": {
       "mode": 420,
-      "sha256": "664af502eab06a2bb185eb0b696b097ba6366c71103044d96363f693face7348"
+      "sha256": "f831259a43c914b81fb9b6b9fc608e47c928f5126d0127086703d90a857689b2"
     },
     "LICENSE": {
       "mode": 420,
@@ -22,7 +22,7 @@
     },
     "NOTICE.md": {
       "mode": 420,
-      "sha256": "909bc55491c236ec405531e0271be3f3a5ea8df6c3ac5435032a805e6477475e"
+      "sha256": "9abc261f3eeae5d69928b052d837ec07d457106959982d4d0ee9e47e9fbd62c2"
     },
     "PR4.md": {
       "mode": 420,
@@ -30,7 +30,7 @@
     },
     "README.md": {
       "mode": 420,
-      "sha256": "abc630f915e99b6573ed7ebaf62a0723d7cfbef935c177d200aeeb80d8f2409f"
+      "sha256": "4e9df5c2121977319937ddeb3bfc069c6830238cf2e1b0667fcd22f1edf83150"
     },
     "Start-Server.command": {
       "mode": 493,
@@ -356,6 +356,10 @@
       "mode": 420,
       "sha256": "efe06581274a0e520453f57696c91f090ca0a9d592155100fd00f922b713a2f6"
     },
+    "docs/ADJOIN_ARENA.md": {
+      "mode": 420,
+      "sha256": "5a260e92d74662b058235beaa1c3ff9ae340be6e2f03003b9a9dd29e08296b48"
+    },
     "docs/ARCHITECTURE.md": {
       "mode": 420,
       "sha256": "5bf9283d4cdc6b8f42ea980f2736115b492db80f9446b3b3443b903b20b7f595"
@@ -460,6 +464,10 @@
       "mode": 420,
       "sha256": "909042de5ce0337e361a83cfe037abc9cd3dfbfd8436781390b288325ddb3980"
     },
+    "docs/HANDOFF_0.5.0-dev.md": {
+      "mode": 420,
+      "sha256": "a5943c5142b8f4b7a6070cd9ef06580a54652de6fbe08f4188929e551120cc60"
+    },
     "docs/HANDOFF_CODA.md": {
       "mode": 420,
       "sha256": "4b8bfc7805bdd8794241597f1ac1c1f6201fca57a053afd97073847fc72e2bdb"
@@ -498,7 +506,7 @@
     },
     "docs/PLATFORMS.md": {
       "mode": 420,
-      "sha256": "c7034da314f6e6c84cbd28b6e18e21c9483d20044a24e7ce8de4be4525cafe1a"
+      "sha256": "5be9563a5cf5447ff9b7dcc8cc6ac43b059b3d7fe21553f5837c93d3625c5066"
     },
     "docs/QUALIFICATION.md": {
       "mode": 420,
@@ -506,7 +514,7 @@
     },
     "docs/README.md": {
       "mode": 420,
-      "sha256": "f7338e3a93330ac62fc6f6cca22a7ae695a96550511e20ee755934abddd1d613"
+      "sha256": "6ec34685471561c59c44f70ded38c9f1a0cea0087d7d198b2f50a1feb6d385b0"
     },
     "docs/RED_DECISION_EXPERIMENT.md": {
       "mode": 420,
@@ -546,7 +554,7 @@
     },
     "docs/UPDATES.md": {
       "mode": 420,
-      "sha256": "a0102c3ce7dd05075e19831bb396a90d53c800a9bc5cf587359f5f2ff5a6e51a"
+      "sha256": "489ea4859c42a3843220fece6bb0d9d4aa9c9bf3f3838000adea8d7a224879f7"
     },
     "docs/images/jkweb-stock-host-scoreboard.png": {
       "mode": 420,

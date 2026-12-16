@@ -1,8 +1,14 @@
 # GitLab release updates
 
-Adjoin Arena checks its public GitLab releases for verified updates to ZIP
-installations. The panel can check and download packages anonymously.
-[Adjoin Arena releases](https://gitlab.com/codalilitari/adjoin-arena/-/releases)
+JK Cross Server checks the public releases of **codalilitari/jk-cross-server**
+on GitLab for verified updates to ZIP installations. The panel checks and
+downloads packages anonymously: no GitLab login, access token, Git client or
+client engine patch.
+[JK Cross Server releases](https://gitlab.com/codalilitari/jk-cross-server/-/releases)
+
+Adjoin Arena's releases (0.5.0 to 0.7.5) were built from this code with the
+updater pointed at **codalilitari/adjoin-arena**. From 0.5.0-dev the updater
+points at JK Cross Server again.
 
 ## Using the control panel
 
@@ -33,13 +39,15 @@ Preferences are saved separately in `update-settings.json` inside the selected
 state directory (normally `runtime`). The updater always targets this project's
 public GitLab endpoint. No account credentials are read or transmitted.
 
-## Moving from JK Cross Server
+## Moving between JK Cross Server and Adjoin Arena
 
-JK Cross Server introduced the updater in 0.3.0-dev. Its existing releases
-check the JK Cross Server project. To choose Adjoin Arena, download its
-release ZIP and matching SHA-256 sidecar, verify the ZIP, and install it
-manually once. Subsequent checks in that installation use the Adjoin Arena feed.
-This also applies to a 0.2 installation, which predates the updater.
+Each installation follows the feed of the package it was installed from.
+JK Cross Server installations from 0.3.0-dev on check JK Cross Server's
+releases. Adjoin Arena installations check Adjoin Arena's. To move an
+installation to the other project, download that project's release ZIP and
+its SHA-256 sidecar, verify the ZIP, and install it by hand once. Later checks
+in that installation use the new project's feed. A 0.2 installation, which
+predates the updater, is installed by hand the same way.
 
 1. Stop every session and control-panel process using the installation.
 2. Keep a backup of that installation.
@@ -119,10 +127,10 @@ generated files as release assets:
 - `JK_Cross_Server_<VERSION>.zip`
 - `JK_Cross_Server_<VERSION>.zip.sha256`
 
-Use GitLab project `89451115` (`codalilitari/adjoin-arena`) for both assets.
-For example, the Generic Package Registry asset paths for 0.7.5 are
-`/api/v4/projects/89451115/packages/generic/adjoin-arena/0.7.5/JK_Cross_Server_0.7.5.zip`
-and the same path with `.sha256` appended. On the `v0.7.5` release,
+Use GitLab project `88054997` (`codalilitari/jk-cross-server`) for both assets.
+For example, the Generic Package Registry asset paths for 0.5.0-dev are
+`/api/v4/projects/88054997/packages/generic/jk-cross-server/0.5.0-dev/JK_Cross_Server_0.5.0-dev.zip`
+and the same path with `.sha256` appended. On the `v0.5.0-dev` release,
 give each asset link its exact filename as its display name and
 `/<filename>` as its direct asset path. The updater accepts anonymous HTTPS
 downloads and redirects within this project's approved GitLab paths.

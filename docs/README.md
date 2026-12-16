@@ -1,6 +1,6 @@
 # Guide to the documentation
 
-This page lists every document in the repository, says what each one describes, and gives the date it was last revised. Dates were taken on 7 December 2026, at release 0.7.5. A dagger marks a document revised in the 0.7.5 documentation refresh; its date is the last revision before that.
+This page lists every document in the repository, says what each one describes, and gives the date it was last revised. Dates were taken on 7 December 2026, at Adjoin Arena release 0.7.5, and updated on 16 December 2026 for JK Cross Server 0.5.0-dev. A dagger marks a document revised in the 0.7.5 documentation refresh; its date is the last revision before that. A double dagger marks one revised for 0.5.0-dev.
 
 Three kinds of document live here. **Guides** describe how to run the current release and are kept current. **Reports** describe one build or experiment and stay as written; each carries the build it applies to, and several now open with a status note. **Dated records** are plans, reviews and handoffs, and are not revised.
 
@@ -8,11 +8,12 @@ Three kinds of document live here. **Guides** describe how to run the current re
 
 | Document | Describes | Last revised |
 |---|---|---|
-| [`README.md`](../README.md) | Overview, current release, the experiments in order, and the inherited server documentation | 2026-12-07 † |
-| [`CHANGELOG.md`](../CHANGELOG.md) | Every release and promoted candidate, newest first | 2026-12-07 |
-| [`docs/PLATFORMS.md`](PLATFORMS.md) | Downloading, verifying and starting the server on Windows, macOS and Linux | 2026-12-07 † |
-| [`docs/UPDATES.md`](UPDATES.md) | The in-place updater, migration from JK Cross Server, and recovery | 2026-12-07 |
-| [`NOTICE.md`](../NOTICE.md) | Attribution, licences and what is not included | 2026-11-26 † |
+| [`README.md`](../README.md) | JK Cross Server: what's new in 0.5.0-dev, which source each engine is built from, downloads, running the server and the bots, native JK Zone bots | 2026-12-16 ‡ |
+| [`docs/ADJOIN_ARENA.md`](ADJOIN_ARENA.md) | Adjoin Arena's former README: the bots' results and the experiments in order | 2026-12-16 ‡ |
+| [`CHANGELOG.md`](../CHANGELOG.md) | Every release and promoted candidate, newest first | 2026-12-16 ‡ |
+| [`docs/PLATFORMS.md`](PLATFORMS.md) | Downloading, verifying and starting the server on Windows, macOS and Linux | 2026-12-16 ‡ |
+| [`docs/UPDATES.md`](UPDATES.md) | The in-place updater, moving between JK Cross Server and Adjoin Arena, and recovery | 2026-12-16 ‡ |
+| [`NOTICE.md`](../NOTICE.md) | Attribution, licences and what is not included | 2026-12-16 ‡ |
 
 ## Running the server
 
@@ -113,5 +114,6 @@ These are kept as written.
 | [`docs/superpowers/plans/`](superpowers/plans/) and [`docs/superpowers/specs/`](superpowers/specs/) | Dated plans and design specifications, October and November 2026 |
 | [`qa/browser-spectator/review/`](../qa/browser-spectator/review/) | Task reports and reviews for the browser spectator |
 | [`docs/HANDOFF_CODA.md`](HANDOFF_CODA.md) | Red's handoff to Coda for the tactics and movement work, 24 November 2026 |
+| [`docs/HANDOFF_0.5.0-dev.md`](HANDOFF_0.5.0-dev.md) | Red's handoff for JK Cross Server 0.5.0-dev: what was carried over, what was checked, what is open, 16 December 2026 |
 | [`PR4.md`](../PR4.md) | Wren's description of the headless bots and coach seat |
 | `qa/*.json` and `qa/*.txt` | Receipts and test output cited by the reports above |
