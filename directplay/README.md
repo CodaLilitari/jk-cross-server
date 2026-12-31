@@ -1,4 +1,29 @@
-# Original DirectPlay transport adapter
+# Bridges for original DirectPlay clients
+
+Original Jedi Knight and Mysteries of the Sith reach the server through a bridge.
+It hosts an ordinary DirectPlay TCP/IP session and connects it to the dedicated
+simulation over the authenticated, loopback-only Python broker. The players keep
+their original executables and DirectPlay providers.
+
+## The packaged bridge
+
+`retail-bridge` in `bin/linux-x86_64` is used when no other bridge is set. It is
+[bridge.c](bridge.c) with [OpenDPlay](https://github.com/CodaLilitari/OpenDPlay),
+which speaks DirectPlay's TCP/IP sessions itself. It needs neither Wine nor
+Microsoft's runtime. Build it on Linux or macOS with a C compiler:
+
+```sh
+make -C directplay retail-bridge
+```
+
+`opendplay/` holds the library's source as of commit `d2814f446e8049599fbf89e6b44641c031056174`, with its
+license and notice. `tests/test_retail_bridge.py` builds the bridge and checks it
+between a stand-in broker and an OpenDPlay guest. It starts no game.
+
+The bridge listens on UDP 47624, TCP 2300–2349 and UDP 2350–2400. Only one
+DirectPlay host can use a machine at a time.
+
+## The bridge through Microsoft's DirectPlay
 
 `gateway.exe` is a 32-bit server-side program. It hosts an ordinary DirectPlay 3
 TCP/IP session and connects that session to the dedicated simulation through the

@@ -1,8 +1,9 @@
 # Dedicated-server transport gateway
 
-Server-only integration. From 0.7.5 it is maintained on upstream
-`shinyquagsire23/OpenJKDF2` at `b724b7f5bc8c01c4b587b959cb1b47b044f70cbd`; it
-was written on `codalilitari/OpenJKDF2-MotS-Fixes` commit
+Server-only integration. It is maintained on `CodaLilitari/OpenJedaii` at
+`afab1e7ca0cd42d5511d9a0b12f1bb8c88c29f25`. Adjoin Arena from 0.7.5 and JK
+Cross Server 0.5.0-dev had it on upstream `shinyquagsire23/OpenJKDF2`; it was
+written on `codalilitari/OpenJKDF2-MotS-Fixes` commit
 `74e4657c4f1751d09af9ad9e056acb8f41997acb`. The original engine and contributor
 licenses continue to apply. The added bridge is original code for this project.
 

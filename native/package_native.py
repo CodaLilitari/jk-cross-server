@@ -9,7 +9,7 @@ import shutil
 import subprocess
 import tarfile
 
-BASE = "b724b7f5bc8c01c4b587b959cb1b47b044f70cbd"
+BASE = "afab1e7ca0cd42d5511d9a0b12f1bb8c88c29f25"
 
 
 def make_relink_plan(link_text, build):
@@ -131,7 +131,7 @@ def main():
             info.mode = 0o755 if name.endswith(".py") else 0o644
             tar.addfile(info, io.BytesIO(data))
     manifest = {
-        "repository": "https://github.com/shinyquagsire23/OpenJKDF2",
+        "repository": "https://github.com/CodaLilitari/OpenJedaii",
         "base_commit": BASE,
         "patch": "native/crossplay-dedicated.patch",
         "platform": "Linux x86_64",

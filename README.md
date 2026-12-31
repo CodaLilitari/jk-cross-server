@@ -32,7 +32,8 @@ Since 0.4.0-dev ([Downloads](#downloads-for-windows-linux-and-macos)):
 
 | Component | File | Built from | Receipt |
 | --- | --- | --- | --- |
-| Dedicated server | `bin/linux-x86_64/openjkdf2` | Upstream OpenJKDF2 `b724b7f5` with `native/crossplay-dedicated.patch` | [Build guide](native/README.md) · [`native/BUILD.json`](native/BUILD.json) |
+| Dedicated server | `bin/linux-x86_64/openjkdf2` | [OpenJedaii](https://github.com/CodaLilitari/OpenJedaii) `afab1e7c` with `native/crossplay-dedicated.patch` | [Build guide](native/README.md) · [`native/BUILD.json`](native/BUILD.json) |
+| Retail bridge | `bin/linux-x86_64/retail-bridge` | `directplay/bridge.c` with [OpenDPlay](https://github.com/CodaLilitari/OpenDPlay) | [`directplay/README.md`](directplay/README.md) |
 | Native competitive bots | `bin/bots-linux-x86_64/jk-bot-competitive` | Upstream OpenJKDF2 `b724b7f5` with `native/candidate/bot-competitive-v171.patch` | [`native/v171-stock-build.json`](native/v171-stock-build.json) |
 | JKWeb bots | `bin/bots-jkweb/openjkdf2.{js,wasm}` | Tristamus's `web-mp` at `2bc6a33b`, JediKnight.Zone kit 265, with `web_bots/candidate/unified-v171.patch` | [`unified-v171-wasm.json`](web_bots/candidate/unified-v171-wasm.json) |
 | Native JK Zone bots | `bin/bots-linux-x86_64/jk-bot-jkzone` | [OpenJedaii](https://github.com/CodaLilitari/OpenJedaii) `afab1e7c` with `native/candidate/bot-openjedaii-v180.patch` | [`jkzone-openjedaii-v180-build.json`](native/jkzone-openjedaii-v180-build.json) |
@@ -44,9 +45,9 @@ The packaged engines match their receipts byte for byte. Desktop players can joi
 - Python administration: start/stop, saved settings, stock/custom episode catalog, map selection, limits, log output, file preflight and isolated run directories.
 - Persistent admin credentials for ordinary player chat commands, with explicit key issuance/revocation, an offline proof helper, and server-executed kick/next-level actions. See [Chat administration](docs/CHAT_ADMIN.md).
 - GitLab release checks on startup and every six hours, verified package installation, optional automatic installation between sessions, and rollback recovery.
-- A compiled Linux x86-64 dedicated engine, built from pinned upstream OpenJKDF2 (`b724b7f5`) with server-side transport changes. JK Cross Server 0.4.0-dev and Adjoin Arena up to 0.7.4 built it from the OpenJKDF2-MotS-Fixes fork.
+- A compiled Linux x86-64 dedicated engine, built from pinned OpenJedaii (`afab1e7c`) with server-side transport changes. JK Cross Server 0.5.0-dev built it from upstream OpenJKDF2. JK Cross Server 0.4.0-dev and Adjoin Arena up to 0.7.4 built it from the OpenJKDF2-MotS-Fixes fork.
 - Competitive player bots: a native Linux client for this server, a JKWeb engine and a native Linux client for JK Zone, with their launchers, patches, relink inputs and build receipts.
-- A compiled Windows 32-bit DirectPlay bridge and its C source. On Linux it runs through Wine with a compatible original DirectPlay runtime.
+- A bridge for original Jedi Knight clients that needs neither Wine nor Microsoft's DirectPlay, with its C source. The earlier Windows bridge is still included.
 - A Python WebSocket/WebRTC gateway with custom episode and active-mod downloads, plus a hash-verifying fetcher for the unchanged published browser client.
 - Source patches, build instructions, tests, and qualification receipts.
 
@@ -217,13 +218,15 @@ Disabling downloads prevents asset chunks from being sent. The server still adve
 
 ## Enable retail
 
-Set the DirectPlay bridge path, enable the retail adapter, and on Linux set a Wine executable/launcher and a dedicated Wine prefix. That prefix needs a working original DirectPlay TCP/IP provider. The bridge itself contains no original game or Microsoft binaries. See `directplay/README.md` for tested runtime setup and precise provenance.
+Tick **Retail DirectPlay** in the control panel. On Linux nothing else is needed: the packaged bridge speaks DirectPlay itself. Original players join with the game's own TCP/IP connection and the server's address. Open UDP 47624, TCP 2300–2349 and UDP 2350–2400 for them, and expect to need a LAN or VPN, because the original protocol doesn't pass through NAT.
+
+The earlier bridge through Wine and Microsoft's DirectPlay still works. Set the path to `directplay/gateway.exe`, a Wine executable and a prefix as described in [`directplay/README.md`](directplay/README.md).
 
 Mixed sessions reserve DirectPlay identities for native/browser participants. The engine uses those real identities, so an ordinary retail peer can address them. Mixed mode supports up to 15 playing clients, shared by humans and bots. The engine adds the dedicated host separately. Stock maps may impose a lower practical spawn limit. The retail session browser also counts reserved transport identities. The administration panel's joined-player count excludes these reservations.
 
 ## Network configuration
 
-Defaults keep administration and the browser gateway on loopback. Native GNS uses UDP 3500 by default. DirectPlay uses the original TCP/IP provider's discovery and session sockets. For an Internet host, configure the appropriate routing/firewall and browser TLS/WebSocket reverse proxy deliberately. Do not expose the administration port as a game endpoint.
+Defaults keep administration and the browser gateway on loopback. Native GNS uses UDP 3500 by default. The retail bridge uses the ports of the original TCP/IP provider: UDP 47624, TCP 2300–2349 and UDP 2350–2400. For an Internet host, configure the appropriate routing/firewall and browser TLS/WebSocket reverse proxy deliberately. Do not expose the administration port as a game endpoint.
 
 See `docs/NETWORKING.md` for the endpoint table, LAN connection steps, remote administration, browser profile setup, and STUN/TURN configuration.
 

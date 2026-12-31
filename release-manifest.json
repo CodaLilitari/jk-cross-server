@@ -14,7 +14,7 @@
     },
     "CHANGELOG.md": {
       "mode": 420,
-      "sha256": "b546f41ed892fd76abf54c2a96bfdbc96211445607740e7840f1040694551545"
+      "sha256": "61155472b1a998976aaa98549a594c00f7e8467efa9857bcd884fccdde994d24"
     },
     "LICENSE": {
       "mode": 420,
@@ -22,7 +22,7 @@
     },
     "NOTICE.md": {
       "mode": 420,
-      "sha256": "e9147ec345c8375980a2b5b1f1af51fbbdbd444818fc10062edec74355227929"
+      "sha256": "fe8539e5a301668b4a1d875c4a8fef02cb21fd32027661943fe428ee8610dc69"
     },
     "PR4.md": {
       "mode": 420,
@@ -30,7 +30,7 @@
     },
     "README.md": {
       "mode": 420,
-      "sha256": "fa28b9348f3493822142c10bacc49c6767c5305dacd660f658c6590d1e8d4c2f"
+      "sha256": "29f97be1f253ab16462d29962e3f7fdc8147557b284653d8f49429cb203d2333"
     },
     "Start-Server.command": {
       "mode": 493,
@@ -78,11 +78,15 @@
     },
     "bin/linux-x86_64/libGameNetworkingSockets.so": {
       "mode": 493,
-      "sha256": "5cfe0cf2f8a06ed4f3c8da9e9e355b8e7b695bcc1beb08e826f2cf59470539cb"
+      "sha256": "20d1ac32bde5a6395fbb2607de2ff9d027b7dd5781e532bcab6cc8849eb18252"
     },
     "bin/linux-x86_64/openjkdf2": {
       "mode": 493,
-      "sha256": "c48d9c8dee121ca13c964ec236a2dbd17f3d6253dfa5708870d43e335d20b763"
+      "sha256": "6be925cff797b6198f85a86e0f8c5e789818ec0f312b377dbdc831c9a17c6fc9"
+    },
+    "bin/linux-x86_64/retail-bridge": {
+      "mode": 493,
+      "sha256": "536eeff5be55ccd3d5bc11a30115a1565623a67dc80ceefc9560c1b0e999fdb6"
     },
     "bots/PROFILES_PROVENANCE.md": {
       "mode": 420,
@@ -302,11 +306,15 @@
     },
     "directplay/Makefile": {
       "mode": 420,
-      "sha256": "a62f99a0513e4f7eee3c67bf62f19dcb973fff5bffacb1add6f7691f0ba4e394"
+      "sha256": "54843a4a1b6f64428b8045eda8c1222b75ccbe4e651993488d4da1d06216422e"
     },
     "directplay/README.md": {
       "mode": 420,
-      "sha256": "15b625712bf6d00676a849ab7a7fc96dac1bac061dd810cef3298d09dd48ee2e"
+      "sha256": "a88a73749025a2db8cc5f17b6462c6d558c348e66e1bf7d8da4ac4fff8506936"
+    },
+    "directplay/bridge.c": {
+      "mode": 420,
+      "sha256": "e1617b6985ace030afa8b3436ac534f6385d902fe3343671356e87374a107a9d"
     },
     "directplay/departure_policy.h": {
       "mode": 420,
@@ -323,6 +331,30 @@
     "directplay/gateway.exe": {
       "mode": 493,
       "sha256": "a6ee44527a7e60de8df02c6294a39e39a78c5e1745b2ed3c29b91e502f432082"
+    },
+    "directplay/opendplay/LICENSE": {
+      "mode": 420,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "directplay/opendplay/LICENSE-ADDENDUM.md": {
+      "mode": 420,
+      "sha256": "a653a5ce0c967246f34776f034efa8d984349437669fb0ea1ac01b682e024033"
+    },
+    "directplay/opendplay/NOTICE": {
+      "mode": 420,
+      "sha256": "cbf0d57a8dc18375a809986cd8b39c9598fd94ac77ec0a8059839de5bfd058ad"
+    },
+    "directplay/opendplay/opendplay.c": {
+      "mode": 420,
+      "sha256": "9a6d8c46438825e031f9f3de17870de3e7a5859e37d3c94c8eebc4dbd78dc331"
+    },
+    "directplay/opendplay/opendplay.h": {
+      "mode": 420,
+      "sha256": "50acbe4b465194da0f108f3c6a1a6ac1cc9e6f5c36d6aab79c6fb7275f56d753"
+    },
+    "directplay/opendplay/socket_compat.h": {
+      "mode": 420,
+      "sha256": "42d052854ee6c4ef0756119bda62ec6909874e025dab7d1b994d80fdede02b0b"
     },
     "directplay/protocol.c": {
       "mode": 420,
@@ -370,7 +402,7 @@
     },
     "docs/ARCHITECTURE.md": {
       "mode": 420,
-      "sha256": "8f9ad39f91adf8052a34ff6514484e2f7960650a7c10f4bcaa568dce26c5e6b9"
+      "sha256": "0676c31d760c6daba582074a16846e0724cb86a7b073a6534adf3661704db41a"
     },
     "docs/BOTS_BEHAVIOR.md": {
       "mode": 420,
@@ -528,6 +560,10 @@
       "mode": 420,
       "sha256": "4b8bfc7805bdd8794241597f1ac1c1f6201fca57a053afd97073847fc72e2bdb"
     },
+    "docs/HANDOFF_SERVER_2026-12-31.md": {
+      "mode": 420,
+      "sha256": "6e9b39cb4383503ec97d2f6ddaf8d0813076c946690f6995d92a5b2256d406fd"
+    },
     "docs/LESSONS_LEARNED.md": {
       "mode": 420,
       "sha256": "682d2c4e533b99db321103000179dd290d9893367938f11e19eacec05aacdd25"
@@ -558,11 +594,11 @@
     },
     "docs/NETWORKING.md": {
       "mode": 420,
-      "sha256": "1647f09f1fb1fc81b4080ec8aa0d97309857e83ebf20c99bc1047564e31f279a"
+      "sha256": "962238e0d9aea8bb12db4cc897d8f5b3183155015648363bce0f3cb4e60619f6"
     },
     "docs/PLATFORMS.md": {
       "mode": 420,
-      "sha256": "965412f9f8800afc8c3bbf471c6efd40c5fdb9f8d222ad9af2179d95a733d4e1"
+      "sha256": "9ae98ab0ab2cb8f68018eed048c3cb7668e7629939dc273825bc749e462cc0e8"
     },
     "docs/QUALIFICATION.md": {
       "mode": 420,
@@ -570,7 +606,7 @@
     },
     "docs/README.md": {
       "mode": 420,
-      "sha256": "0e2f8f5361cb3a41b7ceda831f4f46f2c35fc7593d5ec6505f0c0a33ce955cba"
+      "sha256": "bcc28c0429f74b97b86e6b9e20eb508658b4f8db71b7b8f880bed5391ce825ea"
     },
     "docs/RED_DECISION_EXPERIMENT.md": {
       "mode": 420,
@@ -994,7 +1030,7 @@
     },
     "manager/config.py": {
       "mode": 420,
-      "sha256": "fdc2a130e1b29677808a675193961213a412803369a5652777f00744e7bbdfb4"
+      "sha256": "842a3d4803fdfe54d2700568c9b9f02ce2a5398a07544cca418193f66d010cb2"
     },
     "manager/content.py": {
       "mode": 420,
@@ -1006,7 +1042,7 @@
     },
     "manager/runtime.py": {
       "mode": 420,
-      "sha256": "9a88a63a69cdf1ebc49650f9959af2a7a5a538e78db532fb897581c8e4cc1b85"
+      "sha256": "722a5b754149ac3125ebbbb8b82d356fc5164fc311c54ed0b10b6ce2a8ce052f"
     },
     "manager/spectator.py": {
       "mode": 420,
@@ -1022,7 +1058,7 @@
     },
     "manager/ui/index.html": {
       "mode": 420,
-      "sha256": "ccf9f21af3384bad013c93446c0dcac7b105b44b4a4993622cf7f3a3e2cd8df3"
+      "sha256": "34fa3297a3e1ab2270ed9960cb1f52d66db3bebcae4d008062f9ab44aed66a4c"
     },
     "manager/ui/spectator-geometry.js": {
       "mode": 420,
@@ -1050,11 +1086,11 @@
     },
     "native/BUILD.json": {
       "mode": 420,
-      "sha256": "3edf993e83dbc889728f27e82ef12543db23f2c6c0c67812f77a9dc5f3d17e57"
+      "sha256": "c18d2dd6e2fd6dfcf28ae42569ffbc62194a82be2c35494c6a9719bf9091c325"
     },
     "native/README.md": {
       "mode": 420,
-      "sha256": "ab75759f6bf57d24e6fb7b99c5592e99d71a5b4dfe44ab97a2d10bd45ec408dd"
+      "sha256": "378073be77c79cf315bb18bbf77d8fc8f34c6ca2f554db467906d377c06fd898"
     },
     "native/arena_pace.c": {
       "mode": 420,
@@ -1074,7 +1110,7 @@
     },
     "native/build.sh": {
       "mode": 493,
-      "sha256": "e8dec9e261f8555e74a74641c427cc1cd6d537c76666a425188fc33e35ab22fc"
+      "sha256": "a0648a074acb3c896bc5bb60c5e5c3e365e1796d78d470761123c3a5c81faa67"
     },
     "native/build_arena_pace.py": {
       "mode": 420,
@@ -1374,7 +1410,7 @@
     },
     "native/crossplay-dedicated.patch": {
       "mode": 420,
-      "sha256": "9e86c890faf4364c214db34e14b1ca4dcd9fb9024fd675b15f03ef71a0f87ff4"
+      "sha256": "6b5452f4e95c460b851a998239456e82c48f0846d1524abce675beafa313f2ff"
     },
     "native/custom-episode.patch": {
       "mode": 420,
@@ -1458,7 +1494,7 @@
     },
     "native/package_native.py": {
       "mode": 420,
-      "sha256": "81dbec0c9c8d82447c70ac12103baf0c7a53329b640b5718e336f3b809cfdafd"
+      "sha256": "038f41b5ff67f712754a0a09d370085d571f67dcc93afc673eda411536d9d1ad"
     },
     "native/planner-go-build.json": {
       "mode": 420,
@@ -1470,7 +1506,7 @@
     },
     "native/protocol.md": {
       "mode": 420,
-      "sha256": "053b1c244c41e15c352886a64bfdae1d4e2aef3c736fd9296c512d7c3037244a"
+      "sha256": "4dc7c98be1af8e93c8a4f35a70b8f01afa00ccc560e5452f6fafb6d54c9a76d3"
     },
     "native/rebuild_spectator_geometry.py": {
       "mode": 420,
@@ -1550,7 +1586,7 @@
     },
     "native/relink-linux-x86_64.tar.gz": {
       "mode": 420,
-      "sha256": "836c0fe2e09fa51371223bff3886c1b03d3b91c01ff0215d40a59e8d06b48b9b"
+      "sha256": "2b836b0ecc6e2da31d377ad1b9ec588e1f5bf381823dc3bf16c8d30df572bfe8"
     },
     "native/reproduce_red_build.py": {
       "mode": 420,
@@ -1986,7 +2022,7 @@
     },
     "packaging/Dockerfile": {
       "mode": 420,
-      "sha256": "662586e46c8e5bdc4644f2bdf9dc117116d0269aa8059c10a6803ad0247294cc"
+      "sha256": "1df3ec7683fd5d2ca7d1743c5cc8dc31e000ba2e5d5ed0a15d07f19a6863a5b2"
     },
     "packaging/compose.yaml": {
       "mode": 420,
@@ -1994,7 +2030,7 @@
     },
     "packaging/container_runtime.py": {
       "mode": 420,
-      "sha256": "830eb3885c25f76eb068d4170a960a3c19a841f1dc8682db5fcf468bb87c3d17"
+      "sha256": "5a1b4e8997f90f4b98417f5cfb274866a515600002cffe4c040e64a8958b196b"
     },
     "qa/adjoin-arena-competitive-native.json": {
       "mode": 420,
@@ -4423,6 +4459,10 @@
     "tests/test_replay_pose_validation.py": {
       "mode": 420,
       "sha256": "43db9a82fa92f9bd7d19e217e504bd83a73d7883799b07d0ecdd7b25f1f2795e"
+    },
+    "tests/test_retail_bridge.py": {
+      "mode": 420,
+      "sha256": "a4c5e7c530ed74d4fb0e7b8feb38c6c876571518122334e0ef148e637881b452"
     },
     "tests/test_runtime_display.py": {
       "mode": 420,

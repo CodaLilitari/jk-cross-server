@@ -17,6 +17,7 @@ from web_gateway.ipc import NativeIPC
 from web_gateway.gateway import WebGateway, session_details
 from web_gateway.assets import build_asset_provider
 from . import config as conf
+from .config import needs_wine, retail_bridge
 from .content import child_casefold, preflight
 from .broker import AdapterBroker
 from .authority import AuthorityStore
@@ -387,13 +388,14 @@ class ServerManager:
                 if self.config["retail_enabled"]:
                     bridge_env = base_env.copy()
                     bridge_env.update(JK_GATEWAY_TOKEN=token, JK_GATEWAY_PORT=str(self.config["broker_port"]))
-                    if self.config["wine_prefix"]:
-                        bridge_env["WINEPREFIX"] = self.config["wine_prefix"]
-                    bridge = [self.config["directplay_bridge"], "--pool", str(min(self.config["max_players"], 15))]
-                    if os.name != "nt":
+                    program = retail_bridge(self.config)
+                    bridge = [str(program), "--pool", str(min(self.config["max_players"], 15))]
+                    if needs_wine(program):
                         bridge.insert(0, self.config["wine"])
-                    # Resolve Wine's independent display before starting core.
-                    bridge, bridge_env = configure_retail(bridge, bridge_env)
+                        if self.config["wine_prefix"]:
+                            bridge_env["WINEPREFIX"] = self.config["wine_prefix"]
+                        # Resolve Wine's independent display before starting core.
+                        bridge, bridge_env = configure_retail(bridge, bridge_env)
                 self.ipc = NativeIPC(port=self.config["ipc_port"], token=token)
                 ipc, generation = self.ipc, self.generation
                 async def receive_info(mode, entry):

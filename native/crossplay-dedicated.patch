@@ -496,32 +496,8 @@ index 00000000..89a72603
 +}
 +#endif
 +#endif
-diff --git a/src/Dss/sithDSSThing.c b/src/Dss/sithDSSThing.c
-index 7b467ba8..6d5b7be5 100644
---- a/src/Dss/sithDSSThing.c
-+++ b/src/Dss/sithDSSThing.c
-@@ -155,7 +155,8 @@ void sithDSSThing_UpdateState(SithThing *pThing, int toID, int outstream)
-         NETMSG_PUSHS16(pThing->puppet->field_0);
-         NETMSG_PUSHS16(pThing->puppet->field_4);
-     }
--    NETMSG_PUSHS32(pThing->light);
-+    // The peer's matching reader consumes this field as float32.
-+    NETMSG_PUSHF32(pThing->light);
-     switch ( pThing->type )
-     {
-         case SITH_THING_ACTOR:
-@@ -1500,7 +1501,8 @@ int sithDSSThing_ProcessCreateThing(SithMessage *pMsg)
-         int pThing2Id = NETMSG_POPS32();
-         if ( pThing2Id < 0 )
-         {
--            SithSector* pSector = sithSector_GetPtrFromIdx(NETMSG_POPS16());
-+            // MotS CreateThing sends its sector as a 32-bit integer.
-+            SithSector* pSector = sithSector_GetPtrFromIdx(NETMSG_POPS32());
-             if ( !pSector )
-                 return 0;
-             rdVector3 pos = NETMSG_POPVEC3();
 diff --git a/src/Dss/sithMulti.c b/src/Dss/sithMulti.c
-index 92f60769..ae1e3ae7 100644
+index 5888c52f..3a5701dc 100644
 --- a/src/Dss/sithMulti.c
 +++ b/src/Dss/sithMulti.c
 @@ -13,6 +13,8 @@
@@ -533,7 +509,7 @@ index 92f60769..ae1e3ae7 100644
  #include "World/sithSoundClass.h"
  #include "stdPlatform.h"
  #include "World/sithSector.h"
-@@ -60,19 +62,22 @@ void sithMulti_SendChat(const char *pStr, int arg0, int arg1)
+@@ -105,19 +107,22 @@ void sithMulti_SendChatTo(const char *pStr, int arg0, int arg1, int idTo)
  // MOTS altered
  int sithMulti_ProcessChat(SithMessage *pMsg)
  {
@@ -568,7 +544,7 @@ index 92f60769..ae1e3ae7 100644
  
      if ( arg1 < 0 )
          jk_snwprintf(sithMulti_chatWStrTmp, 256, u"%S", v5); // Added: char -> wchar
-@@ -208,6 +213,9 @@ int sithMulti_Startup()
+@@ -255,6 +260,9 @@ int sithMulti_Startup()
      SithThing **v5; // ebp
      int v7; // ecx
  
@@ -578,56 +554,7 @@ index 92f60769..ae1e3ae7 100644
      g_submodeFlags |= 1u;
      sithMulti_quitGameState = 0;
      sithMulti_bTimelimitMet = 0;
-@@ -1039,13 +1047,30 @@ void sithMulti_InitTick(uint32_t tickrate)
-     sithNet_dword_8C4BA8 = 0;
- }
- 
-+/* The map's player records also contain spawn positions. Keep that complete
-+ * count for respawn masks and SyncPlayers, but admit only the configured
-+ * session capacity. idx_13b4_related already includes a dedicated host slot.
-+ * Every transport reaches this common game-layer allocation gate. */
-+static int sithMulti_FindJoinSlot(void)
-+{
-+    if (idx_13b4_related <= 0) return -1;
-+    uint32_t limit = (uint32_t)idx_13b4_related;
-+    if (limit > jkPlayer_maxPlayers) limit = jkPlayer_maxPlayers;
-+    if (limit > JKPLAYER_NUM_INFOS) limit = JKPLAYER_NUM_INFOS;
-+    for (uint32_t slot = 0; slot < limit; slot++)
-+    {
-+        SithPlayer *player = &jkPlayer_playerInfos[slot];
-+        if ((player->flags & 2) != 0 && !player->playerNetId) return (int)slot;
-+    }
-+    return -1;
-+}
-+
- int sithMulti_ProcessJoinRequest(SithMessage *pMsg)
- {
-     int v1; // esi
-     uint32_t v3; // eax
-     SithPlayer* v4; // ecx
--    uint32_t v5; // ecx
--    SithPlayer* v6; // eax
-+    int v5; // ecx
-     uint32_t v7; // eax
-     int *v8; // ecx
-     uint32_t v9; // eax
-@@ -1122,13 +1147,8 @@ int sithMulti_ProcessJoinRequest(SithMessage *pMsg)
-                 return 1;
-             }
-         }
--        for (v5 = 0; v5 < jkPlayer_maxPlayers; v5++)
--        {
--            v6 = &jkPlayer_playerInfos[v5];
--            if ( (v6->flags & 2) != 0 && !v6->playerNetId )
--                break;
--        }
--        if ( v5 == jkPlayer_maxPlayers )
-+        v5 = sithMulti_FindJoinSlot();
-+        if (v5 < 0)
-         {
-             sithMulti_verbosePrintf("Too many players\n");
-             NETMSG_START;
-@@ -1596,4 +1616,4 @@ void sithMulti_FinishJoining(int code, int param2, int playerId)
+@@ -1898,4 +1906,4 @@ void sithMulti_FinishJoining(int code, int param2, int playerId)
      NETMSG_END(0x24);
  
      sithComm_SendMsgToPlayer(&sithComm_netMsgTmp, playerId, 1, 0);
@@ -653,28 +580,28 @@ index c7a2230d..9c6d975c 100644
              }
  
 diff --git a/src/Engine/sithRender.c b/src/Engine/sithRender.c
-index f11392ab..e6e72e72 100644
+index 14279ab7..3a4e492b 100644
 --- a/src/Engine/sithRender.c
 +++ b/src/Engine/sithRender.c
-@@ -5,6 +5,7 @@
+@@ -9,6 +9,7 @@
  
  #include "Cog/sithCog.h"
  #include "Main/sithMain.h"
 +#include "Main/jkObserver.h"
  #include "World/sithMaterial.h"
- #include "World/sithModel.h"
- #include "Engine/sithKeyFrame.h"
-@@ -386,7 +387,8 @@ void sithRender_Draw()
+ #include "World/sithTemplate.h"
+ #include "Win95/stdDisplay.h"
+@@ -1987,7 +1988,8 @@ void sithRender_Draw()
      if (!sithCamera_g_pCurCamera || !sithCamera_g_pCurCamera->sector)
          return;
  
 -    sithPlayer_SetScreenTint(sithCamera_g_pCurCamera->sector->tint.x, sithCamera_g_pCurCamera->sector->tint.y, sithCamera_g_pCurCamera->sector->tint.z);
 +    if (!jkObserver_IsRenderPass())
 +        sithPlayer_SetScreenTint(sithCamera_g_pCurCamera->sector->tint.x, sithCamera_g_pCurCamera->sector->tint.y, sithCamera_g_pCurCamera->sector->tint.z);
- 
-     // TODO: Verify this is expensive
- #ifndef TARGET_TWL
-@@ -549,7 +551,7 @@ void sithRender_Draw()
+ #ifdef JK_HAS_LEVEL_FOG
+     sithFog_UpdateFrame(sithCamera_g_pCurCamera->sector, &sithCamera_g_pCurCamera->lookPos, sithTime_g_frameTimeFlex);
+     sithRender_fogActive = sithFog_IsActive() || Main_bIndy; // Altered: Infernal Machine levels bring fog along
+@@ -2167,7 +2169,7 @@ void sithRender_Draw()
  
  #ifdef JKM_LIGHTING
      // MOTS added
@@ -683,7 +610,7 @@ index f11392ab..e6e72e72 100644
          int local_8, iVar6, iVar5;
  
          if (0.0 <= sithRender_008d4098) {
-@@ -699,7 +701,7 @@ void sithRender_BuildVisibleSectorList(SithSector *pSector, rdClipFrustum *pFrus
+@@ -2323,7 +2325,7 @@ void sithRender_BuildVisibleSectorList(SithSector *pSector, rdClipFrustum *pFrus
          }
  
          sithRender_aVisibleSectors[sithRender_g_numVisibleSectors++] = pSector;
@@ -692,7 +619,7 @@ index f11392ab..e6e72e72 100644
          {
              pSector->flags |= SITH_SECTOR_SEEN;
              if ( (pSector->flags & SITH_SECTOR_COGLINKED) != 0 )
-@@ -1046,7 +1048,7 @@ void sithRender_NoClip(SithSector *sector, rdClipFrustum *frustumArg, flex_t pre
+@@ -2670,7 +2672,7 @@ void sithRender_NoClip(SithSector *sector, rdClipFrustum *frustumArg, flex_t pre
          }
  
          sithRender_aVisibleSectors[sithRender_g_numVisibleSectors++] = sector;
@@ -701,7 +628,7 @@ index f11392ab..e6e72e72 100644
          {
              sector->flags |= SITH_SECTOR_SEEN;
              if ( (sector->flags & SITH_SECTOR_COGLINKED) != 0 )
-@@ -1282,7 +1284,7 @@ void sithRender_KindaClipAssignFrustum(SithSector *sector, rdClipFrustum *frustu
+@@ -2906,7 +2908,7 @@ void sithRender_KindaClipAssignFrustum(SithSector *sector, rdClipFrustum *frustu
      }
  
      sithRender_aVisibleSectors[sithRender_g_numVisibleSectors++] = sector;
@@ -710,7 +637,7 @@ index f11392ab..e6e72e72 100644
      {
          sector->flags |= SITH_SECTOR_SEEN;
          if ( (sector->flags & SITH_SECTOR_COGLINKED) != 0 )
-@@ -2974,11 +2976,13 @@ void sithRender_RenderThings()
+@@ -4674,11 +4676,13 @@ void sithRender_RenderThings()
  int sithRender_RenderThing(SithThing *pThing)
  {
      int ret;
@@ -725,7 +652,7 @@ index f11392ab..e6e72e72 100644
      {
          if (pThing->flags & SITH_TF_CAPTURED) {
              sithCog_ThingSendMessage(pThing, 0, SITH_MESSAGE_SIGHTED);
-@@ -2991,7 +2995,7 @@ int sithRender_RenderThing(SithThing *pThing)
+@@ -4691,7 +4695,7 @@ int sithRender_RenderThing(SithThing *pThing)
          pThing->flags |= SITH_TF_INCAMFOV;
      }
  
@@ -734,7 +661,7 @@ index f11392ab..e6e72e72 100644
      pThing->orient.scale = pThing->position;
  
  #ifdef TARGET_TWL
-@@ -3014,8 +3018,9 @@ int sithRender_RenderThing(SithThing *pThing)
+@@ -4714,8 +4718,9 @@ int sithRender_RenderThing(SithThing *pThing)
  #endif
  
      ret = rdThing_Draw(&pThing->renderData, &pThing->orient);
@@ -746,7 +673,7 @@ index f11392ab..e6e72e72 100644
          sithRender_pExtraThingRenderFunc(pThing);
      }
  #ifdef TARGET_TWL
-@@ -3026,7 +3031,7 @@ int sithRender_RenderThing(SithThing *pThing)
+@@ -4726,7 +4731,7 @@ int sithRender_RenderThing(SithThing *pThing)
      }
  #endif
  
@@ -756,16 +683,17 @@ index f11392ab..e6e72e72 100644
          flex_t cameraDist = stdMath_Dist3D1(pThing->transformedPos.x, pThing->transformedPos.y, pThing->transformedPos.z);
          uint32_t flashG = pThing->explosionParams.flashG;
 diff --git a/src/Main/Main.c b/src/Main/Main.c
-index 80d44261..9c6a53a3 100644
+index cc9c611d..82f2e42c 100644
 --- a/src/Main/Main.c
 +++ b/src/Main/Main.c
-@@ -1,4 +1,5 @@
+@@ -1,5 +1,6 @@
  #include "Main.h"
+ #include "Gameplay/jkRoleplay.h"
 +#include "Main/jkObserver.h"
  
  #include "../jk.h"
  #include "stdPlatform.h"
-@@ -439,6 +440,16 @@ int Main_Startup(const char *cmdline)
+@@ -581,6 +582,16 @@ int Main_Startup(const char *cmdline)
          }
      }
      stdStartup(&hs); // Added
@@ -779,19 +707,19 @@ index 80d44261..9c6a53a3 100644
 +        }
 +        fclose(marker);
 +    } else
- #ifdef OPENJKDF2_ENABLE_CAPTURE
-     if (!stdCapture_IsActive()) // Capture uses only its staged CWD.
- #endif
-@@ -573,6 +584,7 @@ int Main_Startup(const char *cmdline)
- 
- void Main_Shutdown()
+     if (!stdCapture_IsActive() && !Main_bIndy // Altered: Indy brings its data along and keeps a folder of its own
+ #ifdef OPENJKDF2_AGENT_HOOKS
+         && !stdAgent_IsActive()
+@@ -800,6 +811,7 @@ void Main_Shutdown()
  {
-+    jkObserver_Shutdown();
      stdPlatform_Printf("OpenJKDF2: %s\n", __func__);
  
++    jkObserver_Shutdown();
      dwMain_Shutdown(); // Added: DroidWorks app layer (no-op if not started)
+ #ifdef OPENJEDAII_INDY_DESKTOP
+     if (Main_bIndy)
 diff --git a/src/Main/jkGame.c b/src/Main/jkGame.c
-index 78702fbc..41467eae 100644
+index 16c79050..f4df12af 100644
 --- a/src/Main/jkGame.c
 +++ b/src/Main/jkGame.c
 @@ -1,5 +1,6 @@
@@ -801,7 +729,7 @@ index 78702fbc..41467eae 100644
  
  #include "General/stdPalEffects.h"
  #include "Main/sithMain.h"
-@@ -136,6 +137,7 @@ void jkGame_SetDefaultSettings()
+@@ -138,6 +139,7 @@ void jkGame_SetDefaultSettings()
  
  int jkGame_Update()
  {
@@ -1515,35 +1443,36 @@ index 00000000..860810f0
 +#endif
 +#endif
 diff --git a/src/Main/sithMain.c b/src/Main/sithMain.c
-index b9154085..43278b78 100644
+index 78344ca0..1d1ff2f7 100644
 --- a/src/Main/sithMain.c
 +++ b/src/Main/sithMain.c
-@@ -1,5 +1,6 @@
+@@ -1,6 +1,7 @@
  #include "sithMain.h"
  #include "Main/stdCapture.h"
+ #include "Engine/sithIntersect.h"
 +#include "Main/jkObserver.h"
  
  #include "Main/jkGame.h"
  #include "Main/Main.h"
-@@ -221,6 +222,7 @@ void sithClose()
- {
+@@ -232,6 +233,7 @@ void sithClose()
+ #endif
      if ( sith_bOpen )
      {
 +        jkObserver_WorldClosing();
          sithSoundMixer_StopSong();
          sithRender_Close();
          sithAIAwareness_Close();
-@@ -586,4 +588,5 @@ void sithOpenPostProcess()
+@@ -620,4 +622,5 @@ void sithOpenPostProcess()
  #endif
          sithTime_Startup();
      }
 +    jkObserver_WorldOpened();
  }
 diff --git a/src/Platform/GL/std3D.c b/src/Platform/GL/std3D.c
-index 5c4b2867..86b1f335 100644
+index 8f1a9452..c94cf911 100644
 --- a/src/Platform/GL/std3D.c
 +++ b/src/Platform/GL/std3D.c
-@@ -9,6 +9,7 @@
+@@ -10,6 +10,7 @@
  #include "Engine/rdColormap.h"
  #include "Engine/rdroid.h"
  #include "Main/jkGame.h"
@@ -1551,7 +1480,7 @@ index 5c4b2867..86b1f335 100644
  #include "Gui/jkGUIRend.h"
  #include "World/jkPlayer.h"
  #include "General/stdBitmap.h"
-@@ -19,6 +20,7 @@
+@@ -21,6 +22,7 @@
  #include <stdbool.h>
  #include <stdio.h>
  #include <stdlib.h>
@@ -1559,7 +1488,7 @@ index 5c4b2867..86b1f335 100644
  #include "Platform/GL/shader_utils.h"
  #include "Platform/GL/jkgm.h"
  #include "Platform/GL/std3D_readback.h"
-@@ -755,8 +757,14 @@ int init_resources()
+@@ -1084,8 +1086,14 @@ int init_resources()
  
      for (int i = 0; i < 4*4; i++)
      {
@@ -1576,7 +1505,7 @@ index 5c4b2867..86b1f335 100644
          tiledrand_data[i].z = 0.0;
          rdVector_Normalize3Acc(&tiledrand_data[i]);
      }
-@@ -916,7 +924,7 @@ void std3D_FreeResources()
+@@ -1261,7 +1269,7 @@ static int std3D_GetViewWidth(void)
  
  int std3D_StartScene()
  {
@@ -1585,15 +1514,15 @@ index 5c4b2867..86b1f335 100644
  
      ++std3D_frameCount;
  
-@@ -924,6 +932,7 @@ int std3D_StartScene()
+@@ -1269,6 +1277,7 @@ int std3D_StartScene()
      if (!has_initted)
      {
          if (!init_resources()) {
 +            if (jkObserver_IsRenderPass()) { jkObserver_SetRenderError(); return 0; }
              stdPlatform_Printf("std3D: Failed to init resources, exiting...");
- #ifdef OPENJKDF2_ENABLE_CAPTURE
              if (Window_bRenderProbe) fprintf(stderr,"RENDERPROBE_FAILED OpenGL resource initialization\n");
-@@ -1009,8 +1018,14 @@ int std3D_StartScene()
+             else SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Error", "Failed to init resources, exiting...", NULL);
+@@ -1381,8 +1390,14 @@ int std3D_StartScene()
      glBindTexture(GL_TEXTURE_2D, tiledrand_texture);
      for (int i = 0; i < 4*4; i++)
      {
@@ -1610,7 +1539,7 @@ index 5c4b2867..86b1f335 100644
          tiledrand_data[i].z = 0.0;
          rdVector_Normalize3Acc(&tiledrand_data[i]);
          glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 4, 4, GL_RGB, GL_FLOAT, tiledrand_data);
-@@ -1066,7 +1081,7 @@ int std3D_StartScene()
+@@ -1438,7 +1453,7 @@ int std3D_StartScene()
  
  int std3D_EndScene()
  {
@@ -1619,19 +1548,12 @@ index 5c4b2867..86b1f335 100644
          last_tex = NULL;
          last_flags = 0;
          std3D_ResetRenderList();
-@@ -2299,15 +2314,17 @@ static void std3D_UploadPngFontAtlases(void)
+@@ -1964,10 +1979,11 @@ static void std3D_OverlayBlend(void)
  
  void std3D_DrawMenu()
  {
 -    if (Main_bHeadless) return;
 +    if (Main_bHeadless && !jkObserver_IsRenderPass()) return;
- 
- #if defined(SDL2_RENDER) && defined(TARGET_CAN_JKGM)
-     // Added: PNG font replacement - upload atlases with active GL context.
--    std3D_UploadPngFontAtlases();
-+    if (!jkObserver_IsRenderPass())
-+        std3D_UploadPngFontAtlases();
- #endif
  
      // PNG menu background support
 -    if (jkGuiRend_IsMenuActive() &&
@@ -1640,16 +1562,16 @@ index 5c4b2867..86b1f335 100644
          !jkCutscene_isRendering)
      {
          std3D_LoadPngMenuBackground();
-@@ -2318,6 +2335,8 @@ void std3D_DrawMenu()
- 
-     //printf("Draw menu\n");
+@@ -1981,6 +1997,8 @@ void std3D_DrawMenu()
+     std3D_vkScenePresented = 0;
+ #endif
      std3D_DrawSceneFbo();
 +    /* The live observer deliberately excludes host HUD, automap and console. */
 +    if (jkObserver_IsRenderPass()) { last_flags=0; return; }
-     //glFlush();
- 
-     // When the software renderer presented the world this frame, its buffer already contains the HUD
-@@ -2930,7 +2949,7 @@ void std3D_DrawMenu()
+     std3D_ShowKeptView();
+ #if STD_HDR_DISPLAY
+     if (std3D_vkScenePresented) stdHdrCompose_Begin();
+@@ -2568,7 +2586,7 @@ void std3D_DrawMenu()
  
  void std3D_DrawMapOverlay()
  {
@@ -1658,7 +1580,7 @@ index 5c4b2867..86b1f335 100644
  
      //glFlush();
  
-@@ -3328,7 +3347,7 @@ void std3D_DrawUIClearedRectRGBA(uint8_t color_r, uint8_t color_g, uint8_t color
+@@ -2966,7 +2984,7 @@ void std3D_DrawUIClearedRectRGBA(uint8_t color_r, uint8_t color_g, uint8_t color
  
  void std3D_DrawUIRenderList()
  {
@@ -1667,7 +1589,7 @@ index 5c4b2867..86b1f335 100644
      if (!GL_tmpUITrisAmt) return;
  
      //glFlush();
-@@ -4015,7 +4034,7 @@ void std3D_DoTex(rdDDrawSurface* tex, rdTri* tri, int tris_left)
+@@ -3833,7 +3851,7 @@ void std3D_DoTex(rdDDrawSurface* tex, rdTri* tri, int tris_left)
  
  void std3D_DrawRenderList()
  {
@@ -1675,8 +1597,8 @@ index 5c4b2867..86b1f335 100644
 +    if (Main_bHeadless && !jkObserver_IsRenderPass()) return;
  
      //printf("Draw render list\n");
-     glBindFramebuffer(GL_FRAMEBUFFER, std3D_pFb->fbo);
-@@ -4033,6 +4052,13 @@ void std3D_DrawRenderList()
+     glBindFramebuffer(GL_FRAMEBUFFER, std3D_GetActiveSceneFbo());
+@@ -3851,6 +3869,13 @@ void std3D_DrawRenderList()
      float internalWidth = Video_menuBuffer.format.width;
      float internalHeight = Video_menuBuffer.format.height;
  
@@ -1687,10 +1609,10 @@ index 5c4b2867..86b1f335 100644
 +        internalHeight = Window_ySize;
 +    }
 +
-     if (jkGuiBuildMulti_bRendering) {
+     if (jkGuiBuildMulti_bRendering || Main_bDroidWorks) { // DroidWorks draws in a corner of the menu buffer
          internalWidth = 640.0;
          internalHeight = 480.0;
-@@ -4411,7 +4437,7 @@ int std3D_DrawOverlay()
+@@ -4317,7 +4342,7 @@ int std3D_DrawOverlay()
  void std3D_UnloadAllTextures()
  {
  #ifndef SDL2_RENDER
@@ -1699,7 +1621,7 @@ index 5c4b2867..86b1f335 100644
          glDeleteTextures(std3D_loadedTexturesAmt, std3D_aLoadedTextures);
      }
      std3D_loadedTexturesAmt = 0;
-@@ -4422,7 +4448,7 @@ void std3D_UnloadAllTextures()
+@@ -4328,7 +4353,7 @@ void std3D_UnloadAllTextures()
  
  void std3D_AddRenderListTris(rdTri *tris, unsigned int num_tris)
  {
@@ -1708,7 +1630,7 @@ index 5c4b2867..86b1f335 100644
  
      if (GL_tmpTrisAmt + num_tris > STD3D_MAX_TRIS)
      {
-@@ -4436,7 +4462,7 @@ void std3D_AddRenderListTris(rdTri *tris, unsigned int num_tris)
+@@ -4342,7 +4367,7 @@ void std3D_AddRenderListTris(rdTri *tris, unsigned int num_tris)
  
  void std3D_AddRenderListLines(rdLine* lines, uint32_t num_lines)
  {
@@ -1717,7 +1639,7 @@ index 5c4b2867..86b1f335 100644
  
      if (GL_tmpLinesAmt + num_lines > STD3D_MAX_VERTICES)
      {
-@@ -4449,7 +4475,7 @@ void std3D_AddRenderListLines(rdLine* lines, uint32_t num_lines)
+@@ -4355,7 +4380,7 @@ void std3D_AddRenderListLines(rdLine* lines, uint32_t num_lines)
  
  int std3D_AddRenderListVertices(D3DVERTEX *aVertices, int count)
  {
@@ -1726,7 +1648,7 @@ index 5c4b2867..86b1f335 100644
  
      if (GL_tmpVerticesAmt + count >= STD3D_MAX_VERTICES)
      {
-@@ -4465,7 +4491,7 @@ int std3D_AddRenderListVertices(D3DVERTEX *aVertices, int count)
+@@ -4371,7 +4396,7 @@ int std3D_AddRenderListVertices(D3DVERTEX *aVertices, int count)
  
  void std3D_AddRenderListUITris(rdUITri *tris, unsigned int num_tris)
  {
@@ -1735,7 +1657,7 @@ index 5c4b2867..86b1f335 100644
  
      if (GL_tmpUITrisAmt + num_tris > STD3D_MAX_TRIS)
      {
-@@ -4479,8 +4505,9 @@ void std3D_AddRenderListUITris(rdUITri *tris, unsigned int num_tris)
+@@ -4385,8 +4410,9 @@ void std3D_AddRenderListUITris(rdUITri *tris, unsigned int num_tris)
  
  int std3D_ClearZBuffer()
  {
@@ -1747,7 +1669,7 @@ index 5c4b2867..86b1f335 100644
  
  #ifdef RDRASTER_SW_ZBUFFER
      // the software rasterizer keeps its own depth buffer; clear it on the same hook JK uses
-@@ -4495,7 +4522,7 @@ int std3D_ClearZBuffer()
+@@ -4416,7 +4442,7 @@ size_t std3D_GetTextureCacheSlot(void)
  
  int std3D_AddToTextureCache(tVBuffer *vbuf, rdDDrawSurface *texture, int is_alpha_tex, int no_alpha)
  {
@@ -1756,7 +1678,7 @@ index 5c4b2867..86b1f335 100644
      if (!has_initted) return 0;
      if (!vbuf || !texture) return 1;
      if (texture->texture_loaded) return 1;
-@@ -4708,7 +4735,7 @@ int std3D_GetBitmapCacheIdx()
+@@ -4691,7 +4717,7 @@ int std3D_GetBitmapCacheIdx()
  
  int std3D_AddBitmapToTextureCache(stdBitmap *texture, int mipIdx, int is_alpha_tex, int no_alpha)
  {
@@ -1765,7 +1687,7 @@ index 5c4b2867..86b1f335 100644
      if (!has_initted) return 0;
      if (!texture) return 1;
      if (mipIdx >= texture->numMips) return 1;
-@@ -5397,7 +5424,7 @@ void std3D_PurgeEntireTextureCache()
+@@ -5438,7 +5464,7 @@ void std3D_PurgeEntireTextureCache()
      // (a level loaded after another, a palette switched back and forth).
      loaded_colormap = NULL;
  
@@ -1774,7 +1696,7 @@ index 5c4b2867..86b1f335 100644
          std3D_loadedTexturesAmt = 0;
          return;
      }
-@@ -5489,3 +5516,37 @@ int std3D_IsReady()
+@@ -5530,3 +5556,37 @@ int std3D_IsReady()
  {
      return has_initted;
  }
@@ -2253,20 +2175,24 @@ index 00000000..780eb549
 +}
 +#endif
 diff --git a/src/Platform/Networking/GNS/stdComm_GNS.cpp b/src/Platform/Networking/GNS/stdComm_GNS.cpp
-index c0c10f6f..03ae9a51 100644
+index 8f5c8d92..259b12e9 100644
 --- a/src/Platform/Networking/GNS/stdComm_GNS.cpp
 +++ b/src/Platform/Networking/GNS/stdComm_GNS.cpp
-@@ -1,7 +1,9 @@
+@@ -1,4 +1,5 @@
  #include "stdComm_GNS.h"
 +#include "Main/jkObserver.h"
  
  #include "Win95/stdComm.h"
- #include "Dss/sithMulti.h"
+ #ifdef PLATFORM_JKZONE
+@@ -17,6 +18,7 @@
+ #include "Platform/Networking/jkCoopJoin.h"
+ #include "Main/stdCapture.h"
+ #include "Main/stdAgent.h"
 +#include "Dss/sithAdmin.h"
  #include "General/stdString.h"
  #include "stdPlatform.h"
  #include "jk.h"
-@@ -21,6 +23,10 @@
+@@ -36,6 +38,10 @@
  #include <queue>
  #include <map>
  #include <cctype>
@@ -2277,15 +2203,7 @@ index c0c10f6f..03ae9a51 100644
  
  #include <steam/steamnetworkingsockets.h>
  #include <steam/isteamnetworkingmessages.h>
-@@ -74,6 +80,7 @@ extern char16_t jkGuiMultiplayer_ipText[256];
- char jkGuiMultiplayer_ipText_conv[256];
- static int sithDplayGNS_numEnumd = 0;
- extern int Main_bVerboseNetworking;
-+extern int32_t Main_bDedicatedServer;
- 
- typedef bool (*GameNetworkingSockets_Init_t)( const SteamNetworkingIdentity *pIdentity, SteamNetworkingErrMsg &errMsg );
- typedef ISteamNetworkingUtils* (*SteamNetworkingUtils_t)(void);
-@@ -319,10 +326,37 @@ public:
+@@ -358,11 +364,38 @@ public:
          // the next host's join handshake, which aborts the new client's sync (matching
          // sithMulti_sendto_id) and removes them -> they time out and never appear.
          std::queue<int>().swap(m_DisconnectedPeers);
@@ -2310,6 +2228,7 @@ index c0c10f6f..03ae9a51 100644
 +            }
 +            stdPlatform_Printf("GATEWAY_LISTEN 127.0.0.1:%ld protocol=1\n", port);
 +        }
+         return true;
      }
  
      void Shutdown()
@@ -2323,7 +2242,7 @@ index c0c10f6f..03ae9a51 100644
          // Close all the connections
          Printf( "Closing connections...\n" );
          for ( auto it: m_mapClients )
-@@ -347,9 +381,13 @@ public:
+@@ -387,9 +420,13 @@ public:
  
      void RunStep()
      {
@@ -2337,7 +2256,7 @@ index c0c10f6f..03ae9a51 100644
          //TickBroadcastOut();
      }
  
-@@ -375,11 +413,28 @@ public:
+@@ -415,11 +452,28 @@ public:
              int dis_id = m_DisconnectedPeers.front();
              m_DisconnectedPeers.pop();
  
@@ -2366,7 +2285,7 @@ index c0c10f6f..03ae9a51 100644
          ISteamNetworkingMessage *pIncomingMsg = nullptr;
          int numMsgs = m_pInterface->ReceiveMessagesOnPollGroup( m_hPollGroup, &pIncomingMsg, 1 );
          if ( numMsgs == 0 )
-@@ -390,16 +445,27 @@ public:
+@@ -430,16 +484,27 @@ public:
          }
          assert( numMsgs == 1 && pIncomingMsg );
          auto itClient = m_mapClients.find( pIncomingMsg->m_conn );
@@ -2397,7 +2316,7 @@ index c0c10f6f..03ae9a51 100644
          int idTo = *(uint32_t*)&dataBuf[4];
          *pIdOut = idFrom;
  
-@@ -430,25 +496,314 @@ public:
+@@ -470,25 +535,314 @@ public:
  
      int Send(uint32_t idFrom, uint32_t idTo, void *lpData, uint32_t dwDataSize)
      {
@@ -2713,7 +2632,7 @@ index c0c10f6f..03ae9a51 100644
  private:
  
      HSteamListenSocket m_hListenSock;
-@@ -463,11 +818,22 @@ private:
+@@ -503,11 +857,22 @@ private:
      struct Client_t
      {
          uint32_t m_id;
@@ -2736,7 +2655,7 @@ index c0c10f6f..03ae9a51 100644
  
      void SendBytesToClient( HSteamNetConnection conn, void *pData, uint32_t len)
      {
-@@ -478,7 +844,7 @@ private:
+@@ -518,7 +883,7 @@ private:
      {
          for ( auto &c: m_mapClients )
          {
@@ -2745,7 +2664,7 @@ index c0c10f6f..03ae9a51 100644
                  SendBytesToClient( c.first, pData, len );
          }
      }
-@@ -493,9 +859,11 @@ private:
+@@ -533,9 +898,11 @@ private:
          m_pInterface->SetConnectionName( hConn, nick );
      }
  
@@ -2758,7 +2677,7 @@ index c0c10f6f..03ae9a51 100644
      }
  
  #if 0
-@@ -508,8 +876,6 @@ private:
+@@ -548,8 +915,6 @@ private:
  
      void OnSteamNetConnectionStatusChanged( SteamNetConnectionStatusChangedCallback_t *pInfo )
      {
@@ -2767,7 +2686,7 @@ index c0c10f6f..03ae9a51 100644
          // What's the state of the connection?
          switch ( pInfo->m_info.m_eState )
          {
-@@ -520,59 +886,15 @@ private:
+@@ -560,59 +925,15 @@ private:
              case k_ESteamNetworkingConnectionState_ClosedByPeer:
              case k_ESteamNetworkingConnectionState_ProblemDetectedLocally:
              {
@@ -2835,7 +2754,7 @@ index c0c10f6f..03ae9a51 100644
                  }
  
                  // Clean up the connection.  This is important!
-@@ -591,9 +913,13 @@ private:
+@@ -631,9 +952,13 @@ private:
                  assert( m_mapClients.find( pInfo->m_hConn ) == m_mapClients.end() );
  
                  Printf( "Connection request from %s", pInfo->m_info.m_szConnectionDescription );
@@ -2850,7 +2769,7 @@ index c0c10f6f..03ae9a51 100644
                      stdPlatform_Printf("Rejecting request too many players connected (%u)\n", ConnectedPlayers());
                      break;
                  }
-@@ -618,16 +944,25 @@ private:
+@@ -658,16 +983,25 @@ private:
                      break;
                  }
  
@@ -2879,7 +2798,7 @@ index c0c10f6f..03ae9a51 100644
                  sithDplayGNS_verbosePrintf("Assigning ID: %x\n", nextId);
  
                  sithDplayGNS_storedEntry.multiModeFlags = sithMulti_multiModeFlags;
-@@ -638,17 +973,20 @@ private:
+@@ -679,7 +1013,9 @@ private:
                  infoPkt.entry.numPlayers = RealConnectedPlayers();
                  infoPkt.entry.maxPlayers = sithDplayGNS_storedEntry.maxPlayers;
  
@@ -2888,10 +2807,15 @@ index c0c10f6f..03ae9a51 100644
 +                // starts 16..31 even in a smaller session. Admission is capped
 +                // separately in ProcessJoinRequest; never truncate spawn sync.
  
-                 memcpy(sendBuffer2, &infoPkt, sizeof(infoPkt));
+                 uint32_t sendLen = (uint32_t)sizeof(GNSInfoPacketLegacy);
+                 if (sithMulti_multiModeFlags & MULTIMODEFLAG_COOP)
+@@ -691,14 +1027,15 @@ private:
+                 }
+ 
+                 memcpy(sendBuffer2, &infoPkt, sendLen);
 +                // Transport descriptor only: unchanged clients repeatedly
 +                // request this for discovery without entering the Sith game.
-                 SendBytesToClient( pInfo->m_hConn, sendBuffer2, sizeof(infoPkt)); 
+                 SendBytesToClient( pInfo->m_hConn, sendBuffer2, sendLen );
  
                  // Add them to the client list, using std::map wacky syntax
                  m_mapClients[ pInfo->m_hConn ];
@@ -2903,7 +2827,7 @@ index c0c10f6f..03ae9a51 100644
                  break;
              }
  
-@@ -704,11 +1042,9 @@ private:
+@@ -754,11 +1091,9 @@ private:
              if (!i && jkGuiNetHost_bIsDedicated) continue;
  
  
@@ -2918,7 +2842,7 @@ index c0c10f6f..03ae9a51 100644
                  amt++;
              }
          }
-@@ -1060,8 +1396,35 @@ char addrServerLast[256];
+@@ -1164,9 +1499,36 @@ char addrServerLast[256];
  GNSClient client;
  GNSServer server;
  
@@ -2946,6 +2870,7 @@ index c0c10f6f..03ae9a51 100644
 +
  void Hack_ResetClients()
  {
+     JKZONE_FORWARD_VOID(stdComm_JKZone_ResetClients());
 +    if (stdComm_bIsServer) {
 +        server.EnumeratePlayers();
 +        stdComm_dplayIdSelf = server.id;
@@ -2954,7 +2879,7 @@ index c0c10f6f..03ae9a51 100644
      DirectPlay_numPlayers = 32;
      for (int i = 0; i < 32; i++)
      {
-@@ -1143,6 +1506,7 @@ int DirectPlay_Receive(int *pIdOut, int *pMsgIdOut, int *pLenOut)
+@@ -1252,6 +1614,7 @@ int DirectPlay_Receive(int *pIdOut, int *pMsgIdOut, int *pLenOut)
      if (stdComm_bIsServer)
      {
          server.RunStep();
@@ -2962,9 +2887,9 @@ index c0c10f6f..03ae9a51 100644
          return server.Receive(pIdOut, (void*)pMsgIdOut, pLenOut);
      }
      else 
-@@ -1239,6 +1603,9 @@ int DirectPlay_SendLobbyMessage(void* pPkt, uint32_t pktLen)
- void DirectPlay_SetSessionDesc(const char* a1, DWORD maxPlayers)
+@@ -1421,6 +1784,9 @@ void DirectPlay_SetSessionDesc(const char* a1, DWORD maxPlayers)
  {
+     JKZONE_FORWARD_VOID(stdComm_JKZone_SetSessionDesc(a1, maxPlayers));
      _strncpy(sithDplayGNS_storedEntry.mapJklFname, jkMain_aLevelJklFname, 0x20);
 +    sithDplayGNS_storedEntry.mapJklFname[0x1f] = 0;
 +    if (!stdComm_GNS_bForceStubs && Main_bDedicatedServer && stdComm_bIsServer)
@@ -2973,7 +2898,7 @@ index c0c10f6f..03ae9a51 100644
  
  BOOL DirectPlay_SetSessionFlagidk(int a1)
 diff --git a/src/Platform/Networking/GNS/stdComm_GNS.h b/src/Platform/Networking/GNS/stdComm_GNS.h
-index 9567814b..e384ec8f 100644
+index b76a8db3..c8b91f2d 100644
 --- a/src/Platform/Networking/GNS/stdComm_GNS.h
 +++ b/src/Platform/Networking/GNS/stdComm_GNS.h
 @@ -1,6 +1,8 @@
@@ -2985,9 +2910,9 @@ index 9567814b..e384ec8f 100644
  #ifdef __cplusplus
  extern "C" {
  #endif
-@@ -10,10 +12,15 @@ extern "C" {
- void stdComm_GNS_Startup();
+@@ -13,10 +15,15 @@ void stdComm_GNS_Startup();
  void stdComm_GNS_Shutdown();
+ int stdComm_GNS_GetLastCoopMeta(struct jkCoopSessionConfig* pOut);
  
 +void stdComm_GNS_AdminChat(uint32_t actualPeer, const char *text);
 +void stdComm_GNS_AdminReset(void);
@@ -3004,7 +2929,7 @@ index 9567814b..e384ec8f 100644
 \ No newline at end of file
 +#endif // _PLATFORM_NETWORKING_GNS_STDCOMM_GNS_H
 diff --git a/src/Platform/std3D.h b/src/Platform/std3D.h
-index 86cff619..c98d2426 100644
+index f91401a2..27e6b68a 100644
 --- a/src/Platform/std3D.h
 +++ b/src/Platform/std3D.h
 @@ -2,12 +2,16 @@
@@ -3025,7 +2950,7 @@ index 86cff619..c98d2426 100644
  #define std3D_Shutdown_ADDR (0x00429390)
  #define std3D_FindClosestDevice_ADDR (0x004293B0)
 diff --git a/src/Raster/rdCache.c b/src/Raster/rdCache.c
-index 9ccae025..41939ed7 100644
+index 093b4fa7..cd230956 100644
 --- a/src/Raster/rdCache.c
 +++ b/src/Raster/rdCache.c
 @@ -1,3 +1,4 @@
@@ -3033,7 +2958,7 @@ index 9ccae025..41939ed7 100644
  #include "rdCache.h"
  
  #include "Engine/rdroid.h"
-@@ -1542,6 +1543,8 @@ void rdCache_DrawRenderList()
+@@ -1613,6 +1614,8 @@ void rdCache_DrawRenderList()
  #endif
  
  #ifndef RDCACHE_RENDER_NGONS
@@ -3386,7 +3311,7 @@ index 00000000..c353e96e
 +                 "committed external/no-pool claims; fresh no-pool identities; bounded lifetime history\n";
 +}
 diff --git a/src/Win95/Window.c b/src/Win95/Window.c
-index e0e0cc5d..2a5e003a 100644
+index 6cea2ebe..bcac8e13 100644
 --- a/src/Win95/Window.c
 +++ b/src/Win95/Window.c
 @@ -3,6 +3,7 @@
@@ -3397,23 +3322,23 @@ index e0e0cc5d..2a5e003a 100644
  #include "Main/jkMain.h"
  #include "Main/jkGame.h"
  #include "Engine/rdroid.h"
-@@ -82,6 +83,7 @@ int Window_bRenderProbe = 0;
+@@ -87,6 +88,7 @@ int Window_bRenderProbe = 0;
  
  void Window_SetHiDpi(int val)
  {
 +    if (jkObserver_IsCapable()) return;
- #ifdef OPENJKDF2_ENABLE_CAPTURE
      if (Window_bRenderProbe) return;
- #endif
-@@ -97,6 +99,7 @@ void Window_SetHiDpi(int val)
+ #ifdef OPENJKDF2_AGENT_HOOKS
+     if (stdAgent_IsOffscreen()) return;
+@@ -103,6 +105,7 @@ void Window_SetHiDpi(int val)
  
  void Window_SetFullscreen(int val)
  {
 +    if (jkObserver_IsCapable()) return;
- #ifdef OPENJKDF2_ENABLE_CAPTURE
      if (Window_bRenderProbe) return;
- #endif
-@@ -686,16 +689,17 @@ int my_kbhit() {
+ #ifdef OPENJKDF2_AGENT_HOOKS
+     if (stdAgent_IsOffscreen()) return;
+@@ -714,16 +717,17 @@ int my_kbhit() {
      if (! initialized) {
          // Use termios to turn off line buffering
          struct termios term;
@@ -3437,7 +3362,7 @@ index e0e0cc5d..2a5e003a 100644
      return bytesWaiting;
  }
  #endif
-@@ -704,6 +708,7 @@ static char Window_headlessBuffer[256];
+@@ -732,6 +736,7 @@ static char Window_headlessBuffer[256];
  
  void Window_UpdateHeadless()
  {
@@ -3445,7 +3370,7 @@ index e0e0cc5d..2a5e003a 100644
      char buffer[32];
      size_t bytes_read = 0;
  
-@@ -714,7 +719,8 @@ void Window_UpdateHeadless()
+@@ -742,7 +747,8 @@ void Window_UpdateHeadless()
          bytes_read = 1;
  #else
          int fd = STDIN_FILENO;
@@ -3455,7 +3380,7 @@ index e0e0cc5d..2a5e003a 100644
          buffer[bytes_read] = 0;
  #endif
  
-@@ -737,11 +743,16 @@ void Window_UpdateHeadless()
+@@ -765,11 +771,16 @@ void Window_UpdateHeadless()
              }
  
              char tmp[2] = {buffer[i], 0};
@@ -3473,7 +3398,7 @@ index e0e0cc5d..2a5e003a 100644
      //printf("> %x %x %s\n", buffer[0], my_kbhit(), Window_headlessBuffer);
      fflush(stdout);
  
-@@ -1524,13 +1535,14 @@ void Window_RecreateSDL2Window()
+@@ -1575,7 +1586,7 @@ void Window_RecreateSDL2Window()
      onlyOnce = 1;
  #endif
  
@@ -3482,17 +3407,18 @@ index e0e0cc5d..2a5e003a 100644
  
      stdPlatform_Printf("Recreating SDL2 Window!\n");
      Window_needsRecreate = 0;
- 
+@@ -1583,6 +1594,7 @@ void Window_RecreateSDL2Window()
      if (displayWindow) {
+         stdHdrDisplay_Shutdown();
          std3D_FreeResources();
 +        jkObserver_SetContextAvailable(0);
          SDL_GL_DestroyContext(glWindowContext);
          SDL_DestroyWindow(displayWindow);
-     }
-@@ -1609,6 +1621,12 @@ void Window_RecreateSDL2Window()
+         displayWindow = NULL;
+@@ -1657,6 +1669,12 @@ void Window_RecreateSDL2Window()
+         Window_screenXSize = Window_probe.width;
          Window_screenYSize = Window_probe.height;
      }
- #endif
 +    if (jkObserver_IsCapable()) {
 +        flags = SDL_WINDOW_OPENGL | SDL_WINDOW_HIDDEN | SDL_WINDOW_NOT_FOCUSABLE;
 +        Window_isFullscreen=Window_isHiDpi=0;
@@ -3502,7 +3428,7 @@ index e0e0cc5d..2a5e003a 100644
  
      // SDL3 SDL_CreateWindow() dropped the x/y position params; position is set
      // separately below via SDL_SetWindowPosition() on desktop.
-@@ -1632,6 +1650,7 @@ void Window_RecreateSDL2Window()
+@@ -1676,6 +1694,7 @@ void Window_RecreateSDL2Window()
          else {
              SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Error", errtmp, NULL);
          }
@@ -3510,7 +3436,7 @@ index e0e0cc5d..2a5e003a 100644
          exit (-1);
      }
      //SDL_SetRenderDrawBlendMode(displayRenderer, SDL_BLENDMODE_BLEND);
-@@ -1698,11 +1717,17 @@ void Window_RecreateSDL2Window()
+@@ -1731,6 +1750,11 @@ void Window_RecreateSDL2Window()
          else {
              SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Error", errtmp, NULL);
          }
@@ -3522,42 +3448,39 @@ index e0e0cc5d..2a5e003a 100644
          exit(-1);
      }
  #endif // TARGET_IOS
- 
+@@ -1765,6 +1789,7 @@ void Window_RecreateSDL2Window()
+     else
+ #endif
      SDL_GL_MakeCurrent(displayWindow, glWindowContext);
 +    jkObserver_SetContextAvailable(glWindowContext != NULL);
      SDL_GL_SetSwapInterval(jkPlayer_enableVsync); // Disable vsync
  #if !defined(TARGET_ANDROID) && !defined(TARGET_IOS)
- #ifdef OPENJKDF2_ENABLE_CAPTURE
-@@ -1744,6 +1769,11 @@ int Window_Main_Linux(int argc, char** argv)
+     if (!Window_bHeadlessStartup && !Window_bRenderProbe) {
+@@ -1815,6 +1840,7 @@ int Window_Main_Linux(int argc, char** argv)
+ #endif
  
- #ifdef OPENJKDF2_ENABLE_CAPTURE
      if (!stdCapture_Init(argc, argv)) { fprintf(stderr, "capture: invalid request or isolated session\n"); return 6; }
 +    if (!stdCapture_IsActive()) jkObserver_Startup(argc, argv);
-+#else
-+    jkObserver_Startup(argc, argv);
-+#endif
-+#ifdef OPENJKDF2_ENABLE_CAPTURE
      if (stdCapture_IsActive()) {
  #if defined(RENDER_GL11) || defined(ARCH_WASM) || defined(TARGET_ANDROID) || defined(TARGET_IOS)
          fprintf(stderr, "capture: this backend is unsupported\n"); return 6;
-@@ -1891,7 +1921,7 @@ int Window_Main_Linux(int argc, char** argv)
- 
-     Window_RecreateSDL2Window();
- #if !defined(TARGET_ANDROID) && !defined(TARGET_IOS) && !defined(ARCH_WASM) && !defined(RENDER_GL11)
--    glewInit();
-+    if (glWindowContext) glewInit();
+@@ -1977,7 +2003,9 @@ int Window_Main_Linux(int argc, char** argv)
+ #ifdef OPENJKDF2_AGENT_HOOKS
+     if (stdAgent_IsOffscreen()) offscreenGl = 1;
  #endif
-     
-     //SDL_RenderClear(displayRenderer);
-@@ -1942,9 +1972,9 @@ int Window_Main_Linux(int argc, char** argv)
+-    if (!stdCapture_InitGlLoaderMode(offscreenGl, NULL)) {
++    // The observer of a server without a display draws through SDL's offscreen driver.
++    if (jkObserver_IsCapable() && SDL_GetCurrentVideoDriver() && !strcmp(SDL_GetCurrentVideoDriver(), "offscreen")) offscreenGl = 1;
++    if (glWindowContext && !stdCapture_InitGlLoaderMode(offscreenGl, NULL)) {
+         fprintf(stderr, "%s: offscreen OpenGL 3.3 functions could not be loaded\n",
+                 stdCapture_IsActive() ? "capture" : "agent");
+ #ifdef OPENJKDF2_AGENT_HOOKS
+@@ -2028,7 +2056,7 @@ int Window_Main_Linux(int argc, char** argv)
+         return result;
      }
  
- #ifdef OPENJKDF2_ENABLE_CAPTURE
 -    if (Main_bHeadless && !stdCapture_IsActive())
 +    if (Main_bHeadless && !stdCapture_IsActive() && !jkObserver_IsCapable())
- #else
--    if (Main_bHeadless)
-+    if (Main_bHeadless && !jkObserver_IsCapable())
- #endif
      {
          if (displayWindow) {
+             stdHdrDisplay_Shutdown();

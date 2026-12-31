@@ -127,7 +127,7 @@ async def run_runtime(app_root: Path, data_root: Path, *, proxy_port=8766, panel
         )
         # Omitting --start is deliberate: opening the package opens the panel.
         print("Control panel: http://127.0.0.1:8765/ (game session starts from the panel)", flush=True)
-        print("Retail DirectPlay is disabled; this container does not include Wine or original DirectPlay runtime files.", flush=True)
+        print("Retail DirectPlay is off by default. Host games for original clients with the Linux package outside Docker (docs/PLATFORMS.md).", flush=True)
         if not web_client_available(Path("/opt/jk-web")):
             print("Legacy cloudflare-38 browser client is not installed in /opt/jk-web; browser gateway defaults to disabled (native server, bots and spectator remain enabled).", flush=True)
         waiters = [asyncio.create_task(child.wait()), asyncio.create_task(stop.wait())]

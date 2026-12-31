@@ -32,6 +32,7 @@ jobs:
           tests.test_bots tests.test_bot_tactics tests.test_brain tests.test_coach_seat
           tests.test_web_bot_headless tests.test_web_bot_ctf tests.test_web_bot_mots tests.test_web_bot_roster tests.test_spectator_roster tests.test_lily_protocol
           tests.test_platform_releases tests.test_spectator
-          tests.test_spectator_geometry tests.test_content_ctf tests.test_shallow_wading -v
+          tests.test_spectator_geometry tests.test_content_ctf tests.test_shallow_wading
+          tests.test_retail_bridge tests.test_runtime_display -v
       - name: Browser client bridge test
         run: node --test --test-isolation=none tests/test_web_bot_client.js

@@ -181,13 +181,16 @@ The launcher does not modify those settings.
 
 ## Optional retail DirectPlay transport
 
-The Windows/macOS package name does not mean that original DirectPlay is
-automatically available. Retail support remains optional and disabled by
-default. The container does not include Wine or original DirectPlay runtime
-files. A manual Wine environment and appropriate legacy networking are required
-for that route; Docker Desktop's NAT is not qualified as a transparent replacement
-for the documented retail setup. Follow [DirectPlay setup](../directplay/README.md)
-and keep successful host/container launch separate from a verified retail match.
+Retail support is optional and disabled by default. The Linux package and the
+container include a bridge that needs neither Wine nor Microsoft's DirectPlay.
+Original clients must reach the server directly, in both directions, on the
+ports listed in [Networking](NETWORKING.md). The container doesn't publish those
+ports, and Docker Desktop's NAT on Windows and macOS gets in the way of them. So
+host retail games with the Linux package outside Docker. Don't switch the
+container to host networking for this, because its panel would then be reachable
+from the network.
+[DirectPlay setup](../directplay/README.md) has the details and the older route
+through Wine.
 
 ## Building the platform archives
 
