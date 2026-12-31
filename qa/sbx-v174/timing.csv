@@ -1,0 +1,8 @@
+batch,pairs,seconds_per_game,elapsed_s,speedup,matched_game_events,matched_including_net,max_tx_diff,max_age,gap
+aa1,8,120,30.541,62.87,8,7,1,1,12
+longA,32,240,151.271,101.54,32,8,2,1,12
+staffA,16,210,66.261,101.42,16,5,1,1,13
+longB,32,240,152.531,100.7,32,7,1,1,13
+staffB,16,210,225.168,29.84,16,0,2,1,12
+probeA,16,210,82.63,81.33,0,0,2096,1,12
+probeB,16,210,104.498,64.31,0,0,1429,1,12

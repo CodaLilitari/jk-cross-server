@@ -368,6 +368,11 @@ def build_and_run(src_root: Path) -> None:
         real_item_value_fn,
     ])
 
+    # Added in v179. Older sources read the raw value everywhere.
+    has_peer_health = "static flex_t Bot_PeerHealth(" in beh_txt
+    peer_health_fn = extract_fn(beh_txt, "static flex_t Bot_PeerHealth(") if has_peer_health else (
+        "static flex_t Bot_PeerHealth(const SithThing *t) { return t->actorParams.health; }")
+
     harness = f"""
 #define _POSIX_C_SOURCE 200809L
 #include <assert.h>
@@ -504,7 +509,7 @@ typedef struct SithThing {{
     SithPuppetStub *puppet;
     flex_t moveSize, collideSize;
     char aName[32];
-    struct {{ flex_t health, fov, extraSpeed; uint32_t flags; rdVector3 headPYR; SithPlayer *pPlayer; }} actorParams;
+    struct {{ flex_t health, maxHealth, fov, extraSpeed; uint32_t flags; rdVector3 headPYR; SithPlayer *pPlayer; }} actorParams;
     struct {{ rdVector3 vel; uint32_t flags; }} physicsParams;
     struct {{ uint32_t flags; flex_t secRespawnInterval; }} itemParams;
     struct {{
@@ -721,7 +726,7 @@ typedef struct BotRunJump {{
 #endif
 typedef struct BotGunShot {{
     rdVector3 aim; flex_t radius, blast, flight, muzzleRight;
-    SithThing *beam; int floorAim, surfaceSplash, antiSaberRim;
+    SithThing *beam; int floorAim, surfaceSplash, antiSaberRim, jetLead;
 }} BotGunShot;
 typedef struct BotPeer {{
     flex_t seen, blindUntil, absorbUntil, protectUntil, gripUntil, forceCastUntil, lastForceHitAt, gripLastHp;
@@ -862,6 +867,17 @@ static inline BotPickupKind Bot_PickupType(SithThing *item);
 static inline SithThing *Bot_ConcBeam(void) {{ return &tplConcBlast2; }}
 static inline rdVector3 Bot_PredictedPosition(SithThing *t, flex_t dt)
 {{ return (rdVector3){{t->position.x + t->physicsParams.vel.x*dt, t->position.y + t->physicsParams.vel.y*dt, t->position.z + t->physicsParams.vel.z*dt}}; }}
+/* v176..v178 ManoWar and stock saber helpers. These rooms use neither. */
+static inline int Bot_Manowar3(void) {{ return 0; }}
+static inline int Bot_ManowarDuel(void) {{ return 0; }}
+static inline int Bot_ManowarRailPower(int bin) {{ (void)bin; return 0; }}
+static inline int Bot_ManowarAirTarget(SithThing *self, SithThing *target) {{ (void)self; (void)target; return 0; }}
+static inline int Bot_ManowarFiringPass(const SithThing *self) {{ (void)self; return 0; }}
+static inline int Bot_StockSaberDuel(void) {{ return 0; }}
+static inline rdVector3 Bot_PredictedMotion(const SithThing *t, flex_t dt, int jet)
+{{ (void)jet; return Bot_PredictedPosition((SithThing *)t, dt); }}
+static int sithNet_isMulti = 1;
+{peer_health_fn}
 static flex_t stubClearMaxDist = 1e6f;
 static flex_t stubConeMaxDist = 1e6f;
 static inline int Bot_Clear(SithThing *ig, SithSector *s, rdVector3 a, rdVector3 b, flex_t r, int g)
@@ -3041,6 +3057,40 @@ static void TestV170InertUseThrustDryGround(void)
     puts("PASS [17/17] Candidate v170 inert USETHRUST dry-ground vs active thrust gating");
 }}
 
+static void TestV179PeerHealth(void)
+{{
+    /* The engine leaves a remote player's health at zero after a respawn. */
+    SithThing local = {{0}}, peer = {{0}};
+    SithThing *kept = sithPlayer_g_pLocalPlayerThing;
+    sithPlayer_g_pLocalPlayerThing = &local;
+    sithNet_isMulti = 1;
+    local.actorParams.health = 0.0f;
+    assert(Bot_PeerHealth(&local) == 0.0f);          /* our own value is exact */
+    local.actorParams.health = 37.0f;
+    assert(Bot_PeerHealth(&local) == 37.0f);
+    peer.actorParams.health = 100.0f;
+    assert(Bot_PeerHealth(&peer) == 100.0f);         /* first life */
+    peer.actorParams.health = 0.0f;
+    peer.flags |= SITH_TF_DEAD;
+    assert(Bot_PeerHealth(&peer) == 0.0f);           /* dead */
+#if {int(has_peer_health)}
+    peer.flags &= ~SITH_TF_DEAD;
+    assert(Bot_PeerHealth(&peer) == 100.0f);         /* respawned: alive again */
+    peer.actorParams.health = 12.0f;
+    assert(Bot_PeerHealth(&peer) == 100.0f);         /* a value from their join is stale */
+    peer.flags |= SITH_TF_DESTROYED;
+    assert(Bot_PeerHealth(&peer) == 0.0f);
+    peer.flags = 0;
+    sithNet_isMulti = 0;
+    assert(Bot_PeerHealth(&peer) == 12.0f);          /* single player keeps it up to date */
+    sithNet_isMulti = 1;
+    puts("PASS [18/18] Candidate v179 opponents count as alive again after their first death");
+#else
+    puts("SKIP [18/18] this source predates Bot_PeerHealth");
+#endif
+    sithPlayer_g_pLocalPlayerThing = kept;
+}}
+
 int main(void)
 {{
     TestWeaponSelectAndTables();
@@ -3060,7 +3110,8 @@ int main(void)
     TestV170MotsMagsealAndScoutSettle();
     TestV170RunJumpNullSafety();
     TestV170InertUseThrustDryGround();
-    puts("ALL v156..v170 MOTS, CTF & JK1 UNIT TESTS PASSED!");
+    TestV179PeerHealth();
+    puts("ALL v156..v179 MOTS, CTF & JK1 UNIT TESTS PASSED!");
     return 0;
 }}
 """

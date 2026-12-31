@@ -15,6 +15,35 @@ import evaluate_motor as motor
 
 
 class IndependentMotorTests(unittest.TestCase):
+    def test_tick_zero_heading_matches_stock_game_math(self):
+        # Native rdMatrix_Build34/PreMultiply34 using the pinned engine sources
+        # on a non-axis-aligned (3, 4) bank edge. Include interpolation and wrap.
+        facings = {
+            0: (.600000024, .800000012), 45: (-.141584009, .989732981),
+            90: (-.800000012, .600000024), 135: (-.989732981, -.141584009),
+            180: (-.600000024, -.800000012), -135: (.141584009, -.989732981),
+            -90: (.800000012, -.600000024), -45: (.989732981, .141584009),
+            1: (.585942805, .810344100), -17: (.807386637, .589841127),
+            89: (-.789636672, .613563538), 361: (.585942805, .810344100),
+        }
+        origin = {"wet_sector": 2, "wet_position": [4, -1, 0]}
+        row = dict(start_sector=2, wet=2, dry=3, flags="4", x=4, y=-1, z=0,
+                   vertical_speed=0, pitch=0, control_dt=.05, endurance_ms=0, health=25)
+        sense = dict(position=[4,-1,0], velocity=[0,0,0], head_pitch=0, tick_ms=50,
+                     breath_used_ms=0, up=[0,0,1])
+        obs = dict(sense=sense, sector=2, physics_flags=4, state={"health":25},
+                   goal={"sector":3, "position":[7,3,0]})
+        for yaw, facing in facings.items():
+            with self.subTest(yaw=yaw):
+                sense["facing"] = [*facing, 0]
+                motor.verify_start(obs, row, yaw, origin)
+        for facing, up in [(facings[-45], [0,0,1]), (facings[45][::-1], [0,0,1]),
+                           ((facings[45][0]+.00003, facings[45][1]), [0,0,1]),
+                           (facings[45], [0, .1, 1])]:
+            sense.update(facing=[*facing, 0], up=up)
+            with self.subTest(facing=facing, up=up), self.assertRaisesRegex(ValueError, "incorrect_initial_heading"):
+                motor.verify_start(obs, row, 45, origin)
+
     def test_holds_whole_original_ticks(self):
         self.assertEqual([motor.hold_ticks(a, .041) for a in motor.ARMS], [1, 14, 3, 1])
         self.assertEqual(motor.hold_ticks("hold550", .026), 22)

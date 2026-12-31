@@ -11,13 +11,16 @@ import os
 from pathlib import Path
 import stat
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import Mock, patch
 
 import aiohttp
 
 from bots import jkzone as J
+from bots import run as bot_run
 from bots.navigation_memory import LiveNavigationMemory
 from tests.jkzone_mock_lobby import (
     DEFAULT_DEMO_DIR,
@@ -178,6 +181,73 @@ class NativeJKZoneLauncherConfigTests(unittest.TestCase):
             ):
                 with self.subTest(bad=bad), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                     parse(*bad)
+
+    def test_every_spelling_of_the_public_lobby_needs_consent(self):
+        public = (
+            "wss://jediknight.zone/relay", "wss://jediknight.zone/relay/", "wss://JediKnight.Zone/relay",
+            "wss://jediknight.zone:443/relay", "wss://jediknight.zone./relay", "wss://jediknight.zone/relay?net=2",
+            "wss://www.jediknight.zone/relay", " wss://jediknight.zone/relay ",
+        )
+        private = (LOCAL_RELAY, "wss://relay.example.org/relay", "wss://notjediknight.zone/relay")
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            (data / "resource").mkdir()
+            (data / "episode").mkdir()
+            engine = data / "engine"
+            engine.touch(mode=0o755)
+            def parse(relay, *extra):
+                parser = J.build_parser()
+                argv = ["host", "--engine", str(engine), "--data", str(data), "--relay", relay, *extra]
+                return J.validate_args(parser.parse_args(argv), parser)
+            for relay in public:
+                errors = io.StringIO()
+                with self.subTest(relay=relay):
+                    with contextlib.redirect_stderr(errors), self.assertRaises(SystemExit):
+                        parse(relay)
+                    self.assertIn("--public-room", errors.getvalue())
+                    self.assertTrue(parse(relay, "--public-room").public_room)
+            for relay in private:
+                with self.subTest(relay=relay):
+                    self.assertFalse(parse(relay).public_room)
+
+    def test_process_control_without_posix_calls(self):
+        """A Windows engine can use this launcher: no sysconf, /proc or process groups there."""
+        with patch.object(J.os, "sysconf", create=True):
+            del J.os.sysconf
+            sampler = J.ProcessStatsSampler()
+        with patch.object(sampler, "_read_proc", return_value=None):
+            self.assertEqual(sampler.sample({"boba": 1}, elapsed=1.0)["process_count"], 0)
+        with patch.object(bot_run.os, "name", "nt"), patch.object(bot_run.os, "killpg", side_effect=AssertionError):
+            process = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
+            bot_run.stop_group(process, grace=1)
+            self.assertIsNotNone(process.returncode)
+            bot_run.stop_group(process, grace=1)
+            stuck = Mock(pid=7)
+            stuck.poll.return_value = None
+            stuck.wait.side_effect = subprocess.TimeoutExpired("bot", 2)
+            with self.assertRaisesRegex(RuntimeError, "did not exit"):
+                bot_run.stop_group(stuck, grace=0)
+            stuck.terminate.assert_called_once_with()
+
+    def test_spectator_upload_rate_only_reaches_the_host(self):
+        key = "OPENJKDF2_JKZONE_FEED_KIBPS"
+        def build(role, rate):
+            return J.build_seat_env(
+                engine=Path("openjkdf2"), seat_dir=Path("seat"), run_dir=Path("run"),
+                relay=LOCAL_RELAY, role=role, index=0, name="Bot_Jan", skin="ky.3do",
+                sound="ky.snd", mode_settings=J.compute_mode_settings("jk1", "ff-guns"),
+                behavior_file=Path("behavior.cfg"), persona_file=Path("persona.tsv"),
+                room_id=1, base_env={key: rate, "OPENJKDF2_JKZONE_STALE": "bad"},
+            )
+
+        for value in ("128", "002048", "4096"):
+            with self.subTest(rate=value):
+                env = build("host", value)
+                self.assertEqual(env[key], str(int(value)))
+                self.assertNotIn("OPENJKDF2_JKZONE_STALE", env)
+                self.assertNotIn(key, build("join", value))
+        for value in ("", "0", "127", "4097", "-256", "512K", "2.5", " 512", "9" * 5000):
+            self.assertNotIn(key, build("host", value))
 
     def test_command_and_env_generation_contracts(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -404,6 +474,7 @@ class NativeJKZoneLauncherConfigTests(unittest.TestCase):
                 f"open({str(marker_dir)!r} + '/' + name + '.json', 'w').write(json.dumps({{\n"
                 "    'role': role, 'argv': sys.argv[1:], 'room': os.environ.get('JK_BOT_JKZONE_ROOM'),\n"
                 "    'demo': os.environ.get('OPENJKDF2_JKZONE_DEMO'),\n"
+                "    'elite': os.environ.get('JK_BOT_ELITE'), 'style': os.environ.get('JK_BOT_FORCE_STYLE'),\n"
                 "    'relay': os.environ.get('OPENJKDF2_JKZONE'),\n"
                 "    'display': os.environ.get('DISPLAY'),\n"
                 "    'ld': os.environ.get('LD_LIBRARY_PATH'),\n"
@@ -431,7 +502,7 @@ class NativeJKZoneLauncherConfigTests(unittest.TestCase):
                     "--runtime", str(runtime),
                     "--demo",
                     "--host-seat", "lily",
-                    "--seats", "boba",
+                    "--seats", "boba,scout_trooper",
                     "--nav-memory", str(nav_dir),
                     "--stagger", "0.05",
                     "--stats-interval", "0.1",
@@ -444,7 +515,7 @@ class NativeJKZoneLauncherConfigTests(unittest.TestCase):
             session = json.loads((run_dir / "session.json").read_text(encoding="utf-8"))
             self.assertEqual(session["result"], "duration_complete")
             self.assertEqual(session["room_id"], 77)
-            self.assertEqual(len(session["bots"]), 2)
+            self.assertEqual(len(session["bots"]), 3)
             self.assertTrue(all(b["joined"] for b in session["bots"]))
             self.assertIn("stats_summary", session)
             self.assertTrue((run_dir / "stats.jsonl").is_file())
@@ -452,6 +523,11 @@ class NativeJKZoneLauncherConfigTests(unittest.TestCase):
             # Verify host and joiner received exact env/args and zero DISPLAY.
             host_meta = json.loads((marker_dir / "Bot_Lilitari.json").read_text(encoding="utf-8"))
             join_meta = json.loads((marker_dir / "Bot_BobaFett.json").read_text(encoding="utf-8"))
+            scout_meta = json.loads((marker_dir / "Bot_ScoutTrp.json").read_text(encoding="utf-8"))
+            for meta, flag in ((host_meta, "1"), (join_meta, "1"), (scout_meta, "0")):
+                self.assertEqual(meta["elite"], flag)
+                self.assertEqual(meta["style"], "competitive")
+            self.assertEqual({b["id"] for b in session["bots"] if not b["elite"]}, {"scout_trooper"})
             self.assertEqual(host_meta["role"], "host")
             self.assertEqual(join_meta["role"], "join")
             self.assertEqual(join_meta["room"], "77")

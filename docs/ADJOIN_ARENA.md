@@ -1,6 +1,6 @@
 # Adjoin Arena
 
-> **In JK Cross Server 0.5.0-dev.** This page was the Adjoin Arena README. Adjoin Arena is the line of competitive bots that grew out of JK Cross Server's three bot pull requests, in its own repository, between 22 November and 15 December 2026. JK Cross Server 0.5.0-dev carries that work back with its history, and its [README](../README.md) now covers the server. Links on this page that point to Adjoin Arena's releases still lead there.
+> **In JK Cross Server.** This page is Adjoin Arena's README as of 31 December 2026. Adjoin Arena is the line of competitive bots that grew out of JK Cross Server's three bot pull requests, in its own repository. JK Cross Server carries that work with its history, and its [README](../README.md) covers the server. Links on this page that point to Adjoin Arena's releases lead there.
 
 Adjoin Arena runs competitive Jedi Knight bots headlessly on stock game physics and records their play. Jan and Boba begin playing as soon as each joins. Red’s original tactics run inside each native client. A local neural policy can take over the decision to keep pursuing a pickup or turn to fight. [Project design](superpowers/plans/2026-11-24-adjoin-arena.md) · [Native build instructions](../native/README.md)
 
@@ -16,9 +16,11 @@ The source and the three original PR branches are available on [GitHub](https://
 
 ## Current release
 
-JK Cross Server 0.5.0-dev and Adjoin Arena's `main` (`07f5186`) carry **Candidate v170**: the MotS ledge, carbonite and Scout fixes of v169, the no-Force cliff and ship navigation of v170, the locomotion fixes from the native JK Zone tests, and the `9c2eff30` CTF cognizance, spawn-slot cap, and Stage-4 late-join fixes in the native JK Zone patch. Both packaged bot engines match their v170 receipts ([native](../native/v170-stock-build.json), [JKWeb](../web_bots/candidate/unified-v170-wasm.json)). [Changes by release](../CHANGELOG.md) · [Candidates v153 to v168](CANDIDATES_V153_V168.md) · [Candidates v169 and v170](CANDIDATES_V169_V170.md) · [Guide to the documentation](README.md)
+**Development build.** The Linux JKZone client is [Candidate v180](CANDIDATE_V180.md), built on [OpenJedaii](https://github.com/CodaLilitari/OpenJedaii) as of 30 December 2026. It plays with [v179’s controller](CANDIDATE_V179.md). In ManoWar 2 rooms on Jedi Knight the bots now cross large maps with their jetpacks to reach each other. They also keep hunting an opponent who has respawned, and in CTF they no longer all stay at home. [Offline checks](../qa/arena-v180/verify.py) cover the client and the recorded test rooms. Team, objective and ManoWar 3 support came with [v178](CANDIDATE_V178.md). SBX combat stays at v176. Published downloads and the GNS and JKWeb engine binaries are unchanged.
 
-Adjoin Arena 0.7.5 packages **Candidate v168** of the bots as two builds of one controller: the native Linux client `bin/bots-linux-x86_64/jk-bot-competitive` and the JKWeb engine in `bin/bots-jkweb`. The native server and bot clients are built from upstream OpenJKDF2 at `b724b7f5`. The JKWeb engine is built from Tristamus's `web-mp` branch at `2bc6a33b`, the revision JediKnight.Zone was serving as kit 265 when the engines were synchronised. [Changes by release](../CHANGELOG.md) · [Candidates v153 to v168](CANDIDATES_V153_V168.md) · [Guide to the documentation](README.md)
+**Bot difficulty.** In the development build, the native and JKWeb launchers default to **Elite**, the highest combat setting. Only Scout Trooper (`scout_trooper`) uses **Standard** to keep his sniping in check. [Difficulty and Force settings](../bots/README.md#bot-difficulty)
+
+Adjoin Arena **0.8.0** ships [Candidate v171](CANDIDATE_V171.md) for stock Linux GNS, JKWeb and native headless JKZone. The JKZone launcher now includes its Linux x86-64 client and WebRTC library. It runs the simulation on the CPU without a graphical display. Supply your own game data and mods.
 
 | Added since 0.6.1 | First release | Guide |
 | --- | --- | --- |
@@ -28,8 +30,9 @@ Adjoin Arena 0.7.5 packages **Candidate v168** of the bots as two builds of one 
 | Saber Battle X rooms (SBX-JK v31 with SBX Dual Sabers): stances, saber colours and SBX movement | 0.7.4, extended in 0.7.5 | [Mods and Saber Battle X rooms](../web_bots/README.md#mods-and-saber-battle-x-rooms) |
 | Hosting and joining rooms that run one mod or several | 0.7.4 | [Mods and Saber Battle X rooms](../web_bots/README.md#mods-and-saber-battle-x-rooms) |
 | Engines rebased onto current upstream JKWeb and OpenJKDF2 | 0.7.5 | [JKWeb build](../web_bots/README.md#build-and-relink) · [native build](../native/README.md) |
-| Candidate v169/v170: MotS ledge/carbonite/Scout fixes, BGJ No-Force cliff/ship jumps, and Always-Run locomotion QA | 0.5.0-dev (`main`) | [Candidates v169 and v170](CANDIDATES_V169_V170.md) |
-| Native `-headless` JKZone bot stack (`bots.jkzone` on `OpenJKDF2-MotS-Fixes`): Free Demo Room, 60 Hz pacing, direct WebRTC, cross-episode playlists, CTF cognizance, no Chromium/Xvfb | 0.5.0-dev (`main`) | [Native headless JKZone launcher](../bots/README.md#native-headless-jkzone-launcher-botsjkzone) · [Native JKZone build](../native/README.md#native-headless-jkzone-build-openjkdf2-mots-fixes) |
+| Candidate v169/v170: MotS ledge/carbonite/Scout fixes, BGJ No-Force cliff/ship jumps, and Always-Run locomotion QA | 0.8.0 | [Candidates v169 and v170](CANDIDATES_V169_V170.md) |
+| Native `-headless` JKZone bot stack (`bots.jkzone` on `OpenJKDF2-MotS-Fixes`): Free Demo Room, 60 Hz pacing, direct WebRTC, cross-episode playlists, no Chromium/Xvfb | 0.8.0 | [Native headless JKZone launcher](../bots/README.md#native-headless-jkzone-launcher-botsjkzone) · [Native JKZone build](../native/README.md#native-headless-jkzone-build-openjedaii) |
+| SBX headless blade contact, roster loadouts, T800 dual sabers and private training | 0.8.0 | [Candidate v171 and measured results](CANDIDATE_V171.md) |
 
 The sections below record the experiments and the inherited server documentation in the order they were written. Each result belongs to the build it names.
 
@@ -162,3 +165,193 @@ Use 2× for repeated measurements of this opening. Keep 1× as the comparison fo
 
 [Matched outcomes and measured clocks](../qa/adjoin-arena-opening-pace.json) | [Frozen trial schedule](../qa/adjoin-arena-opening-pace-schedule.json) | [Rebuild and reproduce](../scripts/bot_development/legacy/README.md#run-the-same-opening-at-normal-and-double-speed)
 
+## Inherited JK Cross Server documentation
+
+A dedicated JKDF2 / Mysteries of the Sith host with a small browser control panel and server-side adapters for original DirectPlay, native OpenJKDF2, and the published JKDF2Web client.
+
+[Server qualification](QUALIFICATION.md) lists the clients and connection paths tested. An actual OpenJKDF2 game simulation drives the session. Clients do not install an engine patch. JK and MotS are distinct session modes.
+
+## What is included
+
+- Python administration: start/stop, saved settings, stock/custom episode catalog, map selection, limits, log output, file preflight and isolated run directories.
+- Persistent admin credentials for ordinary player chat commands, with explicit key issuance/revocation, an offline proof helper, and server-executed kick/next-level actions. See [Chat administration](CHAT_ADMIN.md).
+- GitLab release checks on startup and every six hours, verified package installation, optional automatic installation between sessions, and rollback recovery.
+- A compiled Linux x86-64 dedicated engine, built from pinned upstream OpenJKDF2 (`b724b7f5`) with server-side transport changes. Releases up to 0.7.4 built it from the OpenJKDF2-MotS-Fixes fork.
+- A compiled Windows 32-bit DirectPlay bridge and its C source. On Linux it runs through Wine with a compatible original DirectPlay runtime.
+- A Python WebSocket/WebRTC gateway with custom episode and active-mod downloads, plus a hash-verifying fetcher for the unchanged published browser client.
+- Source patches, build instructions, tests, and qualification receipts.
+
+Commercial game archives, retail executables, DirectPlay DLLs, and ISOs are not included. Point the server at your installed game data. Browser players select their own game data through the existing client.
+
+## Downloads for Windows, Linux and macOS
+
+Download Adjoin Arena 0.8.0 from [GitHub](https://github.com/CodaLilitari/adjoin-arena/releases/tag/v0.8.0) or [GitLab](https://gitlab.com/codalilitari/adjoin-arena/-/releases/v0.8.0). Choose the package for the machine hosting the server.
+
+| Host | Download | Runtime |
+| --- | --- | --- |
+| Windows | [Windows launcher ZIP](https://github.com/CodaLilitari/adjoin-arena/releases/download/v0.8.0/JK_Cross_Server_0.8.0-windows-docker.zip) | Docker Desktop with Linux containers |
+| macOS | [macOS launcher ZIP](https://github.com/CodaLilitari/adjoin-arena/releases/download/v0.8.0/JK_Cross_Server_0.8.0-macos-docker.zip) | Docker Desktop, with amd64 emulation on Apple Silicon |
+| Linux x86-64 | [Linux ZIP](https://github.com/CodaLilitari/adjoin-arena/releases/download/v0.8.0/JK_Cross_Server_0.8.0-linux-x86_64.zip) | Ubuntu 24.04-compatible runtime or Docker |
+
+Each ZIP includes the server, browser bot engine, operator tools and documentation. The release also provides the common updater ZIP and a SHA-256 checksum for every download. [Verify a ZIP and launch the server](PLATFORMS.md)
+
+To **join someone else’s JKWeb game**, extract any package, open its `jk-cross-server` directory and use Python 3.11+ and a WebGL 2 browser. List games with the following commands, then select an available room and a bot in the [room guide](../web_bots/README.md#join-an-existing-jediknightzone-game).
+
+```sh
+python -m pip install "aiohttp==3.14.5"
+python -m web_bots.join_room list
+```
+
+## Start on Linux
+
+Use Python 3.11 or newer. The tested build environment and exact dependency pins are recorded under `native/` and `web_gateway/`.
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r web_gateway/requirements-lock.txt
+python -m web_gateway.fetch_client --destination runtime/browser-client
+python app.py
+```
+
+Open **http://127.0.0.1:8765**. Set the engine path to the included `bin/linux-x86_64/openjkdf2`, the game-data directory to your install containing `resource` and `episode`, and the browser build folder to `runtime/browser-client`. Read the episode catalog, select a map, save, then start.
+
+The native engine can start without an X server using SDL's offscreen driver and Mesa/EGL. **Engine display** in Advanced settings defaults to **Auto**: it respects an existing display or explicit SDL video driver, and otherwise selects offscreen rendering. Choose **Offscreen**, **Xvfb**, or **Existing display** to select a backend explicitly. A working OpenGL/EGL implementation is still required; sound uses null/dummy drivers. Player bots and the retail Wine adapter have separate display requirements. Install Xvfb and xauth for those components on a host without a display. The panel distinguishes engine IPC connection, actual session readiness and the selected backend.
+
+For stock JK use episode `JK1MP` and map `m2.jkl`. For stock MotS use `JKM_MP` and `mdm02_freezer.jkl`, with the MotS resource archives installed. The original data directory is not used for generated profiles or configuration. The supervisor stages data with normalized filename case and saves each run's settings and logs separately.
+
+MotS personality sessions use advertised rank 7, which permits the tested unchanged native client to select its normal character. The panel and MotS example select this automatically. Lower ranks require ranked-Jedi mode (game flag 4096).
+
+Optional CLI:
+
+```bash
+python app.py --config instance.json --check
+python app.py --config instance.json --start
+python app.py --config another-instance.json --state-dir another-state --port 8766
+```
+
+For multiple instances, assign distinct native, IPC, broker, browser, and administration ports. Retail DirectPlay also has its own legacy transport port constraints; do not assume changing the native UDP port relocates DirectPlay.
+
+## Keep the server updated
+
+The **Server updates** panel checks this project's published GitLab releases on
+startup and every six hours. Choose **Install update** while the server is
+stopped, or enable **Install automatically when the server is stopped**.
+Automatic installation is opt-in and never interrupts a match. It verifies the
+release, preserves local settings and game data, retains a backup, and restarts
+the panel with the game still stopped.
+
+If you have JK Cross Server installed, extract Adjoin Arena into a fresh folder and point it at your existing game data. Adjoin Arena ZIP installations check this project’s GitLab feed. Source checkouts update through Git. [Updates, migration and recovery](UPDATES.md)
+
+## Host spectator view
+
+Open **Spectator view** in the existing control panel to follow a joined player or fly an invisible camera through walls and floors. It does not take a player slot, interact with the game, or change client checksums. Closing the view keeps the match running. The Linux implementation provides a 640 × 360 view at up to five frames per second; see [controls, setup and compatibility limits](SPECTATOR.md).
+
+**Image view** remains the default. The optional **Experimental geometry (WebGL 2)** view draws the observer's validated triangle stream in the browser. It shares the same camera and player roster. This first geometry profile uses vertex colours, with no textures and approximate transparency/effects; the server still prepares and renders the native scene. See [browser geometry setup and qualification](BROWSER_SPECTATOR.md).
+
+![Host spectator view in the JK Cross Server control panel](images/spectator-view.png)
+
+## Current JKWeb bot arena
+
+The experimental [browser bot arena](../web_bots/README.md) uses the current
+JKWeb engine and its netcode-2 relay. One browser hosts and the others join
+it. The four-seat private arena and the headless launcher run full-Force and
+no-Force games with guns or sabers, Capture the Flag, and the Mysteries of
+the Sith modes. The headless launcher also selects the episode and map, hosts
+rooms of up to 16 players, and mounts mods, including Saber Battle X. A bot
+can also join a room that someone else hosts. This path runs independently of
+the older Cross Server browser adapter.
+
+The bots can use privileged game-state and sound observations while submitting
+normal movement, weapon, and Force inputs. The [companion bridge](COMPANION.md)
+lets a local controller observe a bot, issue expiring strategy preferences, and
+speak through ordinary game chat. The arena guide includes the pinned build,
+private setup, optional cosmetic model, and hardware capture instructions.
+Competitive strength remains experimental and requires human match evaluation.
+
+The [development tools](../scripts/bot_development/README.md) preserve the recording,
+trace analysis, source verification and native observation helpers used during
+the bot refinements. The custom JKWeb JavaScript/WebAssembly runtime, complete
+engine patch and reproducible build inputs are included in this branch.
+The [continuation checkpoint](BOTS_CONTINUATION.md) records that work as
+it stood in November 2026. Later changes are in the [changelog](../CHANGELOG.md)
+and the [candidate records](README.md#candidate-records).
+
+## Optional native player bots
+
+The Linux server panel can start one to four ordinary player bots, chosen from
+nine multiplayer identities with occasional original character chat.
+Each bot runs a separate native client and uses the stock movement, weapons,
+inventory, Force powers, damage, scoring and respawn rules. Retail, OpenJKDF2
+and JKWeb human clients keep their existing executables and connection routes.
+
+The panel's **Sabers only**, **Fists = peace**, and **Use Force powers** checkboxes
+can be applied during a match without restarting it. Bots seek useful pickups,
+choose weapons according to ammunition and range, and pursue stock CTF
+objectives. From the panel, supported content is stock **JK1MP and JK1CTF, ranks 0–8**,
+or a custom episode installed in the game data; the implementation remains
+experimental. The standalone launcher also joins Mysteries of the Sith
+servers. Native sessions with a password or a mod are outside the native
+launcher's scope. Modded rooms, including Saber Battle X, run through the
+[JKWeb launchers](../web_bots/README.md#mods-and-saber-battle-x-rooms).
+
+The server also preserves all authored spawn points independently of the
+configured player limit. This is required by stock CTF's lobby and team spawn
+masks and applies to every connection route. Normal admission still enforces
+the configured limit. See [the bot guide](../bots/README.md) and
+[behavior, build evidence and limitations](BOTS_BEHAVIOR.md). The
+[earlier recovery qualification](BOTS_PROTOTYPE.md) is retained with its
+original executable hashes.
+
+```bash
+python3 -m bots.run --list-profiles
+python3 -m bots.run --server-config config/server.json --profiles boba_fett,jan_ors
+```
+
+## Client connection routes
+
+| Client | How it connects |
+|---|---|
+| Original JK / MotS | Its ordinary TCP/IP DirectPlay multiplayer UI, to the server host |
+| Native OpenJKDF2 | Its ordinary network UI, to the native host and UDP port |
+| JKDF2Web | This server's browser origin, serving the byte-identical published client and `/relay` |
+
+The existing public JKDF2Web website points to its own lobby. This package serves an unchanged copy of that client at your own origin; it does not insert your server into somebody else's public lobby. See `web_gateway/README.md` for exact pins, the WebRTC route, fallback behavior, and custom-content limits.
+
+## Browser content downloads
+
+**Send missing custom maps and mods to browser players** is enabled by default in the panel (`web_asset_downloads: true`). Select the custom episode on the host as usual. If the server uses a mod, select its folder in **Mod folder**. On startup, the server prepares the selected episode and mod for the published client's existing transfer protocol. The **Browser downloads** panel shows the offered content, fingerprints, transfer sizes, and activity.
+
+A browser player picks their original game data and joins through the normal multiplayer UI. The unchanged client checks the host's episode, downloads a missing or different custom archive, verifies its SHA-256, and installs it. If the selected mod differs, its existing flow downloads the mod and restarts into it. Follow the client's prompt to return to Multiplayer and rejoin the session after that restart; a missing episode is downloaded during the rejoin. The client caches downloaded content using its existing browser storage.
+
+The server uses the upstream retail-reference scheme: byte-identical original content is represented by hashes and byte ranges that the browser reconstructs from the player's own game data. Original episodes and the MotS Remastered pack are not downloads. The Remastered pack, when active in a supported location, must already be available on the client with the matching fingerprint.
+
+Custom assets belong in the selected episode archive or configured mod folder. Unadvertised resource overrides are rejected when preparing browser content so the server does not advertise an incomplete mod. Retail and native clients continue to install matching custom content themselves.
+
+Disabling downloads prevents asset chunks from being sent. The server still advertises the selected mod and supplies custom-map fingerprint metadata so a browser with matching local content can join. A browser genuinely missing the custom map follows its existing download timeout. See `web_gateway/README.md` for transfer limits and exact behavior.
+
+## Enable retail
+
+Set the DirectPlay bridge path, enable the retail adapter, and on Linux set a Wine executable/launcher and a dedicated Wine prefix. That prefix needs a working original DirectPlay TCP/IP provider. The bridge itself contains no original game or Microsoft binaries. See `directplay/README.md` for tested runtime setup and precise provenance.
+
+Mixed sessions reserve DirectPlay identities for native/browser participants. The engine uses those real identities, so an ordinary retail peer can address them. Mixed mode supports up to 15 playing clients, shared by humans and bots. The engine adds the dedicated host separately. Stock maps may impose a lower practical spawn limit. The retail session browser also counts reserved transport identities. The administration panel's joined-player count excludes these reservations.
+
+## Network configuration
+
+Defaults keep administration and the browser gateway on loopback. Native GNS uses UDP 3500 by default. DirectPlay uses the original TCP/IP provider's discovery and session sockets. For an Internet host, configure the appropriate routing/firewall and browser TLS/WebSocket reverse proxy deliberately. Do not expose the administration port as a game endpoint.
+
+See `docs/NETWORKING.md` for the endpoint table, LAN connection steps, remote administration, browser profile setup, and STUN/TURN configuration.
+
+The browser has reliable ordered WebRTC channels and its existing WebSocket fallback. The unchanged client limits some movement updates to 200 ms when using fallback. No public STUN/TURN service is contacted by default. The native IPC and adapter broker are authenticated loopback services, not client endpoints.
+
+Optional STUN/TURN configuration is available in the advanced panel as `web_ice_servers`. For example, a TURN entry has `urls`, `username`, and `credential` fields. Keep the array empty for direct connections. Internet NAT traversal is a separate deployment check from the local compatibility tests.
+
+## Content and compatibility
+
+Use the same episode and mod resources on all participants. Browser downloads establish matching custom content through the published client's existing checks. Archive hashes establish content identity; gameplay parity still depends on the participating engine versions and the mod itself. The qualification report separates stock multiplayer interoperability from missing-content download checks.
+
+MotS has a known legacy native-client sector-field mismatch. The server adapts that field at the native edge while preserving retail/browser format. See `native/README.md` for the tested native reader and the explicit corrected-reader option. This is a server setting, not a patch installed on clients.
+
+## Source and credit
+
+Project direction: Andrei. Implementation and integration: Lilitari, with parallel native-engine, browser-transport, and retail-runtime collaborators. Based on work by the OpenJKDF2 contributors, Coda Lilitari's MotS-fixes fork, and Tristamus's JKDF2Web client and lobby protocol. Original game, community, and dependency authors retain their credits and licenses. See `NOTICE.md` and `licenses/`.

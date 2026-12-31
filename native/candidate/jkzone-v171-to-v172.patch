@@ -1,0 +1,1931 @@
+diff --git a/scripts/sbx_training/README.md b/scripts/sbx_training/README.md
+index 433cf230..8c43341d 100644
+--- a/scripts/sbx_training/README.md
++++ b/scripts/sbx_training/README.md
+@@ -104,3 +104,62 @@ The roles lily and jan are the two slots in the reports. Use --lily-seat or --ja
+ ~~~
+ 
+ The results.json roster entries are authoritative for identity. Historical reports label slots only. The stance evidence comes from BOT_SBX_TELE and BOT_SBX_STANCE. The practice build traces dual track starts as LAB_KEY. A start is not a confirmed hit. Keep coaching, fitting and game logs outside the source checkout.
++
++## Controlled exchanges
++
++Build with the same Ninja tree as above. The overlay is compiled into the private pair only. Use a clean output folder for every run. The optional spin wait spends more CPU on short interprocess delays. Omit it to keep the sleeping wait. Every completed frame still requires a peer tick.
++
++~~~bash
++"$PY" -B -m unittest discover -s "$T" -p 'test_*.py'
++"$PY" -B "$T/build.py" --build "$BUILD" --out "$R/drill-bin" --candidate-ai "$SRC/src/AI"
++export SBX_WAIT=spin
++pair=(--arena "$ARENA" --engines "$R/drill-bin" --data "$DATA" --mod "$MOD" --timeout 120)
++style=(--attacker t800 --style dual-boc --defense long-kyle)
++grid=(--angles=-60,0,60 --reply=-1,6 --distances=.27,.38,.50 --repeat 2)
++moves=still,run,left,right,bait,roll,flip,reverse,grip,push,blast,kick
++drill() {
++  local name=$1
++  shift
++  "$PY" -B "$T/drills.py" "${pair[@]}" "${style[@]}" --out "$R/$name" "$@"
++}
++drill fixed "${grid[@]}" --moves "$moves"
++drill matched "${grid[@]}" --moves "$moves" --follow 4
++drill follow "${grid[@]}" --moves "$moves" --follow 4 --seed 2201
++drill safe "${grid[@]}" --moves still,run,left,right,bait,roll,flip,reverse,grip,kick --map m_boss15 --host lily --seed 3841
++drill test --angles=-75,-45,-30,0,30,45,75 --reply=-1,0,8 --distances=.24,.31,.41,.46 --moves run,left,right --repeat 2 --seed 53271 --map m_boss15
++"$PY" -B "$T/learn_drills.py" "$R/fixed/drills.json" --tracking "$R/matched/drills.json"
++for batch in follow safe test; do
++  "$PY" -B "$T/learn_drills.py" "$R/fixed/drills.json" --test "$R/$batch/drills.json"
++done
++~~~
++
++For red Maul staff or single Kyle, use a fresh output root and select lily with staff-maul or single-kyle. The directional fit is defined only for dual-boc and staff-maul. Summarize any verified batch by passing its drills.json alone. In these scripts the two seat keys are lily and jan, even when T800 takes the first seat. Consult the roster in the report.
++
++Each process starts a real client. After joining, the harness advances at 60 controls and 150 physics steps per simulated second. The drill bypasses route planning and autonomous combat, keeps the ordinary loadout and uses keys and axes during the exchange. Initial placement uses dry, swept lanes in the loaded level. Zero degrees is straight in front of the guard. Positive angles start on the guard's right. An angle change can select another patch of floor. Geometry beyond the lane can affect results. Omit Push and Destruction on m_boss15 because of ringouts.
++
++After a five-second warmup, each trial takes 420 control frames. The clients reset at frames 0 and 60. They apply reset packets directly for four ticks each time, suppress saber contacts during setup and check both positions, floor, orientation, loadout and recovery. Scoring covers frames 84 through 179 inclusive. The rest of the seven seconds allows Grip and other effects to expire. The two owner clients start with 500 HP each to avoid immediate respawn. The defaults give 350 mana and zero shields. Ordinary block, animation, movement and damage rules apply during scoring. The HUD clock, map state, animation history and Force regeneration phase continue across rows. Seeds control order and the per-seat random streams, without guaranteeing identical native replays.
++
++Use --at to change the fire tick. A negative one omits the saber press. A nonnegative --reply requests a stationary primary counter at the given tick. The optional --follow starts aiming at the attacker on that tick. The reverse trial asks for alternate fire with one backward tick then resumes forward movement. The flip trial requests an evasion at tick 2 and an attack at 38. Action requests, accepted keyframes, evasion waits, activated powers, blade rays, blocks, contacts, self damage and victim HP are different signals. A valid trial proves the setup and input schedule. A hit means the defender lost positive non-self HP during the window, including any Force damage. Report the matched cases with no hit as well. Damage after the window never counts toward its score.
++
++A controlled batch fails on a death, timing error, missing selected hilt, wrong equipment, bad setup or incomplete evidence. The ordinary match reporter, V3 fitter and tournament validator reject controlled runs. The directional experiment groups the paired forward and lateral presses by the starting angle, uses damage dealt minus damage received and self damage, and keeps the reference for a gain below five HP per training block. Its references are an even left/right mixture for Boc and a right entry for Maul. Matched tracking requires the same cases and order. Testing a fitted table requires disjoint seeds. Only subsequent autonomous matches can establish a scoring benefit. No table is automatically deployed.
++
++## Checking Boc dual and Maul staff against Long
++
++Keep the v171 controller source from the parent of the Long guard change in a separate folder. Build the v171 control with the same headless pose fix as the candidate. For this comparison the light-side opponent must always run the control. The symmetric groups in tournament.py change both players. To isolate this change, use practice.py directly. The examples reuse the absolute paths in Requirements.
++
++~~~bash
++"$PY" -B "$T/build.py" --build "$BUILD" --out "$R/parity" --control-ai "$V171/src/AI" --candidate-ai "$SRC/src/AI"
++for seat in t800 lily; do
++  style=dual-boc
++  if test "$seat" = lily; then style=staff-maul; fi
++  for level in m_boss15 m_boss17; do
++    for host in lily jan; do
++      "$PY" -B "$T/practice.py" --engines "$R/parity" --arena "$ARENA" --mod "$MOD" --data "$DATA" \
++        --lily-seat "$seat" --lily-style "$style" --jan-style long-kyle --lily revised --jan control \
++        --host "$host" --map "$level" --seconds 240 --timeout 120 --job "$R/$seat-$level-$host"
++    done
++  done
++done
++~~~
++
++Use a new job directory for each repeat. The lily role denotes the tested seat even when T800 plays. Sum its credited kills and deaths across equally many games in each map and host combination. Keep deaths to falls in the denominator. Record split scores and inspect max_age, early, mount, stale, controls and steps for both players. A second set with the same settings checks the result on fresh games. Use --lily control for a baseline. Check single-kyle, dual-boc, dual-ja, dual-reverse, staff-maul and staff-sariss separately with --jan-style. No controlled drill input or network room ID is needed.
+diff --git a/scripts/sbx_training/blade_trace.py b/scripts/sbx_training/blade_trace.py
+new file mode 100644
+index 00000000..c2882ca7
+--- /dev/null
++++ b/scripts/sbx_training/blade_trace.py
+@@ -0,0 +1,138 @@
++"""Opt-in SBX practice telemetry. Apply after build.measure and build.puppet.
++
++LAB_TRACK marks a local attack key start, LAB_RAY one local damaging ray.
++LAB_BLOCK and LAB_CONTACT are disjoint outcomes reported by each client.
++A contact is a damage attempt. Check LAB_HURT for the local health change.
++The victim flag identifies the local observer's role, so don't sum both
++clients' observations of the same encounter. Frames can contain two blades
++or multiple interpolated rays. A ray alone does not establish a miss.
++"""
++
++
++def _once(source, marker, replacement):
++    if source.count(marker) != 1:
++        raise RuntimeError(f"blade trace source drift at {marker!r}")
++    return source.replace(marker, replacement, 1)
++
++
++_GATE = r"""
++static int lab_blade_drills(void)
++{
++    static int enabled = -1;
++    if (!lab_active()) return 0;
++    if (enabled < 0) enabled = getenv("SBX_DRILLS") != NULL;
++    return enabled;
++}
++
++"""
++
++
++_CONTACT = r"""
++/* Keep the two clients' collision decisions independent. Use the engine's
++   original contact point and reuse its dot when it tested the guard. */
++static void lab_blade_event(const char *event, SithThing *attacker, SithThing *defender,
++                            int blade, int guarded, rdVector3 *point, double dot)
++{
++    if (!lab_blade_drills() || attacker == defender ||
++        attacker->type != SITH_THING_PLAYER || defender->type != SITH_THING_PLAYER)
++        return;
++    int victim = defender == sithPlayer_g_pLocalPlayerThing;
++    if (!victim && attacker != sithPlayer_g_pLocalPlayerThing) return;
++
++    rdVector3 hit, approach;
++    rdMatrix34 look;
++    rdVector_Sub3(&hit, point, &defender->position);
++    rdVector_Sub3(&approach, &attacker->position, &defender->position);
++    rdMatrix_Copy34(&look, &defender->orient);
++    rdMatrix_PreRotate34(&look, &defender->actorParams.headPYR);
++    rdVector_Normalize3Acc(&look.lvec);
++    rdVector_Normalize3Acc(&hit);
++    if (!guarded) dot = rdVector_Dot3(&look.lvec, &hit);
++    double distance = rdVector_Normalize3Acc(&approach);
++    fprintf(stderr,
++            "%s frame=%u victim=%d guarded=%d blade=%d dot=%.8f fov=%.8f chance=%.4f "
++            "dist=%.4f facing=%.5f side=%.5f rim=%.5f from=%u to=%u\n",
++            event, lab_frame(), victim, guarded, blade, dot,
++            (double)defender->actorParams.fov, (double)defender->actorParams.chance,
++            distance, (double)rdVector_Dot3(&look.lvec, &approach),
++            (double)rdVector_Dot3(&look.rvec, &approach),
++            (double)rdVector_Dot3(&look.rvec, &hit),
++            (unsigned)attacker->idx, (unsigned)defender->idx);
++}
++
++"""
++
++
++def instrument(s):
++    """Instrument the private jkSaber.c copy, including interpolated blades."""
++    signature = ("void  jkSaber_UpdateCollision2(SithThing *pPlayerThing,rdVector3 *pSaberPos,"
++                 "rdVector3 *pSaberDir,jkSaberCollide *pCollideInfo)")
++    s = _once(s, signature, _GATE + _CONTACT + signature[:-1] + ",int labBlade)")
++    # Passive blades can touch while the two peers teleport. Suppress that
++    # contact during placement only, before either player receives input.
++    hook = ",int labBlade)\n{"
++    s = _once(s, hook, hook + """
++    if (lab_blade_drills() && lab_frame()>=DUEL_WARM &&
++        (lab_frame()-DUEL_WARM)%DUEL_SPAN < DUEL_READY) return;
++""")
++    for pos, direction in (("jointMat.scale", "jointMat.lvec"),
++                           ("lerpSaberPos", "lerpSaberDir"), ("jointPos", "a2a")):
++        separator = ", " if pos == "jointMat.scale" else ","
++        call = (f"jkSaber_UpdateCollision2(player,&{pos}{separator}&{direction}{separator}"
++                "&playerInfo->saberCollideInfo);")
++        s = _once(s, call, call[:-2] + ",bSecondary);")
++
++    # A missing sector, disabled collision or inactive marker produces no ray.
++    search = "    sithCollision_SearchForCollisions(pSector,pPlayerThing,pSaberPos,pSaberDir,"
++    s = _once(s, search, r"""    if (pPlayerThing == sithPlayer_g_pLocalPlayerThing && lab_blade_drills())
++        fprintf(stderr,"LAB_RAY frame=%u blade=%d len=%.4f\n",
++                lab_frame(),labBlade,(double)pCollideInfo->bladeLength);
++""" + search)
++    # Insert at terminal branches, after item filtering and duplicate rejection.
++    # No extra RNG draws, damage, observer messages or game state changes.
++    for event, guarded, line in (
++        ("LAB_CONTACT", 0, "                sithThing_DamageThing(searchResult->pThingCollided, pPlayerThing, pCollideInfo->damage, SITH_DAMAGE_SABER);"),
++        ("LAB_BLOCK", 1, "                    sithCog_ThingSendMessage(resultThing, 0, SITH_MESSAGE_BLOCKED);"),
++        ("LAB_CONTACT", 1, "            sithThing_DamageThing(resultThing, pPlayerThing, pCollideInfo->damage, SITH_DAMAGE_SABER);"),
++    ):
++        dot = "rdVector_Dot3(&v52,&local_3c)" if guarded else "0.0"
++        indent = line[:len(line) - len(line.lstrip())]
++        log = (f'{indent}lab_blade_event("{event}",pPlayerThing,resultThing,'
++               f'labBlade,{guarded},&local_54,{dot});\n')
++        s = _once(s, line, log + line)
++    return "#include <stdlib.h>\n" + s
++
++
++_ATTACK = r"""
++/* Attack families from the SBX COGs, including keys that inherit an
++   already-active damage marker. Exclude movement, ignition and blocks. */
++static int lab_blade_attack(const char *name)
++{
++    static const char *const families[] = {
++        "kysabr", "kysnap", "kyrearstab", "kystab", "kycharge", "kyquigonslash", "kyspin",
++        "ls_sabr", "ls_charge", "ls_stab", "ls_spin",
++        "rt_bochop", "rt_bocut", "sbxd_left", "sbxd_right", "sbxd_fwd",
++        "sbxd_back", "sbxd_heavy", "sbxd_spin",
++        "rg_highlow", "rg_slash", "rg_advance", "rg_twin", "rg_catch",
++        "rg_hopspin", "rg_spin", "ja_slash", "ja_fwd", "ja_left",
++        "ja_right", "ja_backatk", "ja_spin", "ja_heavy"
++    };
++    for (size_t i = 0; i < sizeof(families)/sizeof(families[0]); ++i)
++        if (!strncasecmp(name, families[i], strlen(families[i]))) return 1;
++    return 0;
++}
++
++"""
++
++
++def puppets(s):
++    """Log accepted local attack starts, including restarted puppet tracks."""
++    signature = "int sithPuppet_PlayKey(rdPuppet *pPuppet, rdKeyframe *pTrack,"
++    s = _once(s, signature, _GATE + _ATTACK + signature)
++    accepted = "    result = trackNum;\n    pPuppet->aTracks[trackNum].field_130"
++    s = _once(s, accepted, r"""    if (lab_blade_drills() && sithPlayer_g_pLocalPlayerThing &&
++        pPuppet == sithPlayer_g_pLocalPlayerThing->renderData.puppet &&
++        lab_blade_attack(pTrack->name))
++        fprintf(stderr,"LAB_TRACK frame=%u name=%s track=%d\n",lab_frame(),pTrack->name,trackNum);
++""" + accepted)
++    return "#include <stdlib.h>\n#include <string.h>\n#include <strings.h>\n" + s
+diff --git a/scripts/sbx_training/build.py b/scripts/sbx_training/build.py
+index 11547073..82ed8143 100644
+--- a/scripts/sbx_training/build.py
++++ b/scripts/sbx_training/build.py
+@@ -138,12 +138,14 @@ def build():
+     p = argparse.ArgumentParser(description=__doc__)
+     p.add_argument('--build', type=Path, required=True)
+     p.add_argument('--out', type=Path, required=True)
++    p.add_argument('--candidate-ai',type=Path,help='use an alternate copy of the bot controller source')
+     p.add_argument('--control-ai', type=Path, help='reference src/AI directory (v170 for a stale-pose test)')
+     args = p.parse_args()
+     root, out = args.build.resolve(), args.out.resolve()
+     orig = args.control_ai.resolve() if args.control_ai else None
+     outside(out)
+     out.mkdir(parents=True, exist_ok=True)
++    alternate=args.candidate_ai.resolve() if args.candidate_ai else None
+     os.chdir(root)
+     db = json.loads(Path('compile_commands.json').read_text())
+     commands = subprocess.check_output(['ninja','-t','commands','openjkdf2'], text=True, timeout=10)
+@@ -170,13 +172,18 @@ def build():
+         subprocess.run(cmd, check=True, timeout=45)
+         return old, str(file)+'.o'
+ 
++    from blade_trace import instrument, puppets
+     win = 'static void Window_HeadlessBotPace(void)\n{'
+     base = [compile_one(name, edit) for name, edit in [
++        # Normal sub-.5 moves are eased in by velocity. Reset packets must
++        # place the peer exactly; all combat frames keep normal interpolation.
++        ('sithDSSThing.c', lambda s: once(s,'if ( v5 == 0.0 || v5 >= 0.5 )',
++                                           'if ( v5 == 0.0 || v5 >= 0.5 || lab_placing() )')),
+         ('sithMain.c', main_loop), ('sithTime.c', clocks),
+         ('Window.c', lambda s: once(s,win,win+'\n    if (lab_active()) return;')),
+-        ('jkzone_net.cpp', network), ('jkSaber.c', measure), ('sithPuppet.c', puppet),
++        ('jkzone_net.cpp', network), ('jkSaber.c', lambda s: instrument(measure(s))), ('sithPuppet.c', lambda s: puppets(puppet(s))),
+         ('sithInventory.c', inventory), ('sithActor.c', damage), ('sithWeapon.c', fire)]]
+-    current = Path(entry('jkBot.c')['file']).parent
++    current = alternate or Path(entry('jkBot.c')['file']).parent
+     def variant(tag, ai):
+         if ai is None:
+             return
+@@ -189,8 +196,18 @@ def build():
+         fprintf(stderr,"LAB_STRIKE frame=%u grounded=%d vz=%.3f dist=%.3f dz=%.3f armed=%d\\n",lab_frame(),grounded,(double)self->physicsParams.vel.z,(double)distance,(double)toT.z,!!(self->jkFlags & JKBSBX_FLAG_SABERDAMAGE));
+         lab_press(sithWeapon_fireWait>sithTime_g_secGameTime,sithWeapon_secMountWait>sithTime_g_secGameTime);''')
+             (work/'AI'/name).write_text(s)
+-        bot = compile_one('jkBot.c',lambda s: once((ai/'jkBot.c').read_text(),
+-                          '++red.frame;', '++red.frame; lab_control();'),tag)
++        def controller(_):
++            s=once((ai/'jkBot.c').read_text(),'++red.frame;', '++red.frame; lab_control();')
++            tick='void jkBot_Tick(flex_t dt)'
++            s=once(s,tick,'#include "duel.inc"\n'+tick)
++            s=once(s,'if (!bot.graphDone) Bot_BuildGraphStep();',
++                   'if (lab_drills()) {} else if (!bot.graphDone) Bot_BuildGraphStep();')
++            s=once(s,'Bot_SbxMaintainLoadout(self); Bot_SbxTrackSafePos(self);',
++                   'Bot_SbxMaintainLoadout(self); if (!lab_drills()) Bot_SbxTrackSafePos(self);')
++            marker='        Bot_UpdatePerception(self);'
++            s=once(s,marker,'        if (duel_tick(self)) goto lab_finish;\n'+marker)
++            return once(s,'    Red_FinishDecision();','lab_finish:\n    Red_FinishDecision();')
++        bot = compile_one('jkBot.c',controller,tag)
+         objs = base+[bot]
+         if tag == 'original':
+             objs.append(compile_one('jkGame.c',lambda s: once(s,'++rdroid_frameTrue;', ''),tag))
+diff --git a/scripts/sbx_training/check_combat.c b/scripts/sbx_training/check_combat.c
+index 0394658a..93bbfcb7 100644
+--- a/scripts/sbx_training/check_combat.c
++++ b/scripts/sbx_training/check_combat.c
+@@ -87,8 +87,48 @@ static void check_staff(void) {
+     puts("12 reverse and retreat checks passed");
+ }
+ 
++static void check_long_guard(void)
++{
++    const int live = JKBSBX_FLAG_SABERON | JKBSBX_FLAG_SABERDAMAGE;
++    const int blade = JKBSBX_WEAP_LONG, sith = JKBSBX_WEAP_SITH;
++    const int maul = JKBSBX_STANCE_MAUL_STAFF, boc = JKBSBX_STANCE_BOC_DUAL;
++    for (int weapon = 0; weapon <= 10; ++weapon)
++        for (int stance = -1; stance <= 4; ++stance)
++            for (int enemy = 0; enemy <= 10; ++enemy) {
++                int active = weapon == sith && (stance == maul || stance == boc) && enemy == blade;
++                assert(jkBotSbx_LongMatch(weapon,stance,enemy) == active);
++                assert(jkBotSbx_LongGuardEligible(weapon,stance,enemy,live) == active);
++            }
++    assert(!jkBotSbx_LongGuardEligible(sith,maul,blade,JKBSBX_FLAG_SABERON));
++    assert(!jkBotSbx_LongGuardEligible(sith,boc,blade,live|JKBSBX_FLAG_SABERRETRACT));
++    assert(!jkBotSbx_LongGuardEligible(sith,boc,blade,live|JKBSBX_FLAG_DUALSABERS));
++    assert(!jkBotSbx_LongGuardEligible(sith,boc,blade,JKBSBX_FLAG_SABERDAMAGE));
++
++    /* Center line, offset pass, miss, hilt inside, short blade and bad poses. */
++    assert(fabsf(jkBotSbx_LongGuardDistance(.2f,.04f,.246f,.085f)-.115f)<1e-5f);
++    assert(fabsf(jkBotSbx_LongGuardDistance(.2f,.0436f,.246f,.10f)-.12f)<1e-5f);
++    assert(jkBotSbx_LongGuardDistance(.2f,.08f,.246f,.085f)==.2f);
++    assert(jkBotSbx_LongGuardDistance(.03f,.0009f,.246f,.085f)==0);
++    assert(jkBotSbx_LongGuardDistance(.4f,.16f,.246f,.085f)==.246f);
++    assert(jkBotSbx_LongGuardDistance(-.05f,.04f,.246f,.085f)==0);
++    assert(jkBotSbx_LongGuardDistance(.2f,.04f,.02f,.085f)<0);
++    assert(jkBotSbx_LongGuardDistance(NAN,.04f,.246f,.085f)<0);
++    assert(jkBotSbx_LongGuardDistance(.2f,INFINITY,.246f,.085f)<0);
++    float step = 7;
++    assert(!jkBotSbx_LongSpacing(.05f,0,.05f,&step) && step==7);
++    assert(!jkBotSbx_LongSpacing(.20f,.18f,.20f,&step));
++    assert(!jkBotSbx_LongSpacing(.40f,0,.25f,&step));
++    assert(!jkBotSbx_LongSpacing(1.41f,0,1.41f,&step));
++    assert(jkBotSbx_LongSpacing(.24f,0,.24f,&step) && step==-1);
++    assert(jkBotSbx_LongSpacing(.78f,0,.78f,&step) && step==0);
++    assert(jkBotSbx_LongSpacing(.92f,0,.92f,&step) && step==0);
++    assert(jkBotSbx_LongSpacing(1.4f,0,1.4f,&step) && step==1);
++    puts("726 loadout combinations plus long guard and spacing cases passed");
++}
++
+ int main(void) {
+  check_staff();
++ check_long_guard();
+  assert(D(250,0,3,1,3)); assert(!D(249,0,3,1,3)); assert(!D(250,1,3,1,3)); assert(D(330,1,3,1,3));
+  assert(!D(250,0,5,1,3)); assert(!D(400,0,3,0,3)); assert(!D(400,0,3,1,.5f));
+  assert(H(.22f,1,1)==6); assert(!H(.22f,1,0)); assert(!H(.31f,1,1)); assert(!H(.23f,.4f,1));
+diff --git a/scripts/sbx_training/drills.py b/scripts/sbx_training/drills.py
+new file mode 100644
+index 00000000..52633013
+--- /dev/null
++++ b/scripts/sbx_training/drills.py
+@@ -0,0 +1,257 @@
++"""Run controlled native SBX exchanges, scoring only verified actor states."""
++import argparse
++import hashlib
++import json
++import os
++import math
++from dataclasses import asdict, dataclass
++from pathlib import Path
++import random
++import subprocess
++import sys
++from collections import Counter, defaultdict
++
++from build import outside
++from practice import fields, STYLES, SEATS
++
++WARM, SPAN, START, STOP = 300, 420, 84, 180
++MOVES = ('still','run','left','right','bait','roll','flip','reverse','grip','push','blast','kick')
++# Frames relative to release from the setup hold. "still" is a stationary strike.
++TIMES = (0,6,6,6,20,16,38,5,36,28,29,18)
++
++@dataclass(frozen=True)
++class Case:
++    seed: int
++    distance: float
++    angle: float
++    move: str
++    at: int
++    alt: int
++    reply: int
++    mana: int
++    shields: int
++    follow: int = -1
++
++    def encode(self):
++        if not (0<self.seed<2**32 and .2<=self.distance<=.8 and -90<=self.angle<=90
++                and self.move in MOVES and -1<=self.at<=60 and self.alt in (0,1)
++                and -1<=self.reply<=60 and 0<=self.mana<=400 and 0<=self.shields<=200 and -1<=self.follow<=60):
++            raise ValueError(f'out-of-range trial {self}')
++        return (f'{self.seed} {self.distance} {self.angle} {MOVES.index(self.move)} '
++                f'{self.at} {self.alt} {self.reply} {self.mana} {self.shields}'
++                + (f' {self.follow}' if self.follow>=0 else '') + '\n')
++
++
++def schedule(a):
++    moves=tuple(a.moves.split(','))
++    if any(m not in MOVES for m in moves):
++        raise ValueError('unknown move')
++    cases=[]
++    rng=random.Random(a.seed)
++    for _ in range(a.repeat):
++        for dist in a.distances:
++            for angle in a.angles:
++                for reply in a.reply:
++                    seed=rng.randrange(1,2**32)
++                    for m in moves:
++                        for at in a.at if a.at is not None else [TIMES[MOVES.index(m)]]:
++                            cases.append(Case(seed,dist,angle,m,at,int(a.alt or m=='reverse'),reply,a.mana,a.shields,a.follow))
++    if not 1<=len(cases)<=513:
++        raise ValueError('specify 1..513 cases per session')
++    rng.shuffle(cases)
++    return cases
++
++
++def split(text,n):
++    rounds=[defaultdict(list) for i in range(n)]
++    scored={'READY','ACTION','HURT','TRACK','CAST','EVADE','RAY','BLOCK','CONTACT'}
++    for line in text.splitlines():
++        if not line.startswith('LAB_'):
++            continue
++        tag=line.split(' ',1)[0][4:]
++        data=fields(line)
++        # fields() returns a dict. Repeated keys would silently overwrite
++        # earlier values, allowing a bad ID or frame to disappear.
++        if tag in scored and ('frame' not in data or line.count('=')!=len(data)):
++            raise ValueError('ambiguous or unframed '+tag+' event')
++        if 'frame' not in data:
++            continue
++        index,phase=divmod(int(data['frame'])-WARM,SPAN)
++        if 0<=index<n and phase<START and tag=='HURT':
++            rounds[index]['PREHIT'].append(data)
++        if 0<=index<n and START<=phase<STOP:
++            if tag=='ACTION' and 'tick' not in data:
++                raise ValueError('missing action tick')
++            if 'tick' in data and int(data['tick'])!=phase-START:
++                raise ValueError('inconsistent action tick')
++            data['tick']=phase-START
++            rounds[index][tag].append(data)
++    return rounds
++
++
++def score(events,stats,case,role,index):
++    errors=[]
++    required={
++        'READY': ('id','tick','ok','ready','lit','range','shield','mana','hp','weapon','stance','hilt'),
++        'ACTION': ('id','tick','fire','mana'), 'HURT': ('tick','type','hp','dmg','self'),
++        'TRACK': ('tick','name'), 'CAST': ('tick','bin'), 'EVADE': ('tick','ms'),
++    }
++    for tag, keys in required.items():
++        for event in events.get(tag, ()):
++            if any(k not in event for k in keys):
++                raise ValueError('incomplete '+tag+' event')
++    ready=events.get('READY', ())
++    if len(ready)!=1 or int(ready[0]['id'])!=index+1 or ready[0]['tick']!=0:
++        return {'errors':['missing or misaligned setup']}
++    state=ready[0]
++    if events.get('PREHIT'):
++        errors.append('damage during setup')
++    if int(state.get('follow',-1))!=case.follow:
++        errors.append('tracking delay')
++    for k in ('ok','ready','lit'):
++        if state[k]!='1':
++            errors.append(k)
++    for k,v in [('range',case.distance),('shield',case.shields),('mana',case.mana),('hp',500)]:
++        if not abs(float(state[k])-v)<(.025 if k=='range' else .1):
++            errors.append(k)
++    if (int(state['weapon']),int(state['stance']))!=(stats['want_wep'],stats['want_stance']):
++        errors.append('wrong loadout')
++    if stats['dual'] and state['hilt']!='1':
++        errors.append('second hilt missing')
++    when=case.at if role=='lily' else case.reply
++    expected=sorted({2,STOP-START-1}|({when} if when>=0 else set()))
++    if ([x['tick'] for x in events['ACTION']]!=expected or
++            any(int(x['id'])!=index+1 or x['fire'] not in ('0','1') for x in events['ACTION'])):
++        errors.append('misaligned actions')
++    for tag,keys in [('HURT',['self']),('CONTACT',['victim','blade','guarded']),
++                     ('BLOCK',['victim','blade','guarded']),('RAY',['blade'])]:
++        for item in events[tag]:
++            if any(item.get(k) not in ('0','1') for k in keys):
++                raise ValueError('invalid '+tag+' event')
++    if any(not math.isfinite(float(x[k])) for x in events['HURT'] for k in ('hp','dmg')):
++        raise ValueError('invalid damage')
++    if any(not math.isfinite(float(x['mana'])) for x in events['ACTION']):
++        raise ValueError('invalid action mana')
++    inputs=[x for x in events['ACTION'] if x['fire']=='1']
++    if [x['tick'] for x in inputs]!=([] if when<0 else [when]):
++        errors.append('fire input')
++    if not events['ACTION'] or events['ACTION'][-1]['tick']!=STOP-START-1:
++        errors.append('incomplete exchange')
++    hurt=[x for x in events['HURT'] if x['self']=='0' and float(x['dmg'])>0 and float(x['hp'])>0]
++    damage=Counter()
++    for x in hurt:
++        damage[x['type']]+=min(float(x['dmg']),float(x['hp']))
++    self_loss=sum(min(float(x['dmg']),float(x['hp'])) for x in events['HURT']
++                  if x['self']=='1' and float(x['dmg'])>0 and float(x['hp'])>0)
++    def incoming(tag):
++        return [x for x in events[tag] if x['victim']=='1']
++    actions=events['ACTION']
++    return dict(errors=errors,state=state,fire=inputs[0] if inputs else None,
++                self_loss=round(self_loss,2),flips=[x['tick'] for x in events['FLIP']],
++                tracks=[(x['tick'],x['name']) for x in events['TRACK']],
++                casts=[(x['tick'],x['bin']) for x in events['CAST']],
++                evades=[(x['tick'],x['ms']) for x in events['EVADE']],
++                rays=dict(Counter(x['blade'] for x in events['RAY'])),
++                blocks=incoming('BLOCK'),contacts=incoming('CONTACT'),
++                first_hit=min((x['tick'] for x in hurt),default=None),
++                hp_lost={k:round(v,2) for k,v in damage.items()},
++                end_mana=float(actions[-1]['mana']) if actions else None)
++
++
++def report(root,cases):
++    result=json.loads((root/'pair/result.json').read_text())
++    frames=WARM+SPAN*len(cases)
++    if (not isinstance(result,dict) or result.get('mode')!='drills' or
++            result.get('valid') is not True or not 1<=len(cases)<=513 or
++            type(result.get('seconds')) is not int or result['seconds']*60!=frames or
++            not isinstance(result.get('stats'),dict)):
++        raise ValueError('incomplete pair or schedule mismatch')
++    for role in SEATS:
++        stats=result['stats'].get(role)
++        if (not isinstance(stats,dict) or stats.get('valid') is not True or
++                not {'want_wep','want_stance','dual'}<=stats.keys()):
++            raise ValueError('invalid drill seat '+role)
++        if stats.get('deaths')!=0 or stats.get('kills')!=0 or stats.get('stale')!=0 or stats.get('steps')!=result['seconds']*150:
++            raise ValueError('life change, stale pose or wrong physics clock during drills')
++    for key in ('startup','measured_wall','total_wall'):
++        value=result.get(key)
++        if type(value) not in (int,float) or not 0<=value<math.inf or (key=='measured_wall' and value==0):
++            raise ValueError('invalid '+key)
++    plan=(root/'plan.txt').read_bytes()
++    if plan!=''.join(c.encode() for c in cases).encode():
++        raise ValueError('plan differs from evaluated cases')
++    logs={}
++    for role in SEATS:
++        log,=(root/'pair/run').glob('*/'+role+'/client.log')
++        text=log.read_text(errors='replace')
++        if text.count('LAB_START\n')!=1 or text.count('LAB_END ')!=1 or 'LAB_ERROR ' in text:
++            raise ValueError('incomplete drill telemetry')
++        body,marker,end=text.split('LAB_START\n',1)[1].partition('LAB_END ')
++        if not marker or fields(end.partition('\n')[0]).get('frames')!=str(frames):
++            raise ValueError('out of order or mismatched drill telemetry')
++        logs[role]=split(body,len(cases))
++    rows=[]
++    for i,c in enumerate(cases):
++        a,b=[score(logs[k][i],result['stats'][k],c,k,i) for k in SEATS]
++        rows.append(dict(case=asdict(c),valid=not(a['errors'] or b['errors']),attacker=a,defender=b))
++    clocks={s:{k:result['stats'][s][k] for k in ('steps','stale','kills','deaths')} for s in SEATS}
++    return dict(protocol='sbx-duel-1',clocks=clocks,
++                map=result['map'],host=result['host'],roster=result['roster'],startup=result['startup'],
++                measured_wall=result['measured_wall'],total_wall=result['total_wall'],
++                speed=round(result['seconds']/result['measured_wall'],2),
++                schedule_sha256=hashlib.sha256(plan).hexdigest(),
++                valid=sum(row['valid'] for row in rows),expected=len(rows),rows=rows)
++
++
++def numbers(kind):
++    return lambda arg:[kind(x) for x in arg.split(',')]
++
++
++def main():
++    p=argparse.ArgumentParser(description=__doc__)
++    for key in ('arena','engines','data','mod','out'):
++        p.add_argument('--'+key,type=Path,required=True)
++    p.add_argument('--attacker',default='t800')
++    p.add_argument('--style',default='dual-boc',choices=STYLES)
++    p.add_argument('--defense',default='long-kyle',choices=STYLES)
++    p.add_argument('--map',default='m_boss17',choices=('m_boss15','m_boss17'))
++    p.add_argument('--host',default='jan',choices=SEATS)
++    p.add_argument('--distances',type=numbers(float),default=[.3,.45,.6])
++    p.add_argument('--angles',type=numbers(float),default=[0])
++    p.add_argument('--moves',default='still,run,left,right')
++    p.add_argument('--at',type=numbers(int))
++    p.add_argument('--reply',type=numbers(int),default=[-1])
++    p.add_argument('--follow',type=int,default=-1,
++                   help='first tick the guard aims at the attacker, -1 keeps the fixed heading')
++    p.add_argument('--alt',action='store_true')
++    p.add_argument('--repeat',type=int,default=1,choices=range(1,51))
++    p.add_argument('--seed',type=int,default=171)
++    p.add_argument('--mana',type=int,default=350)
++    p.add_argument('--shields',type=int,default=0)
++    p.add_argument('--timeout',type=int,default=120)
++    a=p.parse_args()
++    root=a.out.resolve()
++    outside(root)
++    cases=schedule(a)
++    text=''.join(c.encode() for c in cases)
++    root.mkdir(mode=0o700,parents=True)
++    plan=root/'plan.txt'
++    plan.write_text(text)
++    (root/'cases.json').write_text(json.dumps([asdict(c) for c in cases],indent=2))
++    cmd=[sys.executable,'-B',Path(__file__).with_name('practice.py'),'--arena',a.arena,
++         '--engines',a.engines,'--data',a.data,'--mod',a.mod,'--map',a.map,'--host',a.host,
++         '--job',root/'pair','--lily-seat',a.attacker,'--lily-style',a.style,'--jan-style',a.defense,
++         '--drills',plan,'--seconds',str((WARM+SPAN*len(cases))//60),'--timeout',str(a.timeout)]
++    with (root/'pair.log').open('xb') as f:
++        subprocess.run(cmd,stdout=f,stderr=subprocess.STDOUT,check=True)
++    d=report(root,cases)
++    (root/'drills.json').write_text(json.dumps(d,indent=2)+'\n')
++    print(root.name,d['valid'],'of',d['expected'],'valid,',d['speed'],'x in engine,',d['total_wall'],'s wall')
++    if d['valid']!=d['expected']:
++        print(Counter(f'{k}: {e}' for row in d['rows'] for k in ('attacker','defender') for e in row[k]['errors']))
++        raise SystemExit(1)
++
++
++if __name__=='__main__':
++    os.umask(0o077)
++    main()
+diff --git a/scripts/sbx_training/duel.inc b/scripts/sbx_training/duel.inc
+new file mode 100644
+index 00000000..4eb30a44
+--- /dev/null
++++ b/scripts/sbx_training/duel.inc
+@@ -0,0 +1,127 @@
++/* Practice-only overlay. One row = 7 simulated seconds. Let actual COGs
++ * handle keypresses, energy, attachment, damage and animation recovery. */
++#include "duel_floor.inc"
++#include <unistd.h>
++enum { D_STILL, D_RUN, D_LEFT, D_RIGHT, D_BAIT, D_ROLL, D_FLIP, D_REVERSE,
++       D_GRIP, D_PUSH, D_BLAST, D_KICK, D_COUNT };
++
++static void duel_error(const char *why) {
++    fprintf(stderr,"LAB_ERROR drill %s frame=%u\n",why,lab_frame());
++    _exit(76);
++}
++static void duel_power(int bin) {
++    int key=Bot_PowerKey(bin);
++    if (key<0 || key>=INPUT_FUNC_MAX) duel_error("unbound key");
++    bot.keys[key]=1;
++}
++static int duel_pressed(SithThing *self, SithThing *other, int move, int tick, int when, int alt)
++{
++    int fire=tick==when;
++    int approach=tick<=when+7;
++    if (move!=D_STILL && other && tick>0)
++        Bot_Aim(self,other->position,1);
++    if (approach && move!=D_STILL) {
++        bot.keys[INPUT_FUNC_FAST]=1;
++        bot.axes[INPUT_FUNC_FORWARD]=1;
++        if (move==D_LEFT || move==D_RIGHT)
++            bot.axes[INPUT_FUNC_SLIDE]=(move==D_LEFT ? -1 : 1);
++        if (move==D_BAIT && tick<10) bot.axes[INPUT_FUNC_FORWARD]=-1;
++        if (move==D_REVERSE && fire) bot.axes[INPUT_FUNC_FORWARD]=-1;
++        if (move==D_ROLL && tick<=2) bot.axes[INPUT_FUNC_SLIDE]=1;
++        if ((move==D_ROLL || move==D_FLIP || move==D_KICK) && tick==2) {
++            if (move==D_KICK) bot.axes[INPUT_FUNC_FORWARD]=0;
++            duel_power(JKBSBX_BIN_EVASION);
++        }
++        if (move==D_GRIP || move==D_PUSH || move==D_BLAST) {
++            if (tick<when-8) bot.axes[INPUT_FUNC_FORWARD]=0;
++            if (tick==2 || (move==D_PUSH && tick>2 && tick<15) || (move==D_GRIP && tick>2 && tick<when-4))
++                duel_power(move==D_GRIP ? SITHBIN_F_GRIP :
++                          (move==D_PUSH ? JKBSBX_F_PUSH : SITHBIN_F_DESTRUCTION));
++        }
++    }
++    if (fire) bot.keys[alt ? INPUT_FUNC_FIRE2 : INPUT_FUNC_FIRE1]=1;
++    return fire;
++}
++/* Rank 4 Grip keeps pulsing on the victim long after key release.
++ * Never accept a trial while a previous cast or evasion is recovering. */
++static int duel_recovered(SithThing *self) {
++    if ((self->actorParams.flags & (SITH_AF_IMMOBILE|SITH_AF_INVULNERABLE)) ||
++        sithInventory_IsInventoryActivated(self,SITHBIN_F_GRIP) ||
++        sithInventory_IsInventoryActivated(self,SITHBIN_F_DESTRUCTION) ||
++        sithInventory_IsInventoryActivated(self,JKBSBX_F_PUSH)) return 0;
++    const int bins[]={SITHBIN_F_GRIP, SITHBIN_F_DESTRUCTION, JKBSBX_BIN_EVASION, JKBSBX_F_PUSH};
++    for (int i=0;i<4;i++)
++        if (self->actorParams.pPlayer->aItems[bins[i]].binWait>sithTime_g_secGameTime) return 0;
++    return 1;
++}
++static int duel_tick(SithThing *self) {
++    static int active=-1,seat,move,when,alt,reply,ordinal,follow;
++    static unsigned seed;
++    static float distance,degrees,mana,shields;
++    static FILE *plan;
++    if (active<0) {
++        const char *path=getenv("SBX_DRILLS");
++        active=path && *path;
++        if (active) {
++            const char *role=getenv("SBX_SEAT");
++            if (!role || (strcmp(role,"0") && strcmp(role,"1"))) duel_error("role");
++            seat=role[0]-'0';
++            plan=fopen(path,"r");
++            if (!plan) duel_error("unreadable plan");
++        }
++    }
++    if (!active) return 0;
++    if (!lab_active()) return 1;
++    if (!Bot_SbxActive()) duel_error("SBX not active");
++    if (lab_frame()<DUEL_WARM) return 1;
++    int phase=(lab_frame()-DUEL_WARM)%DUEL_SPAN;
++    if (phase==0) {
++        char line[192],extra;
++        follow=-1;
++        if (!fgets(line,sizeof(line),plan) || !strchr(line,'\n')) duel_error("short or oversized row");
++        int n=sscanf(line,"%u %f %f %d %d %d %d %f %f %d %c",&seed,&distance,&degrees,
++                     &move,&when,&alt,&reply,&mana,&shields,&follow,&extra);
++        if (n<9 || n>10 || follow < -1 || follow>60 ||
++            !(distance>=.2f && distance<=.8f && degrees>=-90 && degrees<=90 &&
++              move>=0 && move<D_COUNT && when>=-1 && when<=60 &&
++              (alt==0 || alt==1) && reply>=-1 && reply<=60 && seed>0 &&
++              mana>=0 && mana<=400 && shields>=0 && shields<=200))
++            duel_error("invalid schedule");
++        ++ordinal;
++        duel_place(self,seat,distance,degrees);
++    }
++    if (phase==DUEL_READY-24) duel_place(self,seat,distance,degrees);
++    if (phase<DUEL_READY || phase>=DUEL_END) return 1;
++    int tick=phase-DUEL_READY;
++    SithThing *other=jkPlayer_playerInfos[0].pLocalPlayer;
++    if (other==self) other=jkPlayer_playerInfos[1].pLocalPlayer;
++    if (!other || other==self || other->type!=SITH_THING_PLAYER) duel_error("peer");
++    if (!tick) {
++        unsigned stream=seed^(seat ? 0x5bd1e995u : 0x27d4eb2du);
++        bot.random=stream ? stream : 1;
++        srand(bot.random);
++        /* Extra health keeps a lethal first strike from respawning the pair.
++         * This is a finite exchange, not a kill or a regular match score. */
++        self->actorParams.health=500;
++        sithInventory_SetInventory(self,SITHBIN_SHIELDS,shields);
++        sithInventory_SetInventory(self,SITHBIN_FORCEMANA,mana);
++        fprintf(stderr,"LAB_READY id=%d frame=%u ok=%d weapon=%d stance=%d hilt=%d lit=%d ready=%d armed=%d follow=%d hp=%.1f shield=%.1f mana=%.1f range=%.5f x=%.5f y=%.5f z=%.5f sector=%u\n",
++            ordinal,lab_frame(),duel_ready(self,other,seat,distance,degrees),
++            sithInventory_GetCurrentWeapon(self),Bot_SbxCurrentStance(self),Bot_SbxHasSecondHilt(self),
++            Bot_SbxIsLit(self),sithWeapon_fireWait<=sithTime_g_secGameTime &&
++                sithWeapon_secMountWait<=sithTime_g_secGameTime && duel_recovered(self),!!(self->jkFlags&JKFLAG_SABERDAMAGE),follow,
++            (double)self->actorParams.health,(double)sithInventory_GetInventory(self,SITHBIN_SHIELDS),
++            (double)sithInventory_GetInventory(self,SITHBIN_FORCEMANA),
++            (double)Bot_Distance(self->position,other->position),(double)self->position.x,
++            (double)self->position.y,(double)self->position.z,self->sector->id);
++    }
++    if (seat && follow>=0 && tick>=follow) Bot_Aim(self,other->position,1);
++    int fired=duel_pressed(self,other,seat ? D_STILL : move,tick,seat ? reply : when,seat ? 0 : alt);
++    if (fired || tick==2 || tick==DUEL_END-DUEL_READY-1)
++        fprintf(stderr,"LAB_ACTION id=%d frame=%u tick=%d fire=%d fwd=%.2f slide=%.2f range=%.5f grounded=%d vz=%.4f hp=%.1f mana=%.1f\n",
++            ordinal,lab_frame(),tick,fired,(double)bot.axes[INPUT_FUNC_FORWARD],(double)bot.axes[INPUT_FUNC_SLIDE],
++            (double)Bot_Distance(self->position,other->position),!!self->attach_flags,
++            (double)self->physicsParams.vel.z,(double)self->actorParams.health,
++            (double)sithInventory_GetInventory(self,SITHBIN_FORCEMANA));
++    return 1;
++}
+diff --git a/scripts/sbx_training/duel_floor.inc b/scripts/sbx_training/duel_floor.inc
+new file mode 100644
+index 00000000..a2953736
+--- /dev/null
++++ b/scripts/sbx_training/duel_floor.inc
+@@ -0,0 +1,172 @@
++/* Practice-only jkBot.c include. +Y is the guard's fixed forward direction,
++ * +X its right. A signed angle selects a lane, never the trial distance. */
++#include <unistd.h>
++#include "Devices/sithControl.h"
++#include "Dss/sithDSSThing.h"
++#include "Engine/sithPhysics.h"
++#include "Primitives/rdMatrix.h"
++#include "World/sithActor.h"
++#include "World/sithThing.h"
++
++static struct {
++    SithWorld *world;
++    SithSurface *floor;
++    rdVector3 guard, dir;
++    float degrees;
++    unsigned waits;
++} duel_lane;
++
++static int duel_floor_point(SithSurface *f, rdVector3 p)
++{
++    rdVector3 standing;
++    SithSector *sec=NULL;
++    return sithIntersect_IsSphereInSector(&p,0.001f,f->pSector) &&
++           Bot_FloorHit(p,f->pSector,BOT_FOOT_HEIGHT+0.04f,&standing,&sec,f) &&
++           sec==f->pSector && fabsf(standing.z-p.z)<0.001f && !Bot_InLiftPit(standing);
++}
++
++/* Probe the entire .80 JKU strip, including both endpoints. Exclude live
++ * pickups and movable crates without considering either player's spawn. */
++static int duel_floor_clear(SithSurface *f, rdVector3 a, rdVector3 b, flex_t radius)
++{
++    rdVector3 ab=Bot_Sub(b,a);
++    if (!duel_floor_point(f,a) || !duel_floor_point(f,b)) return 0;
++    for (int i=1;i<8;i++)
++        if (!duel_floor_point(f,Bot_Mix(a,b,i*0.125f))) return 0;
++    for (int i=0;i<Bot_ThingCount();i++) {
++        SithThing *t=&bot.world->aThings[i];
++        if (t->sector!=f->pSector || (t->type!=SITH_THING_ITEM &&
++            t->type!=SITH_THING_DEBRIS && t->type!=SITH_THING_COG)) continue;
++        if (Bot_StaticFixture(t)) continue; /* mesh swept below */
++        flex_t size=Bot_Max(t->collideSize,t->moveSize);
++        if (fabsf(t->position.z-a.z)>size+BOT_FOOT_HEIGHT) continue;
++        flex_t u=Bot_Clamp(Bot_Dot(Bot_Sub(t->position,a),ab)/Bot_Dot(ab,ab),0,1);
++        if (Bot_Horizontal(Bot_Sub(t->position,Bot_Mix(a,b,u)))<radius+size) return 0;
++    }
++    if (!Bot_Clear(NULL,f->pSector,a,b,radius,1) ||
++        !Bot_Clear(NULL,f->pSector,b,a,radius,1)) return 0;
++    a.z+=0.045f;
++    b.z+=0.045f;
++    return Bot_Clear(NULL,f->pSector,a,b,radius,1) &&
++           Bot_Clear(NULL,f->pSector,b,a,radius,1);
++}
++
++static void duel_find_floor(SithThing *self,float degrees)
++{
++    rdVector3 dir={sinf(degrees/BOT_DEG),cosf(degrees/BOT_DEG),0};
++    int flat=0, wide=0, tried=0;
++    const flex_t radius=Bot_Max(self->moveSize,0.065f)+0.004f;
++    const int bad=SITH_SURFACE_COG_LINKED|SITH_SURFACE_WATER|SITH_SURFACE_VERYDEEPWATER|
++                  SITH_SURFACE_SCROLLING|SITH_SURFACE_ICY|SITH_SURFACE_VERYICY;
++    for (int i=0;i<bot.world->numSurfaces;i++) {
++        SithSurface *f=&bot.world->surfaces[i];
++        rdFace *face=&f->surfaceInfo.face;
++        rdVector3 center;
++        if (f->pAdjoin || !(f->flags&SITH_SURFACE_FLOOR) || !(f->flags&SITH_SURFACE_HAS_COLLISION) ||
++            (f->flags&bad) || face->normal.z<0.99999f || !Bot_SectorSafe(f->pSector) ||
++            Bot_SectorNonDryGround(f->pSector) || (f->pSector->flags&SITH_SECTOR_COGLINKED) ||
++            !Bot_FaceCenter(f,&center)) continue;
++        flat++;
++        rdVector3 lo=center,hi=center;
++        for (unsigned j=0;j<face->numVertices;j++) {
++            rdVector3 v=bot.world->aVertices[face->vertexPosIdx[j]];
++            lo.x=Bot_Min(lo.x,v.x); lo.y=Bot_Min(lo.y,v.y);
++            hi.x=Bot_Max(hi.x,v.x); hi.y=Bot_Max(hi.y,v.y);
++        }
++        flex_t halfX=(hi.x-lo.x)*0.5f-0.40f*fabsf(dir.x);
++        flex_t halfY=(hi.y-lo.y)*0.5f-0.40f*fabsf(dir.y);
++        if (halfX<0 || halfY<0) continue;
++        wide++;
++        center.x=(hi.x+lo.x)*0.5f; center.y=(hi.y+lo.y)*0.5f;
++        center.z+=BOT_FOOT_HEIGHT;
++        /* Deterministic center-out rings in the surface bounding box. */
++        for (int r=0;r<=40;r++) for (int ix=-r;ix<=r;ix++) for (int iy=-r;iy<=r;iy++) {
++            if (abs(ix)!=r && abs(iy)!=r) continue;
++            flex_t dx=0.025f*ix,dy=0.025f*iy;
++            if (fabsf(dx)>halfX || fabsf(dy)>halfY) continue;
++            rdVector3 a={center.x+dx-0.4f*dir.x,center.y+dy-0.4f*dir.y,center.z};
++            rdVector3 b={center.x+dx+0.4f*dir.x,center.y+dy+0.4f*dir.y,center.z};
++            tried++;
++            if (!duel_floor_clear(f,a,b,radius)) continue;
++            duel_lane.world=bot.world; duel_lane.floor=f; duel_lane.guard=a;
++            duel_lane.dir=dir; duel_lane.degrees=degrees;
++            fprintf(stderr,"LAB_ANCHOR map=%s sector=%d surface=%d degrees=%.3f guard=%.6f,%.6f,%.6f probes=%d\n",
++                    bot.world->map_jkl_fname,f->pSector->id,f->index,degrees,
++                    (double)a.x,(double)a.y,(double)a.z,tried);
++            return;
++        }
++    }
++    fprintf(stderr,"LAB_ERROR no dry .80 duel lane map=%s degrees=%.3f radius=%.4f flat=%d wide=%d probes=%d\n",
++            bot.world->map_jkl_fname,degrees,(double)radius,flat,wide,tried);
++    _exit(72);
++}
++
++static rdVector3 duel_point(int seat,float distance)
++{
++    rdVector3 p=duel_lane.guard;
++    if (!seat) { p.x+=distance*duel_lane.dir.x; p.y+=distance*duel_lane.dir.y; }
++    return p;
++}
++
++static rdVector3 duel_look(int seat)
++{
++    if (seat) return (rdVector3){0,1,0};
++    return (rdVector3){-duel_lane.dir.x,-duel_lane.dir.y,0};
++}
++
++static void duel_place(SithThing *self,int seat,float distance,float degrees)
++{
++    if (!self || self!=sithPlayer_g_pLocalPlayerThing || !bot.world ||
++        bot.world!=sithWorld_g_pCurrentWorld || self->moveType!=SITH_MT_PHYSICS ||
++        (seat!=0 && seat!=1) || !(distance>0 && distance<=0.80f) || !(fabsf(degrees)<=90)) {
++        fprintf(stderr,"LAB_ERROR invalid local duel placement seat=%d distance=%g degrees=%g\n",seat,distance,degrees);
++        _exit(72);
++    }
++    if (duel_lane.world!=bot.world || duel_lane.degrees!=degrees) duel_find_floor(self,degrees);
++    SithSurface *f=duel_lane.floor;
++    rdVector3 p=duel_point(seat,distance),look=duel_look(seat);
++    rdMatrix34 orient;
++    if (self->attach_flags) sithThing_DetachThing(self);
++    sithControl_ResetFacing(self);
++    rdMatrix_BuildFromLook34(&orient,&look);
++    sithThing_SetPositionAndOrient(self,&p,&orient);
++    sithThing_SetSector(self,f->pSector,0);
++    sithPhysics_ResetThingMovement(self);
++    self->physicsParams.flags&=~(SITH_PF_CROUCHING|SITH_PF_ONWATERSURFACE);
++    sithActor_SetHeadPYR(self,&rdroid_zeroVector3);
++    sithPhysics_FindFloor(self,1);
++    if (self->sector!=f->pSector || !(self->attach_flags&SITH_ATTACH_SURFACE) || self->attachedSurface!=f) {
++        fprintf(stderr,"LAB_ERROR duel attachment seat=%d sector=%d surface=%d flags=%x pos=%.6f,%.6f,%.6f\n",
++                seat,f->pSector->id,f->index,(unsigned)self->attach_flags,(double)p.x,(double)p.y,(double)p.z);
++        _exit(72);
++    }
++    duel_lane.waits=0;
++    sithDSSThing_Pos(self,-1,1);
++    sithDSSThing_Attachment(self,-1,255,0);
++}
++
++static int duel_ready(SithThing *self,SithThing *other,int seat,float distance,float degrees)
++{
++    if (!self || !other || self==other || !duel_lane.floor || duel_lane.world!=bot.world ||
++        duel_lane.degrees!=degrees || self!=sithPlayer_g_pLocalPlayerThing) return 0;
++    for (int i=0;i<2;i++) {
++        SithThing *t=i==seat ? self : other;
++        rdVector3 d=Bot_Sub(t->position,duel_point(i,distance));
++        /* Transmitted matrices are rebuilt with the engine's trig tables.
++         * A cosine compares unit directions independently of their scales. */
++        rdVector3 expected=duel_look(i);
++        flex_t norm=Bot_Len(t->orient.lvec)*Bot_Len(expected);
++        flex_t dot=norm>0 ? Bot_Dot(t->orient.lvec,expected)/norm : 0;
++        if (t->type==SITH_THING_PLAYER && !(t->flags&(SITH_TF_DISABLED|SITH_TF_DEAD|SITH_TF_DESTROYED)) &&
++            t->sector==duel_lane.floor->pSector && (t->attach_flags&SITH_ATTACH_SURFACE) &&
++            t->attachedSurface==duel_lane.floor && Bot_Horizontal(d)<0.004f && fabsf(d.z)<0.008f &&
++            dot>0.99985f && t->orient.uvec.z>0.999f && fabsf(t->actorParams.headPYR.x)<1.0f &&
++            Bot_Len(t->physicsParams.vel)<0.02f) continue;
++        if (duel_lane.waits++%60==0)
++            fprintf(stderr,"LAB_ALIGN seat=%d waiting=%d sector=%d flags=%x offset=%.5f,%.5f,%.5f dot=%.6f norm=%.6f pitch=%.3f speed=%.5f\n",
++                    seat,i,t->sector?t->sector->id:-1,(unsigned)t->attach_flags,(double)d.x,(double)d.y,(double)d.z,
++                    (double)dot,(double)norm,(double)t->actorParams.headPYR.x,(double)Bot_Len(t->physicsParams.vel));
++        return 0;
++    }
++    return 1;
++}
+diff --git a/scripts/sbx_training/fit.py b/scripts/sbx_training/fit.py
+index 971378c2..3752cb4d 100644
+--- a/scripts/sbx_training/fit.py
++++ b/scripts/sbx_training/fit.py
+@@ -26,7 +26,7 @@ def fit(a):
+             raise ValueError('trial count mismatch')
+         for path in matches:
+             game=json.loads(path.read_text())
+-            if not game['valid'] or game not in meta['trials'] or game.get('model'):
++            if game.get('mode','match')!='match' or not game['valid'] or game not in meta['trials'] or game.get('model'):
+                 raise ValueError('need verified teacher games')
+             for seat in ('lily','jan'):
+                 if game[seat]!='revised':
+diff --git a/scripts/sbx_training/learn_drills.py b/scripts/sbx_training/learn_drills.py
+new file mode 100644
+index 00000000..d2530de4
+--- /dev/null
++++ b/scripts/sbx_training/learn_drills.py
+@@ -0,0 +1,155 @@
++"""Fit a small approach table, then measure it on matched, unseen exchanges."""
++import argparse
++from collections import defaultdict, Counter
++import hashlib
++import json
++import math
++from pathlib import Path
++import statistics
++
++from drills import Case, WARM, SPAN
++
++ACTIONS = ('run', 'left', 'right')
++STYLES = ('dual-boc', 'staff-maul')
++
++
++def read_batch(path):
++    data = json.loads(Path(path).read_text())
++    rows = data['rows']
++    if not rows or data['valid'] != len(rows) or data['expected'] != len(rows):
++        raise ValueError('incomplete drill batch')
++    expected = dict(steps=(WARM+len(rows)*SPAN)*150//60,stale=0,kills=0,deaths=0)
++    if data.get('protocol') != 'sbx-duel-1' or data.get('clocks') != dict(lily=expected,jan=expected):
++        raise ValueError('need two 150 Hz seats with no deaths or stale poses')
++    plan = ''.join(Case(**x['case']).encode() for x in rows)
++    if hashlib.sha256(plan.encode()).hexdigest() != data['schedule_sha256']:
++        raise ValueError('schedule mismatch')
++    for x in rows:
++        if x['valid'] is not True or x['attacker']['errors'] or x['defender']['errors']:
++            raise ValueError('unverified exchange')
++        for player in (x['attacker'], x['defender']):
++            if not all(math.isfinite(d) and d >= 0 for d in [player['self_loss'], *player['hp_lost'].values()]):
++                raise ValueError('invalid HP')
++    return data
++
++
++def net(row):
++    a,b = row['attacker'], row['defender']
++    return sum(b['hp_lost'].values()) - sum(a['hp_lost'].values()) - a['self_loss']
++
++
++def blocks(batch):
++    by_seed = defaultdict(dict)
++    for row in batch['rows']:
++        c = row['case']
++        if c['move'] not in ACTIONS:
++            continue
++        if c['at'] != 6 or c['alt'] or c['shields']:
++            raise ValueError('only primary entries at frame 6 with zero shields are comparable')
++        key = c['seed'], c['angle'], c['distance'], c['reply'], c['mana']
++        group = by_seed[key]
++        if c['move'] in group:
++            raise ValueError('duplicate action in matched set')
++        group[c['move']] = net(row)
++    if not by_seed or any(set(g) != set(ACTIONS) for g in by_seed.values()):
++        raise ValueError('unpaired approaches')
++    return by_seed
++
++
++def zone(angle):
++    return 'left' if angle < -20 else 'right' if angle > 20 else 'center'
++
++
++def baseline(style, values):
++    # v171's isolated directional choice, not an autonomous score forecast.
++    return values['right'] if style == 'staff-maul' else (values['left'] + values['right']) / 2
++
++
++def fit(train, holdout):
++    def roster(d):
++        return tuple((d['roster'][s]['id'], d['roster'][s]['style']) for s in ('lily', 'jan'))
++    style = roster(train)[0][1]
++    if roster(train) != roster(holdout) or style not in STYLES or roster(train)[1] != ('jan','long-kyle'):
++        raise ValueError('need identical profiles against long Kyle Jan')
++    a, b = blocks(train), blocks(holdout)
++    if {k[0] for k in a} & {k[0] for k in b}:
++        raise ValueError('training and evaluation seeds overlap')
++    actions, evidence, tests = {}, {}, {}
++    for band in ('left', 'center', 'right'):
++        sample = [v for k, v in a.items() if zone(k[1]) == band]
++        if len(sample) < 8:
++            raise ValueError('need at least eight paired training cases per angle band')
++        sums = {m: sum(v[m] for v in sample) for m in ACTIONS}
++        best = max(sums, key=sums.get)
++        gain = sums[best] - sum(baseline(style, v) for v in sample)
++        actions[band] = best if gain >= 5 * len(sample) else 'keep'
++        evidence[band] = dict(n=len(sample), net_hp=sums)
++    for band in (*actions, 'all'):
++        diffs, predicted, reference = [], 0, 0
++        for k, v in b.items():
++            z = zone(k[1])
++            if band not in (z, 'all'):
++                continue
++            before = baseline(style, v)
++            after = v.get(actions[z], before)
++            reference += before
++            predicted += after
++            diffs.append(after-before)
++        if len(diffs) < 2:
++            raise ValueError('missing evaluation angle band')
++        tests[band] = dict(n=len(diffs), reference=reference, selected=predicted,
++                           gain=round(statistics.mean(diffs), 2),
++                           better=sum(x > 0 for x in diffs), worse=sum(x < 0 for x in diffs))
++    return dict(style=style, train=train['schedule_sha256'], test=holdout['schedule_sha256'],
++                policy=actions, training=evidence, evaluation=tests)
++
++
++def summarize(data):
++    stats = defaultdict(Counter)
++    for row in data['rows']:
++        c, a, b = row['case'], row['attacker'], row['defender']
++        key = c['move']
++        stats[key].update(dict(n=1, outgoing=sum(b['hp_lost'].values()), incoming=sum(a['hp_lost'].values()),
++                               self_loss=a['self_loss'], net=net(row), blocks=len(b['blocks']),
++                               hit=int(sum(b['hp_lost'].values()) > 0), tracks=int(bool(a['tracks'])),
++                               flip=int(bool(a['flips'])), evade=int(bool(a['evades'])),
++                               grip=int(any(i=='31' for t,i in a['casts'])),
++                               blast=int(any(i=='33' for t,i in a['casts']))))
++    return {m:{k:round(v,2) for k,v in counts.items()} for m,counts in stats.items()}
++
++
++def paired_tracking(fixed, moving):
++    """A repeated seed is required for this sensitivity check, forbidden in fit()."""
++    if any(fixed[k] != moving[k] for k in ('map','host','roster','expected')):
++        raise ValueError('different map, host, roster or size')
++    out = defaultdict(Counter)
++    for a,b in zip(fixed['rows'], moving['rows'], strict=True):
++        fa,fb = a['case'],b['case']
++        if fa['follow'] != -1 or fb['follow'] < 0 or {**fb,'follow':-1} != fa:
++            raise ValueError('expected paired fixed and tracking cases in identical order')
++        stats = out[fa['move']]
++        stats['n'] += 1
++        for name,row in [('fixed',a),('tracking',b)]:
++            stats[name+'_hit'] += int(sum(row['defender']['hp_lost'].values()) > 0)
++            stats[name+'_net'] += net(row)
++        delta = net(b) - net(a)
++        stats['improved'] += delta > 0
++        stats['worsened'] += delta < 0
++    return {m:{k:round(v,2) for k,v in counts.items()} for m,counts in out.items()}
++
++
++if __name__ == '__main__':
++    p = argparse.ArgumentParser(description=__doc__)
++    p.add_argument('batch', type=Path)
++    other = p.add_mutually_exclusive_group()
++    other.add_argument('--test', type=Path)
++    other.add_argument('--tracking', type=Path)
++    args = p.parse_args()
++    train = read_batch(args.batch)
++    if args.tracking:
++        result = paired_tracking(train, read_batch(args.tracking))
++    elif args.test:
++        result = fit(train, read_batch(args.test))
++    else:
++        result = summarize(train)
++    print(json.dumps(result, allow_nan=False, indent=2))
+diff --git a/scripts/sbx_training/pace.c b/scripts/sbx_training/pace.c
+index d99d5ee1..770da1d7 100644
+--- a/scripts/sbx_training/pace.c
++++ b/scripts/sbx_training/pace.c
+@@ -13,6 +13,7 @@
+ 
+ struct pair { uint32_t frames, cap, go, tick[2], done[2]; };
+ static struct pair *pair;
++static int drills, spin;
+ static unsigned seat, frame, steps, controls, blades, stale, presses, early, mount, fire;
+ static int running, k0, d0;
+ static uint64_t start;
+@@ -37,6 +38,8 @@ __attribute__((constructor)) static void setup(void) {
+         !end || relay[end] || port<1 || port>65535 ||
+         strcmp(env("OPENJKDF2_JKZONE_DIRECT"),"0") ||
+         strcmp(env("JK_BOT_TRANSPORT"),"jkzone")) fail("private mock relay required");
++    drills=*env("SBX_DRILLS")!=0;
++    spin=!strcmp(env("SBX_WAIT"),"spin");
+     const char *role=env("SBX_SEAT");
+     if (*role) {
+         if (strcmp(role,"0") && strcmp(role,"1")) fail("unknown pair role");
+@@ -60,15 +63,34 @@ void lab_control(void) { controls+=running; }
+ void lab_blade(int bad) { if (running) { blades++; stale+=bad; } }
+ void lab_press(int e, int m) { if (running) { presses++; early+=e; mount+=m; } }
+ void lab_fire(void) { fire+=running; }
+-int lab_begin(void) {
+-    if (!__atomic_load_n(&pair->go,__ATOMIC_ACQUIRE)) return 0;
+-    if (frame>=pair->frames) { usleep(1000); return -1; }
+-    __atomic_store_n(&pair->tick[seat],frame+1,__ATOMIC_RELEASE);
++int lab_drills(void) { return drills; }
++int lab_placing(void) {
++    if (!running || !drills || frame<DUEL_WARM) return 0;
++    unsigned phase=(frame-DUEL_WARM)%DUEL_SPAN;
++    return phase<4 || (phase>=60 && phase<64);
++}
++/* A short optional spin absorbs small frame-time differences. */
++static void wait_for_peer(unsigned next) {
++    uint32_t *own=&pair->tick[seat], *peer=&pair->tick[1-seat];
++    __atomic_store_n(own,next,__ATOMIC_RELEASE);
+     uint64_t until=ns()+5000000000ULL;
+-    while (__atomic_load_n(&pair->tick[1-seat],__ATOMIC_ACQUIRE)<frame+1) {
+-        if (ns()>until) fail("peer timeout");
++    unsigned spins=spin ? 8192 : 0;
++    while (__atomic_load_n(peer,__ATOMIC_ACQUIRE)<next) {
++        if (spins) {
++            --spins;
++#if defined(__i386__) || defined(__x86_64__)
++            __builtin_ia32_pause();
++#endif
++            continue;
++        }
++        if (ns()>=until) fail("peer timeout");
+         usleep(10);
+     }
++}
++int lab_begin(void) {
++    if (!__atomic_load_n(&pair->go,__ATOMIC_ACQUIRE)) return 0;
++    if (frame>=pair->frames) { usleep(1000); return -1; }
++    wait_for_peer(frame+1);
+     lab_exchange(frame);
+     if (!frame) {
+         running=1;
+diff --git a/scripts/sbx_training/pace.h b/scripts/sbx_training/pace.h
+index e5da27a6..e33734e8 100644
+--- a/scripts/sbx_training/pace.h
++++ b/scripts/sbx_training/pace.h
+@@ -1,6 +1,9 @@
+ #pragma once
++enum { DUEL_WARM = 300, DUEL_SPAN = 420, DUEL_READY = 84, DUEL_END = 180 };
+ int lab_begin(void);
+ int lab_active(void);
++int lab_drills(void);
++int lab_placing(void);
+ unsigned lab_delta(unsigned scale);
+ void lab_physics(void);
+ void lab_control(void);
+diff --git a/scripts/sbx_training/practice.py b/scripts/sbx_training/practice.py
+index 79d39ee6..7fa199a7 100644
+--- a/scripts/sbx_training/practice.py
++++ b/scripts/sbx_training/practice.py
+@@ -227,6 +227,10 @@ def run(a):
+     q = shlex.quote
+     wrapper = job/'engine'
+     sh = ['#!/bin/sh','export SBX_SYNC='+q(str(sync)), 'case "$JK_BOT_NAME" in']
++    # A normal match must never inherit an experimental scenario.
++    sh.insert(-1,'unset SBX_DRILLS')
++    if getattr(a,'drills',None):
++        sh.insert(-1,'export SBX_DRILLS='+q(str(a.drills.resolve(strict=True))))
+     for index, seat in enumerate(SEATS):
+         name = players[seat]['name']
+         exe = engines/getattr(a,seat)/'openjkdf2'
+@@ -296,7 +300,7 @@ def run(a):
+             os.link(log,dest)
+     stats = {seat:summary(logs[seat],a.seconds,seat,digest if getattr(a,seat)=='revised' else None,
+                           players[seat]['style'],player=players[seat]) for seat in SEATS}
+-    result = dict(model=digest,roster=players,lily_seat=players['lily']['id'],jan_seat=players['jan']['id'],
++    result = dict(mode='drills' if getattr(a,'drills',None) else 'match',model=digest,roster=players,lily_seat=players['lily']['id'],jan_seat=players['jan']['id'],
+                   lily_style=players['lily']['style'],jan_style=players['jan']['style'],
+                   map=a.map,host=a.host,seconds=a.seconds,cap=a.cap,lily=a.lily,jan=a.jan,
+                   startup=round(warm-start,3),measured_wall=round(elapsed,3),
+@@ -315,7 +319,7 @@ def run(a):
+ 
+ if __name__=='__main__':
+     os.umask(0o077)
+-    p = argparse.ArgumentParser(description=__doc__)
++    p = argparse.ArgumentParser(description=__doc__,allow_abbrev=False)
+     for key in ('arena','engines','job','data','mod'):
+         p.add_argument('--'+key,type=Path,required=True)
+     for seat in SEATS:
+@@ -323,6 +327,7 @@ if __name__=='__main__':
+         p.add_argument('--'+seat+'-seat',default=seat,help=f'JK1 roster id for {seat} role (default {seat})')
+         p.add_argument('--'+seat+'-style',choices=STYLES,
+                        help='default lily-staff for lily, single-kyle for jan, auto for replacement seats')
++    p.add_argument('--drills',type=Path,help=argparse.SUPPRESS)
+     p.add_argument('--model',type=Path,help='V3 file for revised seats only')
+     p.add_argument('--host',choices=SEATS,default='lily')
+     p.add_argument('--map',choices=['m_boss15','m_boss17'],default='m_boss17')
+diff --git a/scripts/sbx_training/report.py b/scripts/sbx_training/report.py
+index 6f3df52b..98d76a00 100644
+--- a/scripts/sbx_training/report.py
++++ b/scripts/sbx_training/report.py
+@@ -33,7 +33,7 @@ if __name__=='__main__':
+     rows=[]
+     for path in sys.argv[1:]:
+         doc=json.loads(Path(path).read_text())
+-        if doc['expected']!=doc['completed'] or not all(r['valid'] for r in doc['trials']):
++        if doc['expected']!=doc['completed'] or not all(r.get('mode','match')=='match' and r['valid'] for r in doc['trials']):
+             raise ValueError('incomplete tournament')
+         rows.extend(doc['trials'])
+     summarize(rows)
+diff --git a/scripts/sbx_training/test_drills.py b/scripts/sbx_training/test_drills.py
+new file mode 100644
+index 00000000..d6119199
+--- /dev/null
++++ b/scripts/sbx_training/test_drills.py
+@@ -0,0 +1,387 @@
++"""Synthetic SBX drill fixtures. Run python3 -B -m unittest test_drills from this directory."""
++import contextlib
++from dataclasses import asdict, replace
++import hashlib
++import io
++import json
++import math
++import os
++from pathlib import Path
++import random
++import shlex
++import tempfile
++from types import SimpleNamespace
++import unittest
++from unittest.mock import patch
++
++import drills
++import practice
++
++
++BASE = drills.Case(171, .45, -30, 'run', 6, 0, -1, 200, 50)
++STATS = {
++    'lily': dict(valid=True, deaths=0, kills=0, steps=2850, stale=0, want_wep=5, want_stance=2, dual=True),
++    'jan': dict(valid=True, deaths=0, kills=0, steps=2850, stale=0, want_wep=9, want_stance=0, dual=False),
++}
++
++
++def options(**changes):
++    args = dict(seed=171, repeat=1, distances=[.45], angles=[0], moves='run',
++                at=None, reply=[-1], alt=False, follow=-1, mana=200, shields=50)
++    return SimpleNamespace(**{**args, **changes})
++
++
++def exchange(case=BASE, role='lily', index=0):
++    """Mirror duel.inc independently, including its sparse logging and one-based IDs."""
++    start = 384 + 420 * index
++    weapon, stance, hilt = (5, 2, 1) if role == 'lily' else (9, 0, 0)
++    lines = [
++        f'LAB_READY id={index+1} frame={start} ok=1 weapon={weapon} stance={stance} '
++        f'hilt={hilt} lit=1 ready=1 hp=500.0 shield={case.shields:.1f} mana={case.mana:.1f} '
++        f'range={case.distance:.5f} x=1.0 y=2.0 z=0.1 sector=3'
++    ]
++    trigger = case.at if role == 'lily' else case.reply
++    for t in range(96):
++        if t in (2, trigger, 95):
++            forward = int(role == 'lily' and case.move == 'run' and t <= trigger+7)
++            lines.append(f'LAB_ACTION id={index+1} frame={start+t} tick={t} fire={int(t==trigger)} '
++                         f'fwd={forward:.2f} slide=0.00 range={case.distance:.5f} grounded=1 '
++                         f'vz=0.0000 hp=500.0 mana={case.mana:.1f}')
++    return '\n'.join(lines) + '\n'
++
++
++def score(text, role='lily', case=BASE):
++    return drills.score(drills.split(text, 1)[0], STATS[role], case, role, 0)
++
++
++class TestPlan(unittest.TestCase):
++    def test_native_column_order_and_inclusive_limits(self):
++        self.assertEqual(BASE.encode(), '171 0.45 -30 1 6 0 -1 200 50\n')
++        lo = drills.Case(1, .2, -90, 'still', -1, 0, -1, 0, 0)
++        hi = drills.Case(2**32-1, .8, 90, 'kick', 60, 1, 60, 400, 200)
++        self.assertEqual(lo.encode(), '1 0.2 -90 0 -1 0 -1 0 0\n')
++        self.assertEqual(hi.encode(), '4294967295 0.8 90 11 60 1 60 400 200\n')
++
++    def test_follow_and_carryover(self):
++        case = replace(BASE,follow=8)
++        self.assertTrue(case.encode().endswith(' 8\n'))
++        self.assertIn('tracking delay',score(exchange(case),case=case)['errors'])
++        self.assertFalse(score(exchange(case).replace('lit=1','lit=1 follow=8'),case=case)['errors'])
++        self.assertIn('damage during setup',score('LAB_HURT frame=383 type=8 self=0 dmg=8 hp=500\n'+exchange())['errors'])
++
++    def test_wire_ranges(self):
++        for field, bad in dict(seed=[0, -1, 2**32], distance=[.199, .801, math.nan],
++                               angle=[-91, 91, math.inf], follow=[-2,61], move=['walk', 'run\nstill'],
++                               at=[-2, 61], alt=[-1, 2], reply=[-2, 61],
++                               mana=[-1, 401], shields=[-1, 201]).items():
++            for value in bad:
++                with self.subTest(field=field, value=value), self.assertRaises(ValueError):
++                    replace(BASE, **{field: value}).encode()
++
++    def test_default_fire_timing_and_native_move_ids(self):
++        names = 'still,run,left,right,bait,roll,flip,reverse,grip,push,blast,kick'
++        cases = drills.schedule(options(moves=names))
++        rows = sorted(cases, key=lambda c: int(c.encode().split()[3]))
++        self.assertEqual([c.move for c in rows], names.split(','))
++        self.assertEqual([c.at for c in rows], [0, 6, 6, 6, 20, 16, 38, 5, 36, 28, 29, 18])
++        self.assertEqual([c.move for c in rows if c.alt], ['reverse'])
++        self.assertTrue(all(c.alt == 1 for c in drills.schedule(options(moves=names, alt=True))))
++
++    def test_seeded_shuffle_and_paired_comparisons(self):
++        args = options(repeat=2, distances=[.3,.6], angles=[-30,30], moves='run,left',
++                       at=[0,6], reply=[-1,10])
++        before = random.getstate()
++        first = drills.schedule(args)
++        self.assertEqual(random.getstate(), before)
++        self.assertEqual(first, drills.schedule(args))
++        self.assertEqual(len(first), 64)
++        groups = {}
++        for c in first:
++            self.assertTrue(0 < c.seed < 2**32)
++            groups.setdefault((c.distance,c.angle,c.reply,c.seed), []).append((c.move,c.at))
++        self.assertEqual(len(groups), 16)
++        self.assertEqual(len({c.seed for c in first}), 16)
++        for trials in groups.values():
++            self.assertCountEqual(trials, [('run',0),('run',6),('left',0),('left',6)])
++        args.seed += 1
++        self.assertNotEqual(first, drills.schedule(args))
++
++    def test_schedule_capacity(self):
++        full = drills.schedule(options(angles=[0]*513))
++        self.assertEqual(len(full), 513)
++        self.assertEqual((drills.WARM + drills.SPAN * len(full)) // 60, 3596)
++        for args in (options(angles=[]), options(angles=[0]*514), options(moves='roll,walk')):
++            with self.assertRaises(ValueError):
++                drills.schedule(args)
++
++    def test_half_open_frame_windows(self):
++        frames = [0,299,300,383,384,479,480,719,720,803,804,899,900,1224]
++        log = ''.join(f'LAB_RAY frame={f} blade=0\n' for f in frames)
++        log += 'other LAB_RAY frame=385 blade=1\nLAB_NET max_age=1\nLAB_START\n'
++        rounds = drills.split(log, 2)
++        self.assertEqual(len(rounds), 2)
++        for i, pair in enumerate(((384,479),(804,899))):
++            self.assertEqual([(int(r['frame']),r['tick']) for r in rounds[i]['RAY']],
++                             [(pair[0],0),(pair[1],95)])
++
++
++class TestScoring(unittest.TestCase):
++    def reject(self, text):
++        try:
++            row = score(text)
++        except ValueError:
++            return
++        self.assertTrue(row['errors'], 'accepted malformed exchange')
++
++    def test_damage_blades_and_defender_perspective(self):
++        extra = """LAB_TRACK frame=390 name=sbxd_right.key track=2
++LAB_CAST frame=391 bin=31
++LAB_EVADE frame=391 ms=500
++LAB_FLIP frame=391\nLAB_RAY frame=392 blade=0
++LAB_RAY frame=392 blade=1
++LAB_RAY frame=393 blade=0
++LAB_BLOCK frame=393 victim=1 guarded=1 blade=1
++LAB_BLOCK frame=393 victim=0 guarded=1 blade=0
++LAB_CONTACT frame=394 victim=1 guarded=0 blade=0
++LAB_CONTACT frame=394 victim=0 guarded=1 blade=1
++LAB_HURT frame=395 self=1 hp=500 dmg=80 type=16
++LAB_HURT frame=396 self=0 hp=0 dmg=50 type=16
++LAB_HURT frame=397 self=0 hp=100 dmg=-2 type=16
++LAB_HURT frame=398 self=0 hp=500 dmg=15.234 type=16
++LAB_HURT frame=399 self=0 hp=20 dmg=50 type=16
++LAB_HURT frame=400 self=0 hp=190 dmg=11 type=8
++"""
++        text = exchange().replace('LAB_ACTION id=1 frame=479', extra + 'LAB_ACTION id=1 frame=479')
++        row = score(text.rstrip().rsplit('mana=',1)[0] + 'mana=147.5\n')
++        self.assertEqual(row['errors'], [])
++        self.assertEqual(row['fire']['tick'], 6)
++        self.assertEqual(row['hp_lost'], {'16':35.23,'8':11.0})
++        self.assertEqual(row['first_hit'], 14)
++        self.assertEqual(row['flips'], [7])
++        self.assertEqual(row['self_loss'], 80.0)
++        self.assertEqual(row['end_mana'], 147.5)
++        self.assertEqual(row['rays'], {'0':2, '1':1})
++        self.assertEqual([x['blade'] for x in row['blocks']], ['1'])
++        self.assertEqual([x['blade'] for x in row['contacts']], ['0'])
++        self.assertEqual(row['tracks'], [(6,'sbxd_right.key')])
++        self.assertEqual(row['casts'], [(7,'31')])
++        self.assertEqual(row['evades'], [(7,'500')])
++
++    def test_role_timing_no_reply_and_fire_at_tick_two(self):
++        for at, reply in [(-1,0), (0,60), (2,2), (60,-1)]:
++            c = replace(BASE, at=at, reply=reply)
++            for role, trigger in [('lily',at), ('jan',reply)]:
++                with self.subTest(at=at, reply=reply, role=role):
++                    row = score(exchange(c,role), role, c)
++                    self.assertEqual(row['errors'], [])
++                    self.assertIsNone(row['first_hit'])
++                    self.assertEqual(row['hp_lost'], {})
++                    if trigger < 0:
++                        self.assertIsNone(row['fire'])
++                    else:
++                        self.assertEqual(row['fire']['tick'], trigger)
++
++    def test_setup_and_loadout(self):
++        self.assertEqual(score(exchange().replace('range=0.45000','range=0.47400'))['errors'], [])
++        for old, bad in [('id=1','id=2'),('frame=384','frame=385'),('ok=1','ok=0'),
++                         ('lit=1','lit=0'),('ready=1','ready=0'),('weapon=5','weapon=9'),
++                         ('stance=2','stance=3'),('hilt=1','hilt=0'),('shield=50.0','shield=0'),
++                         ('mana=200.0','mana=201'),('hp=500.0','hp=499'),
++                         ('range=0.45000','range=0.476'),('range=0.45000','range=nan')]:
++            with self.subTest(bad=bad):
++                self.reject(exchange().replace(old,bad,1))
++
++    def test_missing_duplicate_and_misaligned_events(self):
++        lines = exchange().splitlines(keepends=True)
++        for i in range(len(lines)):
++            with self.subTest(removed=i):
++                self.reject(''.join(lines[:i]+lines[i+1:]))
++            with self.subTest(duplicate=i):
++                self.reject(''.join(lines[:i]+[lines[i]]+lines[i:]))
++        for old, bad in [('ACTION id=1','ACTION id=2'), ('tick=6','tick=5'),
++                         ('frame=390','frame=391'), ('fire=1','fire=0'),
++                         ('fire=0','fire=1'), ('fire=0','fire=2')]:
++            with self.subTest(bad=bad):
++                self.reject(exchange().replace(old,bad,1))
++
++    def test_invalid_contact_and_damage_records(self):
++        for record in ('RAY blade=-1', 'BLOCK victim=1 guarded=1', 'BLOCK victim=2 blade=0 guarded=1',
++                       'CONTACT victim=1 blade=0 guarded=bogus', 'HURT self=? type=16 dmg=5 hp=8',
++                       'HURT self=0 type=16 dmg=inf hp=100', 'HURT self=0 type=16 dmg=8 hp=nan',
++                       'HURT self=0 type=16 hp=10'):
++            with self.subTest(record=record):
++                self.reject(exchange() + 'LAB_' + record + ' frame=403\n')
++
++    def test_missing_fields_and_nonfinite_mana(self):
++        for key in ('lit=1 ', 'fire=1 ', 'ACTION id=1 '):
++            with self.subTest(key=key):
++                self.reject(exchange().replace(key, 'ACTION ' if key.startswith('ACTION') else '', 1))
++        self.reject(exchange().rsplit('mana=',1)[0] + 'mana=nan\n')
++
++
++class TestReport(unittest.TestCase):
++    def setUp(self):
++        tmp = tempfile.TemporaryDirectory()
++        self.addCleanup(tmp.cleanup)
++        self.root = Path(tmp.name)
++        self.cases = [BASE, replace(BASE,seed=172,at=2,reply=60)]
++        self.plan = self.root/'plan.txt'
++        self.plan.write_text(''.join(c.encode() for c in self.cases))
++        self.logs = {}
++        for role in ('lily', 'jan'):
++            path = self.root/'pair/run/synthetic'/role/'client.log'
++            path.parent.mkdir(parents=True)
++            body = ''.join(exchange(c,role,i) for i,c in enumerate(self.cases))
++            noise = 'LAB_RAY frame=401 blade=1\n'
++            path.write_text(noise+'LAB_START\n'+body+'LAB_NET max_age=1\nLAB_END frames=1140\n'+noise)
++            self.logs[role] = path
++        self.result = self.root/'pair/result.json'
++        self.pair = dict(mode='drills', valid=True, seconds=19, stats=STATS,
++                         map='m_boss17', host='jan', roster={'lily':'t800','jan':'jan'},
++                         startup=1.5, measured_wall=.5, total_wall=2.5)
++        self.result.write_text(json.dumps(self.pair))
++
++    def report(self):
++        return drills.report(self.root, self.cases)
++
++    def test_rows_and_metadata(self):
++        data = self.report()
++        self.assertEqual((data['valid'], data['expected'], data['speed']), (2,2,38.0))
++        self.assertEqual(data['schedule_sha256'], hashlib.sha256(self.plan.read_bytes()).hexdigest())
++        self.assertEqual([row['case'] for row in data['rows']], [asdict(c) for c in self.cases])
++        self.assertEqual(data['rows'][0]['attacker']['rays'], {})
++        self.assertIsNone(data['rows'][0]['defender']['fire'])
++        self.assertEqual(data['rows'][1]['defender']['fire']['tick'], 60)
++        for k in ('map','host','roster','startup','total_wall','measured_wall'):
++            self.assertEqual(data[k], self.pair[k])
++        json.dumps(data, allow_nan=False)
++
++    def test_invalid_exchange_is_not_counted(self):
++        path = self.logs['jan']
++        path.write_text(path.read_text().replace('READY id=2', 'READY id=1'))
++        data = self.report()
++        self.assertEqual(data['valid'], 1)
++        self.assertTrue(data['rows'][0]['valid'])
++        self.assertFalse(data['rows'][1]['valid'])
++        self.assertTrue(data['rows'][1]['defender']['errors'])
++
++    def test_invalid_result_cannot_certify_trials(self):
++        invalid = [dict(mode='match'), dict(mode=None), dict(valid=False), dict(valid='false'),
++                   dict(seconds=9), dict(measured_wall=0), dict(measured_wall=math.nan)]
++        for role in STATS:
++            for change in [dict(valid=False),dict(deaths=1),dict(kills=1),dict(steps=950),dict(stale=1)]:
++                invalid.append(dict(stats={**STATS, role:dict(STATS[role],**change)}))
++        for change in invalid:
++            self.result.write_text(json.dumps({**self.pair, **change}))
++            with self.subTest(change=change), self.assertRaises(ValueError):
++                self.report()
++
++    def test_plan_must_match_rows_and_seeds(self):
++        for wrong in [self.cases[::-1], self.cases[:1], [replace(BASE,seed=999), self.cases[1]]]:
++            self.plan.write_text(''.join(c.encode() for c in wrong))
++            with self.subTest(changed=wrong), self.assertRaises(ValueError):
++                self.report()
++
++    def test_missing_repeated_or_out_of_order_boundaries(self):
++        path = self.logs['jan']
++        text = path.read_text()
++        for bad in (text.replace('LAB_START\n',''), text.replace('LAB_END ',''),
++                    text + 'LAB_END frames=1140\n', 'LAB_START\n'+text,
++                    'LAB_END frames=1140\nLAB_START\n',
++                    text.replace('LAB_NET', 'LAB_ERROR drill peer frame=406\nLAB_NET')):
++            path.write_text(bad)
++            with self.subTest(begin=bad[:35]), self.assertRaises(ValueError):
++                self.report()
++
++    def test_role_requires_exactly_one_log(self):
++        path = self.logs['jan']
++        duplicate = self.root/'pair/run/duplicate/jan/client.log'
++        duplicate.parent.mkdir(parents=True)
++        duplicate.write_text(path.read_text())
++        with self.assertRaises(ValueError):
++            self.report()
++        path.unlink()
++        duplicate.unlink()
++        with self.assertRaises(ValueError):
++            self.report()
++
++
++class TestDrillCommand(unittest.TestCase):
++    def test_invocation_maps_plan_to_seconds_and_persists_seeds(self):
++        # No runner is launched. Verify the CLI handoff and the human-readable
++        # copy of the exact schedule consumed by duel.inc.
++        with tempfile.TemporaryDirectory() as temp:
++            out = Path(temp)/'drills'
++            argv = ['drills.py','--arena',temp,'--data',temp,'--mod',temp,'--engines',temp,
++                    '--out',str(out),'--moves','run,left','--at','0,2','--distances','0.45',
++                    '--angles=-30,30','--reply=-1','--seed','913','--host','jan']
++            expected = drills.schedule(options(seed=913,moves='run,left',at=[0,2],angles=[-30.0,30.0],
++                                              shields=0,mana=350))
++            fake = dict(valid=8,expected=8,speed=10,total_wall=4)
++            with patch.object(drills.sys,'argv',argv), patch.object(drills.subprocess,'run') as launch, \
++                 patch.object(drills,'report',return_value=fake) as report, \
++                 contextlib.redirect_stdout(io.StringIO()):
++                drills.main()
++            report.assert_called_once_with(out.resolve(),expected)
++            launch.assert_called_once()
++            cmd = launch.call_args.args[0]
++            self.assertTrue(launch.call_args.kwargs['check'])
++            self.assertEqual(cmd[cmd.index('--drills')+1],out.resolve()/'plan.txt')
++            self.assertEqual(cmd[cmd.index('--seconds')+1], '61')
++            self.assertEqual(cmd[cmd.index('--host')+1], 'jan')
++            self.assertEqual((out/'plan.txt').read_text(), ''.join(c.encode() for c in expected))
++            self.assertEqual(json.loads((out/'cases.json').read_text()), [asdict(c) for c in expected])
++            self.assertEqual(json.loads((out/'drills.json').read_text()),fake)
++
++
++class TestPracticeMode(unittest.TestCase):
++    def check_mode(self, explicit):
++        # Exercise the real wrapper and mode selection. No game, lobby, shell
++        # or launcher is run. All process and readiness hooks are test doubles.
++        with tempfile.TemporaryDirectory() as temp:
++            root = Path(temp)
++            job, exe = root/'pair', root/'revised/openjkdf2'
++            exe.parent.mkdir()
++            exe.touch()
++            plan = root/"plan for 'one' exchange.txt"
++            plan.write_text(BASE.encode())
++            args = SimpleNamespace(arena=root,data=root,mod=root,engines=root,job=job,model=None,
++                                   lily='revised',jan='revised',map='m_boss17',host='jan',
++                                   cap=0,seconds=9,timeout=2,drills=plan if explicit else None)
++            players = {r:dict(id=r,style='auto',name='Bot_'+r) for r in STATS}
++            stats = dict(valid=True, steps=450, tx=5, rx=5, final_bytes=0)
++            def ready(check, timeout, children, label):
++                if label == 'mock':
++                    (job/'ready.json').write_text(json.dumps({'relay_url':'ws://127.0.0.1:1/relay'}))
++                if label == 'pair join':
++                    return {r:root/r for r in STATS}
++                return True
++
++            with patch.dict(os.environ, {'SBX_DRILLS':'inherited-unwanted-plan'}), \
++                 patch.object(practice,'roster',return_value=players), \
++                 patch.object(practice,'wait_until',side_effect=ready), \
++                 patch.object(practice,'summary',return_value=stats), \
++                 patch.object(practice.subprocess,'Popen') as spawn, \
++                 contextlib.redirect_stdout(io.StringIO()):
++                spawn.return_value.poll.return_value = 0
++                practice.run(args)
++            wrapper = (job/'engine').read_text()
++            setup = [shlex.split(line) for line in wrapper.split('case "$JK_BOT_NAME"',1)[0].splitlines()
++                     if 'SBX_DRILLS' in line]
++            expected = [['unset','SBX_DRILLS']]
++            if explicit:
++                expected.append(['export','SBX_DRILLS='+str(plan.resolve())])
++            self.assertEqual(setup, expected)
++            self.assertNotIn('inherited-unwanted-plan', wrapper)
++            result = json.loads((job/'result.json').read_text())
++            self.assertEqual(result['mode'], 'drills' if explicit else 'match')
++
++    def test_match_clears_inherited_drill(self):
++        self.check_mode(False)
++
++    def test_explicit_plan_is_quoted_and_enabled(self):
++        self.check_mode(True)
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git a/scripts/sbx_training/test_learn_drills.py b/scripts/sbx_training/test_learn_drills.py
+new file mode 100644
+index 00000000..7f459c48
+--- /dev/null
++++ b/scripts/sbx_training/test_learn_drills.py
+@@ -0,0 +1,84 @@
++"""Learning tests operate entirely on in-memory synthetic cases."""
++import hashlib
++import json
++import tempfile
++from dataclasses import asdict
++from pathlib import Path
++import unittest
++from drills import Case
++from learn_drills import fit, net, read_batch, summarize, paired_tracking
++
++
++def batch(first=1, style='dual-boc'):
++    rows = []
++    text = ''
++    for i in range(24):
++        angle = (-60,0,60)[i%3]
++        for move in ('run','left','right'):
++            c = Case(first+i,.31,angle,move,6,0,8,350,0)
++            text += c.encode()
++            hit = (angle < 0 and move=='right') or (angle > 0 and move=='left')
++            a = dict(errors=[],hp_lost={'16':5},self_loss=2,casts=[],tracks=[],evades=[],flips=[])
++            b = dict(errors=[],hp_lost={'16':40*int(hit)},self_loss=0,blocks=[])
++            rows.append(dict(valid=True,case=asdict(c),attacker=a,defender=b))
++    clock = dict(steps=150*(5+7*len(rows)),stale=0,kills=0,deaths=0)
++    return dict(map='m_boss17', host='jan', protocol='sbx-duel-1',clocks=dict(lily=clock,jan=clock),valid=len(rows),expected=len(rows),rows=rows,schedule_sha256=hashlib.sha256(text.encode()).hexdigest(),
++                roster={'lily':dict(id='t800',style=style),'jan':dict(id='jan',style='long-kyle')})
++
++
++class Learning(unittest.TestCase):
++    def test_net_charges_blast_splash(self):
++        data = batch()
++        self.assertEqual(net(data['rows'][0]),-7)
++        self.assertEqual(summarize(data)['right']['net'],8*40-7*24)
++
++    def test_fit_and_control(self):
++        result = fit(batch(),batch(50))
++        self.assertEqual(result['policy'], {'left':'right','right':'left','center':'keep'})
++        self.assertEqual(result['evaluation']['all']['better'],16)
++        self.assertEqual(result['evaluation']['all']['worse'],0)
++        self.assertEqual(result['evaluation']['all']['gain'],13.33)
++
++    def test_different_roster_and_reused_seeds(self):
++        for b in [batch(23),batch(50,'staff-maul')]:
++            with self.assertRaises(ValueError):
++                fit(batch(),b)
++
++    def test_tracking_preserves_order(self):
++        a,b = batch(),batch()
++        for row in b['rows']:
++            row['case']['follow'] = 4
++        score = paired_tracking(a,b)
++        self.assertEqual(score['left']['tracking_hit'],8)
++        self.assertEqual(score['run']['worsened'],0)
++        b['rows'].reverse()
++        with self.assertRaises(ValueError):
++            paired_tracking(a,b)
++
++    def test_broken_pairs(self):
++        for key, value in [('seed',1000),('at',7),('alt',1),('move','left')]:
++            data = batch()
++            data['rows'][0]['case'][key] = value
++            with self.assertRaises(ValueError):
++                fit(data,batch(50))
++
++    def test_report_integrity(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            path = Path(tmp)/'drills.json'
++            b = batch()
++            path.write_text(json.dumps(b))
++            self.assertEqual(read_batch(path),b)
++            for change in ('case','health','error','valid'):
++                b = batch()
++                row = b['rows'][0]
++                if change=='case':
++                    row['case']['follow'] = 3
++                elif change=='health':
++                    row['attacker']['self_loss'] = float('nan')
++                elif change=='error':
++                    row['defender']['errors'] = ['wrong loadout']
++                else:
++                    b['valid'] -= 1
++                path.write_text(json.dumps(b))
++                with self.assertRaises(ValueError):
++                    read_batch(path)
+diff --git a/scripts/sbx_training/tournament.py b/scripts/sbx_training/tournament.py
+index a5a671f6..94d50e37 100644
+--- a/scripts/sbx_training/tournament.py
++++ b/scripts/sbx_training/tournament.py
+@@ -16,6 +16,8 @@ p.add_argument('--jobs',type=int,choices=range(1,5),default=2)
+ p.add_argument('--repeat',type=int,default=1)
+ p.add_argument('--group',choices=['all','same','cross','compare','pair','duel'],default='all')
+ a, rest = p.parse_known_args()
++if any(opt.startswith('--drill') for opt in rest):
++    p.error('controlled drills must be reported separately')
+ if a.repeat<1:
+     p.error('repeat must be positive')
+ os.umask(0o077)
+diff --git a/scripts/sbx_training/validate.py b/scripts/sbx_training/validate.py
+index 38e06679..1dd32498 100644
+--- a/scripts/sbx_training/validate.py
++++ b/scripts/sbx_training/validate.py
+@@ -19,7 +19,7 @@ def validate(doc, duel=False):
+             raise ValueError('unbalanced duel')
+     results=Counter()
+     for t in trials:
+-        if not t['valid'] or t.get('model'):
++        if t.get('mode','match')!='match' or not t['valid'] or t.get('model'):
+             raise ValueError('invalid or non-teacher trial')
+         for seat,other in [('lily','jan'),('jan','lily')]:
+             s=t['stats'][seat]
+diff --git a/src/AI/jkBotSbx.h b/src/AI/jkBotSbx.h
+index 2c21d19c..ac031433 100644
+--- a/src/AI/jkBotSbx.h
++++ b/src/AI/jkBotSbx.h
+@@ -1803,6 +1803,43 @@ static inline float jkBotSbx_ComputeLevelPitch(int hasTarget, int routeAim, int
+     return want;
+ }
+ 
++static inline int jkBotSbx_LongMatch(int weapon, int stance, int enemy)
++{
++    return enemy == JKBSBX_WEAP_LONG && weapon == JKBSBX_WEAP_SITH &&
++        (stance == JKBSBX_STANCE_BOC_DUAL || stance == JKBSBX_STANCE_MAUL_STAFF);
++}
++
++static inline int jkBotSbx_LongSpacing(float distance, float dz, float forward, float *step)
++{
++    if (!(distance > 0.05f && distance <= 1.40f && fabsf(dz) < 0.18f &&
++          forward > 0.65f * distance)) return 0;
++    *step = distance < 0.78f ? -1.0f : (distance > 0.92f ? 1.0f : 0.0f);
++    return 1;
++}
++
++/* Guard only a single lit Long blade. Dual blades share the cached tip. */
++static inline int jkBotSbx_LongGuardEligible(int weapon, int stance, int enemy, uint32_t flags)
++{
++    return jkBotSbx_LongMatch(weapon, stance, enemy) &&
++        jkBotSbx_IsLit(flags) && (flags & JKBSBX_FLAG_SABERDAMAGE) &&
++        !(flags & JKBSBX_FLAG_DUALSABERS);
++}
++
++/* First point on the visible blade approaching a small guard sphere.
++ * If it passes outside the sphere, watch the nearest point instead.
++ * along is the projection of the hilt-to-defender vector on the blade. */
++static inline float jkBotSbx_LongGuardDistance(float along, float hiltSq,
++                                              float length, float radius)
++{
++    if (!isfinite(along) || !(hiltSq >= 0.0f && hiltSq < 1.0f) ||
++        !(length >= 0.10f && length <= 0.36f) ||
++        !(radius > 0.0f && radius <= 0.16f)) return -1.0f;
++    float t = fminf(length, fmaxf(0.0f, along));
++    float missSq = fmaxf(0.0f, hiltSq + t * (t - 2.0f * along));
++    float margin = radius * radius - missSq;
++    return margin > 0.0f ? fmaxf(0.0f, t - sqrtf(margin)) : t;
++}
++
+ /* Smoothly clamped combat target pitch in [-42, +55] deg so close overlaps (horiz < 0.15u)
+  * never snap headPYR.x straight down to -80 deg. */
+ static inline float jkBotSbx_CombatTargetPitch(float dz, float horiz)
+diff --git a/src/AI/jkBotSbx.inc b/src/AI/jkBotSbx.inc
+index d5d5fe23..19780cb3 100644
+--- a/src/AI/jkBotSbx.inc
++++ b/src/AI/jkBotSbx.inc
+@@ -782,6 +782,72 @@ static int Bot_SbxGuessEnemyWeapon(const SithThing *target)
+     return JKBSBX_WEAP_SINGLE;
+ }
+ 
++static int Bot_SbxVsLong(SithThing *self, SithThing *target)
++{
++    int enemy = Bot_SbxGuessEnemyWeapon(target);
++    return enemy == JKBSBX_WEAP_LONG && jkBotSbx_LongMatch(
++        sithInventory_GetCurrentWeapon(self), Bot_SbxCurrentStance(self), enemy);
++}
++
++#ifdef JKM_SABER
++/* Combat has line of sight. Estimate where the visible blade reaches us,
++ * since its tip can be well past the actual contact. Never change the
++ * collision test or turn faster than the normal mouse input would. */
++static int Bot_SbxLongGuard(SithThing *self, SithThing *target, rdVector3 toT,
++                            flex_t dist, flex_t horiz, flex_t maxStep)
++{
++    const jkPlayerInfo *pi = target->playerInfo;
++    if (dist > 0.49f || horiz < 0.04f || fabsf(toT.z) > 0.12f ||
++        !(self->actorParams.flags & BOT_AF_SABER_AUTOBLOCK) ||
++        !pi || pi->actorThing != target || !pi->bHasLastJointMat ||
++        (target->actorParams.flags & SITH_AF_INVISIBLE) ||
++        Bot_SbxGuessEnemyWeapon(target) != JKBSBX_WEAP_LONG ||
++        !jkBotSbx_LongGuardEligible(sithInventory_GetCurrentWeapon(self),
++            Bot_SbxCurrentStance(self), JKBSBX_WEAP_LONG, target->jkFlags) ||
++        bot.now < sbx.saberThrowUntil ||
++        sithInventory_IsInventoryActivated(self, JKBSBX_F_SABERTHROW)) return 0;
++
++    const rdMatrix34 *pose = &pi->lastSaberJointMat;
++    rdVector3 hilt = Bot_Sub(pose->scale, self->position);
++    rdVector3 blade = pose->lvec;
++    rdVector3 tip = target->actorParams.saberBladePos;
++    flex_t reach = Bot_Distance(tip, target->position);
++    rdVector3 drawn = pose->scale;
++    rdVector_ScaleAdd3Acc(&drawn, &blade, pi->polyline.length);
++    if (!(reach >= 0.10f && reach <= 0.46f) ||
++        !(Bot_Distance(drawn, tip) < 0.01f) ||
++        !(fabsf(Bot_Dot(blade,blade) - 1.0f) < 0.02f)) return 0;
++
++    /* A little clearance accounts for the frame between pose and input. */
++    float t = jkBotSbx_LongGuardDistance(-Bot_Dot(hilt, blade), Bot_Dot(hilt, hilt),
++                                         pi->polyline.length, self->collideSize + 0.020f);
++    if (t < 0.0f) return 0;
++    rdVector3 contact = hilt;
++    rdVector_ScaleAdd3Acc(&contact, &blade, t);
++    flex_t gap = Bot_Len(contact);
++    if (gap > 0.24f || gap >= dist * 1.1f) return 0;
++
++    /* Keep the opponent in view for our next strike. */
++    rdVector3 guard = Bot_Mix(toT, contact, 0.78f);
++    flex_t forward = (guard.x*toT.x + guard.y*toT.y)/horiz;
++    flex_t right = (guard.x*toT.y - guard.y*toT.x)/horiz;
++    if (forward <= 0.001f) return 0;
++    const flex_t limit = 33.0f;
++    flex_t centerYaw = -atan2f(Bot_Dot(toT, self->orient.rvec),
++                                Bot_Dot(toT, self->orient.lvec))*BOT_DEG;
++    flex_t turn = centerYaw + Bot_Clamp(-atan2f(right,forward)*BOT_DEG, -limit, limit);
++    if (turn > 180.0f) turn -= 360.0f;
++    if (turn < -180.0f) turn += 360.0f;
++    flex_t centerPitch = atan2f(toT.z,horiz)*BOT_DEG;
++    flex_t pitch = Bot_Clamp(atan2f(guard.z,Bot_Horizontal(guard))*BOT_DEG,
++                             centerPitch - limit, centerPitch + limit);
++    bot.rawTurn = Bot_Clamp(turn, -maxStep, maxStep);
++    bot.rawPitch = Bot_Clamp(pitch - self->actorParams.headPYR.x, -maxStep, maxStep);
++    bot.axes[INPUT_FUNC_TURN] = bot.axes[INPUT_FUNC_PITCH] = 0.0f;
++    return 1;
++}
++#endif
++
+ /* P0-A + P1 + P2 Carbon High SBX Aiming (replaces stock Bot_SaberSwingYawAccel -24 deg yank!):
+  *  1. Hook Kick yaw counter-sweep (+14 deg -> -8 deg across t in [0.14, 0.31]) stacking 4-5 rays
+  *  2. 2-phase Saber Throw boomerang yaw-whip (outbound +-10 deg past blocker -> return backstab snap)
+@@ -841,6 +907,10 @@ static void Bot_SbxCombatAim(SithThing *self, SithThing *target)
+         }
+     }
+ 
++#ifdef JKM_SABER
++    if (BT(TURN_RATE) > 0.0f && Bot_SbxLongGuard(self, target, toT, dist, horiz, maxStep)) return;
++#endif
++
+     /* 3. Offensive active-frame micro-drag (-8 deg right on +X sweeps t in [0.08, 0.34]). */
+     if (fabsf(extraYaw) < 0.1f && sbx.lastAtkTag == JKBSBX_ATK_XWRAP && bot.saberSwingAt > 0.0f) {
+         flex_t swAge = bot.now - bot.saberSwingAt;
+@@ -1367,8 +1437,14 @@ static int Bot_SbxForceCombat(SithThing *self, SithThing *target, flex_t aimErro
+         sithInventory_GetInventory(self,SITHBIN_F_GRIP)>0 &&
+         Bot_RequestForce(self,SITHBIN_F_GRIP,0.46f,slot)) return 1;
+ 
+-    /* 3b. Blast-safe Dark Side Force Destruction (Bin 33, 2.15..6.20u) before Saber Throw & speedDownDry! */
+-    if (Bot_SbxTryForceDestruction(self, target, slot, dist, aimError, hasLos, mana,
++    /* Against a visible long saber, save Force for the next clean Grip.
++       Urgent ledge pushes were evaluated above. */
++    int bankGrip = Bot_SbxVsLong(self, target) &&
++        sithInventory_GetInventory(self,SITHBIN_F_GRIP)>0 &&
++        sithInventory_IsInventoryAvailable(self,SITHBIN_F_GRIP) &&
++        sithInventory_GetInventory(self,SITHBIN_S_DARK)!=1;
++    flex_t gripReserve = bankGrip ? jkBotSbx_SprintFloor(1,0,1) : 0.0f;
++    if (!bankGrip && Bot_SbxTryForceDestruction(self, target, slot, dist, aimError, hasLos, mana,
+                                    nearVoid, navProf.manaFloorNearVoid))
+         return 1;
+ 
+@@ -1381,6 +1457,7 @@ static int Bot_SbxForceCombat(SithThing *self, SithThing *target, flex_t aimErro
+     int finishGrip = (target->actorParams.flags & SITH_AF_IMMOBILE) && dist<0.60f;
+     /* 4. Plane-Gated 5-Direction SBX Force Saber Throw (Bin 37 = ACTIVATE14, P2 & P3). */
+     if (!saveHeal && !finishGrip && bot.now >= sbx.nextSaberThrowAt && Bot_SbxHasSaberThrow(self) &&
++        (!bankGrip || mana>=gripReserve+jkBotSbx_SaberThrowCost(jediRank)) &&
+         !Bot_SbxVoidReserveBlocks(self, JKBSBX_F_SABERTHROW)) {
+         int curWep = sithInventory_GetCurrentWeapon(self);
+         int curStance = Bot_SbxCurrentStance(self);
+@@ -1437,6 +1514,7 @@ static int Bot_SbxForceCombat(SithThing *self, SithThing *target, flex_t aimErro
+ 
+     /* 5. Non-urgent Force Push (grounded high-ledge knockoff, critical self-HP, or close spacing). */
+     if (!pushUrgent && !finishGrip && (!saveHeal || ledgeTier>0) &&
++        (!bankGrip || ledgeTier>0 || mana>=gripReserve+jkBotSbx_PushCost(jediRank)) &&
+         !Bot_SbxVoidReserveBlocks(self, JKBSBX_F_PUSH) &&
+         Bot_SbxTryForcePush(self, target, slot, dist, aimError, hasLos, mana, jediRank, ledgeTier))
+         return 1;
+@@ -1738,6 +1816,41 @@ static int Bot_SbxWaterRecovery(SithThing *self, SithThing *target)
+     return 1;
+ }
+ 
++/* Work around a long blade at Grip range. Approach when it withdraws.
++ * Preserve action locks, pursuit routes, emergency movement and grips. */
++static int Bot_SbxCircleLong(SithThing *self, SithThing *target)
++{
++    if (!target || bot.targetSlot < 0 || bot.seenAt != bot.now ||
++        !self->sector || !Bot_SbxVsLong(self, target) || sbx.holdingGripTarget ||
++        bot.routeAim || bot.followingRoute || bot.keys[INPUT_FUNC_JUMP] ||
++        bot.keys[INPUT_FUNC_DUCK] || bot.nextRecovery > 0 || nav.seekingSurface ||
++        nav.combatJumpUntil > bot.now || Bot_ObjectiveUrgent(self) || Bot_NavigationWaiting(self) ||
++        !(self->attach_flags & (SITH_ATTACH_SURFACE | SITH_ATTACH_THINGFACE)) ||
++        (self->sector->flags & SITH_SECTOR_UNDERWATER) || Bot_ActuallyOnWaterSurface(self))
++        return 0;
++
++    rdVector3 delta = Bot_Sub(target->position, self->position);
++    flex_t step;
++    if (!jkBotSbx_LongSpacing(Bot_Horizontal(delta), delta.z, Bot_Dot(delta,self->orient.lvec), &step) ||
++        Bot_NearLethalDrop(self,self->position,self->sector,0.38f)) return 0;
++
++    /* Try the chosen diagonal, steeper diagonals, then either side. */
++    flex_t side = bot.strafeSide < 0 ? -1.0f : 1.0f;
++    for (int i = 0; i < 5; ++i) {
++        if (!step && i >= 3) break;
++        flex_t x = i < 3 ? step : 0.0f;
++        flex_t y = i == 0 ? 0.56f * side : (i % 2 ? side : -side);
++        rdVector3 dir = {x*self->orient.lvec.x + y*self->orient.rvec.x,
++                         x*self->orient.lvec.y + y*self->orient.rvec.y,0};
++        if (!Bot_SbxDirSafe(self,dir,0.50f,0)) continue;
++        bot.axes[INPUT_FUNC_FORWARD] = x;
++        bot.axes[INPUT_FUNC_SLIDE] = y;
++        bot.keys[INPUT_FUNC_FAST] = 1;
++        return 1;
++    }
++    return 0;
++}
++
+ /* Post-movement SBX finalizer: re-applies single-tick directional swing/Saber Throw/Midair Flip/
+  * Cyclone Spin axis locks, pulls out of open ocean, fires proactive SBX Nav/Combat Force Jumps,
+  * and runs Evasion. */
+@@ -1765,6 +1878,7 @@ static void Bot_SbxPostMoveTick(SithThing *self, SithThing *target)
+         Bot_SbxLevelPitch(self, target);
+         return;
+     }
++    if (Bot_SbxCircleLong(self, target)) return;
+     /* Keep the opponent in view but out of long reach until Grip ends.
+        Leave active swings, escape moves and unsafe ground to their owners. */
+     if (target && bot.targetSlot >= 0 && !bot.followingRoute && !bot.routeAim &&

@@ -1,0 +1,28 @@
+[
+  {
+    "package": "Manowar2.zip",
+    "source": "https://jkdf2.net/JKBot/JKArchive/JKDF2/JKDF2/Game%20Files/jkmod/manowar2.zip",
+    "sha256": "19dd619b0e539ad9f87f6152f745f49024b8b599ff52bbd480cf9f24bf643652",
+    "rules": {
+      "ManoSk2.gob": "8fc88379a9a2f2bcccc145222dbd1ec6c1104c831c4fab10f4cc7939dd5b281e",
+      "ManoV2.gob": "c3e4df975c86b173fccd5a6c77178f460e89d20249915b75ef53c3d84c661772"
+    }
+  },
+  {
+    "package": "Manowar3.zip",
+    "source": "https://www.jkdf2.net/download/mandalorian-wars/?wpdmdl=28221",
+    "sha256": "75daf2f82708bc7a88082b4b0b420931845175b10c00b91d08389610e9a82184",
+    "rules": {
+      "Mano3sd.goo": "235eeeee2cb81a46ac2f4d910ce80b39eefdc9c61b88eb7d15afd710ed825a66",
+      "Mano3sk.goo": "f98589f73ba0328aaa7b8cb5d5ebf8d51738fd593da0a2dc81f0ef22917cb50b"
+    }
+  },
+  {
+    "package": "Ninja Kage 7.0",
+    "source": "local archive",
+    "sha256": "1d71863e564e75278eecd44244ef3a103692c49b4bf11fdbc2de591ccbf05764",
+    "rules": {
+      "Ninja Kage.gob": "23bd8e18eae4df637a34ddf4f98ed3602c490de521e0cc147bf8e79bb9fe23af"
+    }
+  }
+]

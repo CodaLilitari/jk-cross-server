@@ -1,0 +1,34 @@
+--- a/src/AI/jkBotBehavior.inc
++++ b/src/AI/jkBotBehavior.inc
+@@ -114,6 +114,12 @@
+ }
+ void jkBot_ObserveDamage(SithThing *victim, SithThing *source, flex_t damage)
+ {
++    /* lab: damage this bot takes, before shields */
++    if (bot.enabled && bot.joined && victim==sithPlayer_g_pLocalPlayerThing && damage>0) {
++        SithThing *o=source; for (int n=0;o && o->type!=SITH_THING_PLAYER && n<4;n++) { if (!o->pParent || o->pParent==o) { o=NULL; break; } o=o->pParent; }
++        fprintf(stderr,"LAB_HURT t=%.2f from=%d dmg=%.1f by=%s hp=%.0f\n",(double)bot.now,o && o->type==SITH_THING_PLAYER ? Bot_PlayerSlot(o) : -1,(double)damage,
++            source ? (source->type==SITH_THING_PLAYER ? "player" : source->aName[0] ? source->aName : "?") : "none",(double)victim->actorParams.health);
++    }
+     if (!bot.enabled || !bot.joined || victim!=sithPlayer_g_pLocalPlayerThing ||
+         !isfinite(damage) || damage<=0) return;
+     /* Never blame the nearest player for a fall, self-hit, or recycled parent. */
+@@ -146,6 +152,18 @@
+ void jkBot_ObserveProjectile(SithThing *shooter, const SithThing *projectile, const rdVector3 *direction)
+ {
+     SithThing *self=sithPlayer_g_pLocalPlayerThing;
++    /* lab: one line for every shot of this bot */
++    if (bot.enabled && bot.joined && self && shooter==self && projectile && direction) {
++        SithThing *tg=bot.targetSlot>=0 && bot.targetSlot<JKPLAYER_NUM_INFOS ? jkPlayer_playerInfos[bot.targetSlot].pLocalPlayer : NULL;
++        flex_t dist=-1, off=-1, side=-1;
++        if (tg) {
++            rdVector3 d=Bot_Sub(tg->position,self->position); dist=Bot_Len(d);
++            flex_t l=Bot_Len(*direction); if (l>0.001f && dist>0.001f) off=acosf((float)Bot_Clamp(Bot_Dot(d,*direction)/(l*dist),-1,1))*57.29578f;
++            side=Bot_Len(tg->physicsParams.vel);
++        }
++        fprintf(stderr,"LAB_SHOT t=%.2f w=%d tpl=%s dmg=%.1f tgt=%d dist=%.2f off=%.1f tvel=%.2f\n",(double)bot.now,sithInventory_GetCurrentWeapon(self),
++            projectile->aName[0] ? projectile->aName : "?",(double)projectile->weaponParams.damage,bot.targetSlot,(double)dist,(double)off,(double)side);
++    }
+     if (!bot.enabled || !bot.joined || !self || !shooter || !projectile || !direction ||
+         projectile->type!=SITH_THING_WEAPON || projectile->weaponParams.damage<=0 ||
+         !Bot_EnemyBase(self,Bot_PlayerSlot(shooter))) return;

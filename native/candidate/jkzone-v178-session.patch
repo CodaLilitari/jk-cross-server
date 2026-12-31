@@ -1,0 +1,126 @@
+--- a/src/Platform/Networking/JKZone/jkzone_feed.cpp
++++ b/src/Platform/Networking/JKZone/jkzone_feed.cpp
+@@ -738,7 +738,9 @@
+     std::thread upWorker;
+     bool upStarted = false;
+     std::deque<UploadJob> upQueue;
+-    std::map<std::string, UploadRecord> upHistory;
++    // A replacement feed can reuse the same URL while its old upload is
++    // unwinding. An old completion must never suppress the new request.
++    std::map<std::pair<uint64_t, std::string>, UploadRecord> upHistory;
+ } R;
+ 
+ static void Log(const char* fmt, ...)
+@@ -1117,7 +1119,6 @@
+     for (;;)
+     {
+         UploadJob job;
+-        std::string histKey;
+         {
+             std::unique_lock<std::mutex> g(R.upLock);
+             R.upCv.wait(g, [] {
+@@ -1133,13 +1134,12 @@
+                 continue;
+             job = std::move(R.upQueue.front());
+             R.upQueue.pop_front();
+-            histKey = job.feedHttpUrl + " " + job.fp;
+         }
+ 
+         bool ok = RunUploadJob(job);
+ 
+         std::lock_guard<std::mutex> g(R.upLock);
+-        auto it = R.upHistory.find(histKey);
++        auto it = R.upHistory.find({job.generation, job.fp});
+         if (it != R.upHistory.end())
+         {
+             it->second.running = false;
+@@ -1157,7 +1157,7 @@
+     if (httpUrl.find('?') == std::string::npos || !IsValidSha256(fp))
+         return;
+ 
+-    std::string key = httpUrl + " " + fp;
++    const auto key = std::make_pair(gen, fp);
+     uint64_t now = NowMs();
+ 
+     std::lock_guard<std::mutex> g(R.upLock);
+--- a/src/Platform/Networking/JKZone/jkzone_net.cpp
++++ b/src/Platform/Networking/JKZone/jkzone_net.cpp
+@@ -307,8 +307,8 @@
+     {
+         std::lock_guard<std::mutex> g(m->lock);
+         m->game.want = false;
+-    }
+-    feed::Stop("disconnected", true);
++        feed::Stop("disconnected", true);
++    }
+ }
+ 
+ std::string Net::LastError()
+@@ -355,8 +355,8 @@
+         m->isHost = false;
+         m->seat = Seat();
+         m->hostEntry.clear();
+-    }
+-    feed::Stop("left the room", true);
++        feed::Stop("left the room", true);
++    }
+     rtc::End();
+ }
+ 
+@@ -1031,8 +1031,10 @@
+                 {
+                     if (f.opcode == WS_TEXT)
+                     {
++                        // Log only the command. Seat keys, feed tokens and ICE
++                        // credentials are carried in the arguments.
+                         if (m->verbose)
+-                            Log("JKZone >> %.120s", f.data.c_str());
++                            Log("JKZone >> %.32s", f.data.substr(0, f.data.find(' ')).c_str());
+                         if (HandleText(m, f.data, signals, feedLines))
+                             continue;
+                         InItem item;
+@@ -1068,6 +1070,15 @@
+                         m->inbound.push_back(std::move(item));
+                     }
+                 }
++                // Dispatch in the same critical section as the seat update
++                // and session teardown. OnLobbyFeed only updates worker state.
++                // The worker releases its lock before asking Net for a new feed.
++                if (alive && m->game.want && m->session)
++                {
++                    for (const auto& fl : feedLines)
++                        feed::OnLobbyFeed(fl, m->seat.room, m->isHost, m->url, m->caBundle, m->userAgent);
++                }
++                feedLines.clear();
+                 if (!alive)
+                 {
+                     int code = m->game.ws->CloseCode();
+@@ -1126,27 +1137,10 @@
+             }
+         }
+ 
+-        // Signals and feed directives go outside the lock (they may call back in).
++        // RTC signals may call back into the network layer.
+         for (auto& s : signals)
+             rtc::OnSignal(s.first, s.second);
+         signals.clear();
+-        if (!feedLines.empty())
+-        {
+-            int seatRoom = 0;
+-            bool isHost = false;
+-            std::string url, ca, ua;
+-            {
+-                std::lock_guard<std::mutex> g(m->lock);
+-                seatRoom = m->session ? m->seat.room : 0;
+-                isHost = m->isHost;
+-                url = m->url;
+-                ca = m->caBundle;
+-                ua = m->userAgent;
+-            }
+-            for (auto& fl : feedLines)
+-                feed::OnLobbyFeed(fl, seatRoom, isHost, url, ca, ua);
+-            feedLines.clear();
+-        }
+         for (auto& lf : linkFrames)
+             rtc::OnRelayLinkFrame(lf.first, lf.second.data(), lf.second.size());
+         linkFrames.clear();

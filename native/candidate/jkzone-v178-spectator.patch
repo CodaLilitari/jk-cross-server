@@ -1,0 +1,555 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -487,6 +487,8 @@
+         list(APPEND JKZONE_PROBE_SRCS ${JKZONE_PROBE_CA_C})
+     endif()
+     add_executable(jkzone_probe ${JKZONE_PROBE_SRCS})
++    target_include_directories(jkzone_probe PRIVATE ${ZLIB_INCLUDE_DIRS})
++    target_link_libraries(jkzone_probe PRIVATE ZLIB::ZLIB)
+     add_dependencies(jkzone_probe generate_globals)
+     if(TARGET_LINUX)
+         target_link_libraries(jkzone_probe PRIVATE curl pthread)
+@@ -522,6 +524,8 @@
+         ${JKZONE_DIR}/jkzone_json.cpp
+         ${JKZONE_DIR}/jkzone_util.cpp)
+     target_compile_definitions(jkzone_feed_test PRIVATE JKZONE_FEED_CORE_ONLY)
++    target_include_directories(jkzone_feed_test PRIVATE ${ZLIB_INCLUDE_DIRS})
++    target_link_libraries(jkzone_feed_test PRIVATE ZLIB::ZLIB)
+     if(TARGET_BUILD_TESTS)
+         add_test(NAME jkzone_feed COMMAND jkzone_feed_test)
+     endif()
+diff --git a/src/Platform/Networking/JKZone/jkzone_feed.cpp b/src/Platform/Networking/JKZone/jkzone_feed.cpp
+--- a/src/Platform/Networking/JKZone/jkzone_feed.cpp
++++ b/src/Platform/Networking/JKZone/jkzone_feed.cpp
+@@ -13,11 +13,19 @@
+ 
+ #include <algorithm>
+ #include <cmath>
++#include <zlib.h>
+ 
+ #ifndef JKZONE_FEED_CORE_ONLY
+ #include "jkzone_ws.h"
+ #include "jkzone_xfer.h"
+ 
++#ifdef _WIN32
++#include <winsock2.h>
++#include <ws2tcpip.h>
++#else
++#include <sys/socket.h>
++#include <netinet/in.h>
++#endif
+ #include <curl/curl.h>
+ 
+ #include <atomic>
+@@ -305,9 +313,58 @@
+     return j;
+ }
+ 
++uint64_t UploadRateBps(const char* kibPerSec)
++{
++    if (!kibPerSec)
++        return kUploadRateBps;
++    uint64_t n = 0;
++    for (const char* c = kibPerSec; *c; ++c)
++    {
++        if (*c < '0' || *c > '9')
++            return kUploadRateBps;
++        n = n * 10 + (*c - '0');
++        if (n > 4096)
++            return kUploadRateBps;
++    }
++    return n >= 128 ? n * 1024 : kUploadRateBps;
++}
++
++uint64_t UploadPauseMs(size_t bytes, uint64_t tookMs, uint64_t bytesPerSec)
++{
++    // The whole offer shares one clock. Waiting for a response or a retry
++    // already consumes real time. Avoid adding a penalty for a slow path.
++    if (!bytesPerSec)
++        bytesPerSec = kUploadRateBps;
++    uint64_t target = ((uint64_t)bytes * 1000 + bytesPerSec - 1) / bytesPerSec;
++    return target > tookMs ? target - tookMs : 0;
++}
++
+ std::string EncodeUploadBlock(const uint8_t* pData, size_t len)
+ {
+-    // CODEC_STORED = 0: accepted by maps.js feedGet and feed.js without requiring zlib.
++    // The manifest hashes the original stream. Each PUT can encode its block
++    // independently, as maps.js does, without a zlib or gzip wrapper.
++    if (pData && len >= 32 && len <= kUploadBlockBytes)
++    {
++        std::string packed(len + 1, '\0');
++        z_stream z{};
++        if (deflateInit2(&z, 6, Z_DEFLATED, -MAX_WBITS, 8, Z_DEFAULT_STRATEGY) == Z_OK)
++        {
++            z.next_in = const_cast<Bytef*>(pData);
++            z.avail_in = static_cast<uInt>(len);
++            z.next_out = reinterpret_cast<Bytef*>(&packed[1]);
++            z.avail_out = static_cast<uInt>(len);
++            int rc = deflate(&z, Z_FINISH);
++            size_t size = z.total_out;
++            deflateEnd(&z);
++            if (rc == Z_STREAM_END && size < len)
++            {
++                packed[0] = 1;
++                packed.resize(1 + size);
++                return packed;
++            }
++        }
++    }
++    // Keep the original codec for short, incompressible or failed blocks.
+     std::string body;
+     body.resize(1 + len);
+     body[0] = 0;
+@@ -675,7 +732,7 @@
+ 
+     Batcher batcher;
+ 
+-    // Serial upload worker (joined on Shutdown)
++    // One offer at a time. Its helper is joined before starting another.
+     std::mutex upLock;
+     std::condition_variable upCv;
+     std::thread upWorker;
+@@ -717,12 +774,99 @@
+     }
+ }
+ 
+-static long HttpPutOnce(const std::string& url, const void* pBody, size_t bodyLen,
+-                        const std::string& caBundle, const std::string& userAgent)
+-{
+-    CURL* curl = curl_easy_init();
+-    if (!curl)
+-        return 0;
++// Only the asset worker and its single helper use this window. The game
++// thread, live feed socket and player transfers do not share its budget.
++struct UploadWindow
++{
++    explicit UploadWindow(uint64_t gen) : generation(gen) {}
++    const uint64_t generation;
++    const uint64_t rate = UploadRateBps(getenv("OPENJKDF2_JKZONE_FEED_KIBPS"));
++    std::atomic<bool> cancelled{false};
++    std::mutex lock;
++    uint64_t dueMs = 0;
++    uint32_t next = 0;
++    uint32_t active[2] = {UINT32_MAX, UINT32_MAX};
++    bool serial = false;
++
++    bool alive() const { return !cancelled.load() && IsAliveGen(generation); }
++
++    bool reserve(unsigned lane, size_t len)
++    {
++        while (alive())
++        {
++            uint64_t wait;
++            {
++                std::lock_guard<std::mutex> guard(lock);
++                uint64_t now = NowMs();
++                uint32_t first = std::min(active[0], active[1]);
++                // The browser polls four indexed blocks at a time. Bound how
++                // far ahead either lane can run if its peer hits a timeout.
++                if (active[lane] - first >= (serial ? 1u : 4u))
++                    wait = 20;
++                else if (now >= dueMs)
++                {
++                    dueMs = now + UploadPauseMs(len, 0, rate);
++                    return true;
++                }
++                else
++                    wait = std::min<uint64_t>(dueMs - now, 50);
++            }
++            SleepInterruptible(wait, generation);
++        }
++        return false;
++    }
++};
++
++static int CheckProgress(void* opaque, curl_off_t, curl_off_t, curl_off_t, curl_off_t)
++{
++    return static_cast<UploadWindow*>(opaque)->alive() ? 0 : 1;
++}
++
++// After a stalled transport, prefer a different address from curl's normal
++// DNS result for one attempt. Never change the URL, proxy or TLS identity.
++struct UploadPath
++{
++    std::string previous, current;
++    bool skipped = false;
++};
++
++static curl_socket_t OpenUploadSocket(void* data, curlsocktype, struct curl_sockaddr* addr)
++{
++    auto& path = *static_cast<UploadPath*>(data);
++    std::string ip;
++    if (addr->family == AF_INET && addr->addrlen >= sizeof(sockaddr_in))
++    {
++        const auto* a = reinterpret_cast<const sockaddr_in*>(&addr->addr);
++        ip.assign(reinterpret_cast<const char*>(&a->sin_addr), sizeof(a->sin_addr));
++    }
++    else if (addr->family == AF_INET6 && addr->addrlen >= sizeof(sockaddr_in6))
++    {
++        const auto* a = reinterpret_cast<const sockaddr_in6*>(&addr->addr);
++        ip.assign(reinterpret_cast<const char*>(&a->sin6_addr), sizeof(a->sin6_addr));
++    }
++    if (!ip.empty() && ip == path.previous)
++    {
++        path.skipped = true;
++        return CURL_SOCKET_BAD;
++    }
++    path.current = ip;
++    return socket(addr->family, addr->socktype, addr->protocol);
++}
++
++using Easy = std::unique_ptr<CURL, decltype(&curl_easy_cleanup)>;
++
++struct PutResult
++{
++    CURLcode code = CURLE_FAILED_INIT;
++    long status = 0;
++    curl_off_t retrySeconds = 0;
++};
++
++static PutResult HttpPutOnce(CURL* curl, const std::string& url, const void* pBody, size_t bodyLen,
++                             const std::string& caBundle, const std::string& userAgent,
++                             UploadWindow& window, UploadPath& path)
++{
++    curl_easy_reset(curl);
+ 
+     struct curl_slist* hdrs = nullptr;
+     hdrs = curl_slist_append(hdrs, "Content-Type: application/octet-stream");
+@@ -736,8 +880,15 @@
+     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, DiscardWriteCb);
+     curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 0L);
+     curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);
+-    curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT_MS, 10000L);
+-    curl_easy_setopt(curl, CURLOPT_TIMEOUT_MS, 20000L);
++    curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT_MS, 5000L);
++    curl_easy_setopt(curl, CURLOPT_TIMEOUT_MS, 15000L);
++    curl_easy_setopt(curl, CURLOPT_LOW_SPEED_LIMIT, 16384L);
++    curl_easy_setopt(curl, CURLOPT_LOW_SPEED_TIME, 6L);
++    curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
++    curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, CheckProgress);
++    curl_easy_setopt(curl, CURLOPT_XFERINFODATA, &window);
++    curl_easy_setopt(curl, CURLOPT_OPENSOCKETFUNCTION, OpenUploadSocket);
++    curl_easy_setopt(curl, CURLOPT_OPENSOCKETDATA, &path);
+     if (!userAgent.empty())
+         curl_easy_setopt(curl, CURLOPT_USERAGENT, userAgent.c_str());
+ 
+@@ -759,44 +910,66 @@
+         }
+     }
+ 
+-    CURLcode res = curl_easy_perform(curl);
+-    long status = 0;
+-    if (res == CURLE_OK)
+-        curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
+-
++    PutResult result;
++    result.code = curl_easy_perform(curl);
++    curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &result.status);
++#if LIBCURL_VERSION_NUM >= 0x074200
++    curl_easy_getinfo(curl, CURLINFO_RETRY_AFTER, &result.retrySeconds);
++#endif
++    curl_easy_reset(curl);
+     curl_slist_free_all(hdrs);
+-    curl_easy_cleanup(curl);
+-    return status;
+-}
+-
+-static bool PutWithRetries(const std::string& base, const std::string& query, const std::string& part,
+-                           const void* pBody, size_t bodyLen, const UploadJob& job, std::string& why)
+-{
+-    std::string target = base + part + query;
+-    for (int t = 0; t < kUploadTries; t++)
+-    {
+-        if (!IsAliveGen(job.generation))
+-        {
+-            why = "gone";
++    return result;
++}
++
++static bool PutWithRetries(Easy& connection, UploadWindow& window, unsigned lane,
++                           const std::string& base, const std::string& query, const std::string& part,
++                           const void* body, size_t len, const UploadJob& job, UploadPath& path)
++{
++    const std::string target = base + part + query;
++    for (int t = 0; t < kUploadTries && window.reserve(lane, len); ++t)
++    {
++        if (!connection)
+             return false;
+-        }
+-        long status = HttpPutOnce(target, pBody, bodyLen, job.caBundle, job.userAgent);
+-        if (status >= 200 && status < 300)
++        PutResult r = HttpPutOnce(connection.get(), target, body, len, job.caBundle, job.userAgent, window, path);
++        if (path.skipped && path.current.empty() && r.code == CURLE_COULDNT_CONNECT && window.alive())
++        {
++            // A single-address host still gets its full retry budget.
++            path = UploadPath{};
++            r = HttpPutOnce(connection.get(), target, body, len, job.caBundle, job.userAgent, window, path);
++        }
++        path.previous.clear();
++        path.skipped = false;
++        if (r.code == CURLE_OK && r.status >= 200 && r.status < 300)
+             return true;
+-        if (status == 400 || status == 403 || status == 404 || status == 413)
+-        {
+-            why = "refused (" + std::to_string(status) + ")";
++        if (!window.alive())
+             return false;
+-        }
+-        if (t + 1 >= kUploadTries || !IsAliveGen(job.generation))
+-        {
+-            why = status ? ("failed (" + std::to_string(status) + ")") : "failed";
++
++        bool serverBusy = r.status == 409 || r.status == 425 || r.status == 429 || r.status >= 500;
++        bool retry = serverBusy || r.status == 408 ||
++                     (r.code != CURLE_OK && (r.status == 0 || (r.status >= 200 && r.status < 300)));
++        retry = retry && t + 1 < kUploadTries && r.retrySeconds <= 60;
++        Log("JKZone: feed: part %s, try %d, curl %d, HTTP %ld, %s", part.c_str(), t+1,
++            (int)r.code, r.status, retry ? "retrying" : "stopped");
++        if (!retry)
+             return false;
+-        }
+-        uint64_t backoffMs = 2000ull << t;
+-        SleepInterruptible(backoffMs, job.generation);
+-    }
+-    why = "failed";
++        uint64_t backoff = (serverBusy ? 2000ull : 400ull) << t;
++        if (r.retrySeconds > 0)
++            backoff = std::max<uint64_t>(backoff, (uint64_t)r.retrySeconds * 1000);
++        if (serverBusy)
++        {
++            std::lock_guard<std::mutex> guard(window.lock);
++            window.serial = true;
++            window.dueMs = std::max(window.dueMs, NowMs() + backoff);
++        }
++        else
++        {
++            // Discard the failed connection pool, including any hung HTTP/2
++            // streams. Retry the same bytes and index, not the whole asset.
++            path.previous.swap(path.current);
++            connection.reset(curl_easy_init());
++            SleepInterruptible(backoff, job.generation);
++        }
++    }
+     return false;
+ }
+ 
+@@ -860,51 +1033,76 @@
+     std::string query = job.feedHttpUrl.substr(q);
+ 
+     uint64_t began = NowMs();
+-    uint64_t sentBytes = 0;
+-    std::string why;
+-
+-    if (!PutWithRetries(base, query, "info", infoJson.data(), infoJson.size(), job, why))
+-    {
+-        Log("JKZone: feed: did not send %s to the match's feed: %s",
+-            kind == xfer::KIND_MOD ? "the mod" : "the map", why.c_str());
++    UploadWindow window(job.generation);
++    Easy first(curl_easy_init(), curl_easy_cleanup);
++    UploadPath paths[2];
++    if (!PutWithRetries(first, window, 0, base, query, "info", infoJson.data(), infoJson.size(), job, paths[0]))
++    {
++        Log("JKZone: feed: did not send %s manifest", kind == xfer::KIND_MOD ? "mod" : "map");
+         return false;
+     }
+-    sentBytes += infoJson.size();
+-
+-    std::vector<uint8_t> raw;
+-    for (uint32_t b = 0; b < parts; b++)
+-    {
+-        if (!IsAliveGen(job.generation))
+-        {
+-            Log("JKZone: feed: stopped uploading %s: gone",
+-                kind == xfer::KIND_MOD ? "the mod" : "the map");
+-            return false;
+-        }
+-        uint64_t offset = (uint64_t)b * kUploadBlockBytes;
+-        size_t count = (size_t)std::min<uint64_t>(kUploadBlockBytes, offer.streamSize - offset);
+-        if (!xfer::ReadHostedOfferRange(kind, job.fp, offset, count, raw) || raw.size() != count)
+-        {
+-            Log("JKZone: feed: did not send %s to the match's feed: offer gone",
+-                kind == xfer::KIND_MOD ? "the mod" : "the map");
+-            return false;
+-        }
+-        std::string body = EncodeUploadBlock(raw.data(), raw.size());
+-        uint64_t t0 = NowMs();
+-        if (!PutWithRetries(base, query, std::to_string(b), body.data(), body.size(), job, why))
+-        {
+-            Log("JKZone: feed: did not send %s to the match's feed: %s",
+-                kind == xfer::KIND_MOD ? "the mod" : "the map", why.c_str());
+-            return false;
+-        }
+-        uint64_t took = NowMs() - t0;
+-        uint64_t budget = (uint64_t)body.size() * 1000ull / kUploadRateBps;
+-        sentBytes += body.size();
+-        uint64_t pauseMs = took > budget ? (took / 2) : (budget - took);
+-        if (pauseMs > 0 && b + 1 < parts)
+-            SleepInterruptible(pauseMs, job.generation);
++
++    uint64_t sentBytes = infoJson.size();
++    uint32_t packed = 0, done = 0;
++    const char* label = kind == xfer::KIND_MOD ? "mod" : "map";
++    Log("JKZone: feed: %s upload starting (%u blocks, %llu KiB/s limit)",
++        label, (unsigned)parts, (unsigned long long)(window.rate / 1024));
++
++    auto send = [&](unsigned lane, Easy& connection) {
++        std::vector<uint8_t> raw;
++        while (window.alive())
++        {
++            uint32_t b;
++            {
++                std::lock_guard<std::mutex> guard(window.lock);
++                if (window.next == parts || (lane && window.serial))
++                    return;
++                b = window.active[lane] = window.next++;
++            }
++            uint64_t offset = (uint64_t)b * kUploadBlockBytes;
++            size_t count = (size_t)std::min<uint64_t>(kUploadBlockBytes, offer.streamSize - offset);
++            if (!xfer::ReadHostedOfferRange(kind, job.fp, offset, count, raw) || raw.size() != count)
++            {
++                window.cancelled.store(true);
++                Log("JKZone: feed: stopped %s at block %u: offer gone", label, (unsigned)b);
++                return;
++            }
++            std::string body = EncodeUploadBlock(raw.data(), raw.size());
++            if (!PutWithRetries(connection, window, lane, base, query, std::to_string(b),
++                                body.data(), body.size(), job, paths[lane]))
++            {
++                window.cancelled.store(true);
++                return;
++            }
++            std::lock_guard<std::mutex> guard(window.lock);
++            window.active[lane] = UINT32_MAX;
++            packed += body[0] == 1;
++            sentBytes += body.size();
++            if (++done % 16 == 0)
++                Log("JKZone: feed: %s %u/%u blocks accepted, %llu KiB in %llu ms", label,
++                    (unsigned)done, (unsigned)parts, (unsigned long long)(sentBytes / 1024),
++                    (unsigned long long)(NowMs() - began));
++        }
++    };
++
++    Easy second(parts > 1 && !window.serial ? curl_easy_init() : nullptr, curl_easy_cleanup);
++    std::thread helper;
++    if (second)
++        helper = std::thread([&] { send(1, second); });
++    send(0, first);
++    if (helper.joinable())
++        helper.join();
++    if (done != parts || !window.alive())
++    {
++        Log("JKZone: feed: did not send %s to the match's feed (%u/%u accepted)",
++            label, (unsigned)done, (unsigned)parts);
++        return false;
+     }
+ 
+     uint64_t elapsedMs = NowMs() - began;
++    Log("JKZone: feed: %u compressed, %u stored, %llu stream bytes, %llu HTTP body bytes, %llu ms",
++        (unsigned)packed, (unsigned)(parts - packed), (unsigned long long)offer.streamSize,
++        (unsigned long long)sentBytes, (unsigned long long)elapsedMs);
+     Log("JKZone: feed: sent %s %s to the match's feed (%u blocks, %llu KiB in %llu s)",
+         kind == xfer::KIND_MOD ? "mod" : "map",
+         meta.name.c_str(),
+diff --git a/src/Platform/Networking/JKZone/jkzone_feed.h b/src/Platform/Networking/JKZone/jkzone_feed.h
+--- a/src/Platform/Networking/JKZone/jkzone_feed.h
++++ b/src/Platform/Networking/JKZone/jkzone_feed.h
+@@ -62,7 +62,8 @@
+ static const uint64_t kAskResetMs = 60000;
+ 
+ static const uint32_t kUploadBlockBytes = 1024 * 1024;
+-static const uint64_t kUploadRateBps = 256 * 1024;
++// Rate of encoded HTTP body bytes, with an optional host override in KiB/s.
++static const uint64_t kUploadRateBps = 1024 * 1024;
+ static const int kUploadTries = 5;
+ static const uint64_t kUploadReadyMs = 120000;
+ static const uint64_t kUploadAgainMs = 60000;
+@@ -157,7 +158,9 @@
+ 
+ // Builds the HTTP PUT .../mod/<fp>/info JSON manifest and computes block count.
+ std::string MakeUploadInfoJson(const UploadOfferMeta& meta, uint32_t& outParts);
+-// Encodes one upload block: [codec u8 (0 = stored raw)][bytes].
++uint64_t UploadRateBps(const char* kibPerSec);
++uint64_t UploadPauseMs(size_t bytes, uint64_t tookMs, uint64_t bytesPerSec);
++// Independent block. Codec 0 is stored, 1 is raw DEFLATE.
+ std::string EncodeUploadBlock(const uint8_t* pData, size_t len);
+ 
+ // --- Pure deterministic feed chunking & keyframe state machine.
+diff --git a/src/Platform/Networking/JKZone/test/jkzone_feed_test.cpp b/src/Platform/Networking/JKZone/test/jkzone_feed_test.cpp
+--- a/src/Platform/Networking/JKZone/test/jkzone_feed_test.cpp
++++ b/src/Platform/Networking/JKZone/test/jkzone_feed_test.cpp
+@@ -11,7 +11,7 @@
+ //       src/Platform/Networking/JKZone/test/jkzone_feed_test.cpp
+ //       src/Platform/Networking/JKZone/jkzone_feed.cpp
+ //       src/Platform/Networking/JKZone/jkzone_json.cpp
+-//       src/Platform/Networking/JKZone/jkzone_util.cpp
++//       src/Platform/Networking/JKZone/jkzone_util.cpp -lz
+ 
+ #include "../jkzone_feed.h"
+ #include "../jkzone_json.h"
+@@ -19,6 +19,7 @@
+ #include <stdint.h>
+ #include <stdio.h>
+ #include <string.h>
++#include <zlib.h>
+ 
+ #include <string>
+ #include <vector>
+@@ -419,6 +420,48 @@
+     CHECK(memcmp(blk.data() + 1, raw, sizeof(raw)) == 0, "encoded block payload mismatch");
+ }
+ 
++static void TestFeedTransfer()
++{
++    CHECK(UploadRateBps(nullptr) == kUploadRateBps, "default rate");
++    CHECK(UploadRateBps("2048") == 2097152, "configured rate");
++    CHECK(UploadRateBps("256") == 262144, "legacy rate");
++    for (const char* invalid : {"", "0", "12", "-1", "4097", "256x", "99999999999999999999999"})
++        CHECK(UploadRateBps(invalid) == kUploadRateBps, "invalid rate %s", invalid);
++    CHECK(UploadPauseMs(1048576, 20, 2097152) == 480, "fast path pacing");
++    CHECK(UploadPauseMs(1048576, 1200, 2097152) == 0, "slow link already paid for its bytes");
++    CHECK(UploadPauseMs(1024, 27000, 2097152) == 0, "never double-charge retries");
++    CHECK(UploadPauseMs(1024, 0, 0) == 1, "fallback rate");
++    CHECK(UploadPauseMs(1048576, 500, 2097152) == 0, "on budget");
++    CHECK(UploadPauseMs(200, 0, 2097152) == 1, "small compressed body");
++    for (size_t n : {size_t(673), size_t(kUploadBlockBytes)})
++    {
++        std::vector<uint8_t> in(n), result(n);
++        for (size_t i = 0; i < n; ++i)
++            in[i] = (uint8_t)(i % 31);
++        std::string block = EncodeUploadBlock(in.data(), n);
++        CHECK(block[0] == 1 && block.size() < n + 1, "compressed block %zu", n);
++        z_stream z{};
++        CHECK(inflateInit2(&z, -MAX_WBITS) == Z_OK, "inflate init");
++        z.next_in = reinterpret_cast<Bytef*>(&block[1]);
++        z.avail_in = (uInt)(block.size() - 1);
++        z.next_out = result.data();
++        z.avail_out = (uInt)n;
++        int rc = inflate(&z, Z_FINISH);
++        CHECK(rc == Z_STREAM_END && z.total_out == n && !z.avail_in && result == in, "deflate-raw round trip");
++        inflateEnd(&z);
++    }
++    std::vector<uint8_t> noise(kUploadBlockBytes);
++    uint32_t state = 123;
++    for (auto& byte : noise)
++    {
++        state = 1664525u * state + 1013904223u;
++        byte = (uint8_t)(state >> 24);
++    }
++    std::string block = EncodeUploadBlock(noise.data(), noise.size());
++    CHECK(block.size() == noise.size() + 1 && block[0] == 0 &&
++          !memcmp(block.data() + 1, noise.data(), noise.size()), "stored noise block");
++}
++
+ int main()
+ {
+     TestJkf1HeaderAndEnd();
+@@ -428,6 +471,7 @@
+     TestMotionFeedTail();
+     TestControlAndLobbyParsing();
+     TestUploadManifestAndBlock();
++    TestFeedTransfer();
+ 
+     printf("jkzone_feed_test: %d/%d checks passed\n", g_checks - g_failures, g_checks);
+     return g_failures ? 1 : 0;

@@ -1,0 +1,649 @@
+[
+  {
+    "episode": "JKM_MP",
+    "episode_sha": "92e3895aa5ae179861f8174dd23c03506acad270916c7f58b7b8f260d7a36bcd",
+    "map": "mdm14_throne",
+    "mode": "personalities",
+    "seconds": 34,
+    "sha256": "5cf48a3e57c3b24b5b8eb56748f8d17d8986644ab90f49c7a2ec07d6070572b6",
+    "rules": {
+      "Mano3sd.goo": "235eeeee2cb81a46ac2f4d910ce80b39eefdc9c61b88eb7d15afd710ed825a66",
+      "Mano3sk.goo": "f98589f73ba0328aaa7b8cb5d5ebf8d51738fd593da0a2dc81f0ef22917cb50b"
+    },
+    "seats": [
+      {
+        "slot": 0,
+        "label": "Mandalorian",
+        "log_sha256": "fd71882d1afcb846594b5fc567e39227033d3ee852c70e8f6c4f5622de4fc5ce",
+        "map_sha256": "f887410b8d85b94f1a4bfea362a22dd88f762f7e76a027afc46d60d489c7587c",
+        "initial_class": {
+          "event": "class",
+          "id": "2",
+          "role": "Mandalorian",
+          "weapon": "122",
+          "shields": "150",
+          "energy": "50",
+          "power": "0",
+          "darts": "30",
+          "seekers": "0",
+          "pellets": "15",
+          "bacta": "4",
+          "jet": "62",
+          "scanner": "64",
+          "dart": "68",
+          "teleporter": "-1",
+          "hook": "65"
+        },
+        "class_reports": 2,
+        "models": [
+          "bobafett.3do"
+        ],
+        "abilities": {
+          "personality": 2,
+          "rank": 7,
+          "defense": 3,
+          "jump": 0,
+          "seeing": 0,
+          "push": 3,
+          "throw": 0,
+          "heal": 0
+        },
+        "opening_stars": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          0
+        ],
+        "active_masks": {
+          "0x0": 87,
+          "0x20000": 2
+        },
+        "force_inputs": [
+          38
+        ],
+        "weapon_inputs": [
+          122,
+          133,
+          140
+        ],
+        "active_frames": 2395,
+        "frames_over_33ms": 6,
+        "frame_ns": 40060722267,
+        "live_samples": 182,
+        "moving_samples": 144,
+        "effects": [
+          {
+            "event": "ignite",
+            "t": "3.68",
+            "z": "-0.187",
+            "vz": "-0.02"
+          },
+          {
+            "event": "engaged",
+            "t": "3.77",
+            "z": "-0.072"
+          },
+          {
+            "event": "coast",
+            "t": "3.77",
+            "dz": "0.115",
+            "vz": "1.52"
+          },
+          {
+            "event": "off",
+            "t": "4.47",
+            "dz": "0.566",
+            "ground": "0"
+          },
+          {
+            "event": "scan",
+            "t": "16.817",
+            "on": "1"
+          },
+          {
+            "event": "dart-input",
+            "ammo": "30",
+            "after": "29"
+          },
+          {
+            "event": "scan",
+            "t": "27.050",
+            "on": "1"
+          },
+          {
+            "event": "cannon",
+            "t": "28.617",
+            "before": "50",
+            "after": "46"
+          },
+          {
+            "event": "scan",
+            "t": "31.950",
+            "on": "0"
+          },
+          {
+            "event": "scan",
+            "t": "33.217",
+            "on": "1"
+          },
+          {
+            "event": "scan",
+            "t": "41.234",
+            "on": "0"
+          },
+          {
+            "event": "scan",
+            "t": "43.483",
+            "on": "1"
+          }
+        ]
+      },
+      {
+        "slot": 1,
+        "label": "VanGuard",
+        "log_sha256": "5ab43649f4cbbd303f789d21b4156f40bcac2482a366424bdd57733ab7ab89c8",
+        "map_sha256": "f887410b8d85b94f1a4bfea362a22dd88f762f7e76a027afc46d60d489c7587c",
+        "initial_class": {
+          "event": "class",
+          "id": "4",
+          "role": "VanGuard",
+          "weapon": "132",
+          "shields": "200",
+          "energy": "300",
+          "power": "100",
+          "darts": "5",
+          "seekers": "0",
+          "pellets": "0",
+          "bacta": "5",
+          "jet": "-1",
+          "scanner": "-1",
+          "dart": "68",
+          "teleporter": "71",
+          "hook": "65"
+        },
+        "class_reports": 2,
+        "models": [
+          "vanguard.3do"
+        ],
+        "abilities": {
+          "personality": 4,
+          "rank": 7,
+          "defense": 4,
+          "jump": 0,
+          "seeing": 0,
+          "push": 0,
+          "throw": 0,
+          "heal": 0
+        },
+        "opening_stars": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "active_masks": {
+          "0x0": 73
+        },
+        "force_inputs": [],
+        "weapon_inputs": [
+          126,
+          132
+        ],
+        "active_frames": 2104,
+        "frames_over_33ms": 3,
+        "frame_ns": 35081785163,
+        "live_samples": 192,
+        "moving_samples": 118,
+        "effects": [
+          {
+            "event": "mark",
+            "t": "0.051"
+          },
+          {
+            "event": "locked",
+            "t": "0.317"
+          },
+          {
+            "event": "recall",
+            "t": "8.884",
+            "distance": "3.857",
+            "fall": "0"
+          },
+          {
+            "event": "recall-check",
+            "t": "8.901",
+            "distance": "0.001"
+          },
+          {
+            "event": "dart-input",
+            "ammo": "5",
+            "after": "4"
+          },
+          {
+            "event": "mark",
+            "t": "22.967"
+          },
+          {
+            "event": "locked",
+            "t": "23.217"
+          },
+          {
+            "event": "recall",
+            "t": "27.750",
+            "distance": "1.711",
+            "fall": "0"
+          },
+          {
+            "event": "recall-check",
+            "t": "27.767",
+            "distance": "0.000"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "episode": "JKM_MP",
+    "episode_sha": "92e3895aa5ae179861f8174dd23c03506acad270916c7f58b7b8f260d7a36bcd",
+    "map": "mdm14_throne",
+    "mode": "personalities",
+    "seconds": 34,
+    "sha256": "5cf48a3e57c3b24b5b8eb56748f8d17d8986644ab90f49c7a2ec07d6070572b6",
+    "rules": {
+      "Mano3sd.goo": "235eeeee2cb81a46ac2f4d910ce80b39eefdc9c61b88eb7d15afd710ed825a66",
+      "Mano3sk.goo": "f98589f73ba0328aaa7b8cb5d5ebf8d51738fd593da0a2dc81f0ef22917cb50b"
+    },
+    "seats": [
+      {
+        "slot": 0,
+        "label": "Alliance",
+        "log_sha256": "d12bac4b86e98472ac787cd294ecca5704893773cae4177b852c6a0f8389a982",
+        "map_sha256": "f887410b8d85b94f1a4bfea362a22dd88f762f7e76a027afc46d60d489c7587c",
+        "initial_class": {
+          "event": "class",
+          "id": "3",
+          "role": "Alliance",
+          "weapon": "123",
+          "shields": "100",
+          "energy": "300",
+          "power": "0",
+          "darts": "0",
+          "seekers": "6",
+          "pellets": "0",
+          "bacta": "4",
+          "jet": "-1",
+          "scanner": "-1",
+          "dart": "-1",
+          "teleporter": "-1",
+          "hook": "65"
+        },
+        "class_reports": 2,
+        "models": [
+          "kyst.3do"
+        ],
+        "abilities": {
+          "personality": 3,
+          "rank": 7,
+          "defense": 2,
+          "jump": 2,
+          "seeing": 4,
+          "push": 0,
+          "throw": 0,
+          "heal": 0
+        },
+        "opening_stars": [
+          2,
+          0,
+          4,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "active_masks": {
+          "0x0": 11,
+          "0x20": 71,
+          "0x21": 7
+        },
+        "force_inputs": [
+          21,
+          26
+        ],
+        "weapon_inputs": [
+          123,
+          133,
+          134,
+          138
+        ],
+        "active_frames": 2397,
+        "frames_over_33ms": 7,
+        "frame_ns": 40084210256,
+        "live_samples": 163,
+        "moving_samples": 113,
+        "effects": []
+      },
+      {
+        "slot": 1,
+        "label": "Jedi",
+        "log_sha256": "b28c2a8dfadaf11aa2b18d75fa6637e318196a28bd0dcaff51fc448bb1811f6f",
+        "map_sha256": "f887410b8d85b94f1a4bfea362a22dd88f762f7e76a027afc46d60d489c7587c",
+        "initial_class": {
+          "event": "class",
+          "id": "1",
+          "role": "Jedi",
+          "weapon": "131",
+          "shields": "150",
+          "energy": "200",
+          "power": "0",
+          "darts": "0",
+          "seekers": "0",
+          "pellets": "0",
+          "bacta": "0",
+          "jet": "-1",
+          "scanner": "-1",
+          "dart": "-1",
+          "teleporter": "-1",
+          "hook": "65"
+        },
+        "class_reports": 1,
+        "models": [
+          "kye6.3do"
+        ],
+        "abilities": {
+          "personality": 1,
+          "rank": 7,
+          "defense": 0,
+          "jump": 2,
+          "seeing": 0,
+          "push": 2,
+          "throw": 1,
+          "heal": 2
+        },
+        "opening_stars": [
+          2,
+          4,
+          0,
+          2,
+          2,
+          0,
+          0,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          2,
+          4
+        ],
+        "active_masks": {
+          "0x0": 1,
+          "0x2": 11,
+          "0x102": 45,
+          "0x40102": 2,
+          "0x100": 14
+        },
+        "force_inputs": [
+          22,
+          29,
+          39
+        ],
+        "weapon_inputs": [
+          123,
+          131,
+          134,
+          137
+        ],
+        "active_frames": 2096,
+        "frames_over_33ms": 5,
+        "frame_ns": 35068197806,
+        "live_samples": 175,
+        "moving_samples": 126,
+        "effects": []
+      }
+    ]
+  },
+  {
+    "episode": "JKM_MP",
+    "episode_sha": "92e3895aa5ae179861f8174dd23c03506acad270916c7f58b7b8f260d7a36bcd",
+    "map": "k5",
+    "mode": "personalities",
+    "seconds": 58,
+    "sha256": "5cf48a3e57c3b24b5b8eb56748f8d17d8986644ab90f49c7a2ec07d6070572b6",
+    "rules": {
+      "Mano3sd.goo": "235eeeee2cb81a46ac2f4d910ce80b39eefdc9c61b88eb7d15afd710ed825a66",
+      "Mano3sk.goo": "f98589f73ba0328aaa7b8cb5d5ebf8d51738fd593da0a2dc81f0ef22917cb50b"
+    },
+    "seats": [
+      {
+        "slot": 0,
+        "label": "Alliance",
+        "log_sha256": "403df082bc76f6fce0c0675b70d08b18decbe78cb6891c8da021e0d1f9d23fa2",
+        "map_sha256": "4df9eba77fb4baa7772446ce0a0dce71defcdefb60003a133ad350fb5ea628d7",
+        "initial_class": {
+          "event": "class",
+          "id": "3",
+          "role": "Alliance",
+          "weapon": "123",
+          "shields": "100",
+          "energy": "300",
+          "power": "0",
+          "darts": "0",
+          "seekers": "6",
+          "pellets": "0",
+          "bacta": "4",
+          "jet": "-1",
+          "scanner": "-1",
+          "dart": "-1",
+          "teleporter": "-1",
+          "hook": "65"
+        },
+        "class_reports": 2,
+        "models": [
+          "kyst.3do"
+        ],
+        "abilities": {
+          "personality": 3,
+          "rank": 7,
+          "defense": 2,
+          "jump": 2,
+          "seeing": 4,
+          "push": 0,
+          "throw": 0,
+          "heal": 0
+        },
+        "opening_stars": [
+          2,
+          0,
+          4,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "active_masks": {
+          "0x0": 65,
+          "0x20": 72
+        },
+        "force_inputs": [
+          26
+        ],
+        "weapon_inputs": [
+          126,
+          128,
+          134,
+          137,
+          138
+        ],
+        "active_frames": 4210,
+        "frames_over_33ms": 0,
+        "frame_ns": 70182840947,
+        "live_samples": 309,
+        "moving_samples": 297,
+        "effects": []
+      },
+      {
+        "slot": 1,
+        "label": "VanGuard",
+        "log_sha256": "44d83590fa0ab4bd2b9509aa36014feaa6a6cdad917c429beaeac2f83f761846",
+        "map_sha256": "4df9eba77fb4baa7772446ce0a0dce71defcdefb60003a133ad350fb5ea628d7",
+        "initial_class": {
+          "event": "class",
+          "id": "4",
+          "role": "VanGuard",
+          "weapon": "132",
+          "shields": "200",
+          "energy": "300",
+          "power": "100",
+          "darts": "5",
+          "seekers": "0",
+          "pellets": "0",
+          "bacta": "5",
+          "jet": "-1",
+          "scanner": "-1",
+          "dart": "68",
+          "teleporter": "71",
+          "hook": "65"
+        },
+        "class_reports": 1,
+        "models": [
+          "vanguard.3do"
+        ],
+        "abilities": {
+          "personality": 4,
+          "rank": 7,
+          "defense": 4,
+          "jump": 0,
+          "seeing": 0,
+          "push": 0,
+          "throw": 0,
+          "heal": 0
+        },
+        "opening_stars": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "active_masks": {
+          "0x0": 119
+        },
+        "force_inputs": [],
+        "weapon_inputs": [
+          126,
+          128,
+          132
+        ],
+        "active_frames": 3610,
+        "frames_over_33ms": 1,
+        "frame_ns": 60175945547,
+        "live_samples": 332,
+        "moving_samples": 270,
+        "effects": [
+          {
+            "event": "mark",
+            "t": "0.046"
+          },
+          {
+            "event": "locked",
+            "t": "0.312"
+          },
+          {
+            "event": "dart-input",
+            "ammo": "11",
+            "after": "10"
+          },
+          {
+            "event": "recall",
+            "t": "36.528",
+            "distance": "5.138",
+            "fall": "0"
+          },
+          {
+            "event": "recall-check",
+            "t": "36.545",
+            "distance": "0.015"
+          },
+          {
+            "event": "dart-input",
+            "ammo": "10",
+            "after": "9"
+          }
+        ]
+      }
+    ]
+  }
+]

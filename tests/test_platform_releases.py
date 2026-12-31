@@ -88,6 +88,17 @@ class PlatformArchiveTests(unittest.TestCase):
                                "--output-dir", str(self.directory / output)],
                               text=True, capture_output=True, timeout=30)
 
+    def test_jkzone_requires_executable_and_rtc_library(self):
+        zone = "bin/bots-linux-x86_64/jk-bot-jkzone"
+        channel = "bin/bots-linux-x86_64/libdatachannel.so"
+        self.payload[zone] = b"fixture headless engine"
+        self.assertIn("libdatachannel", self.build(self.updater()).stderr)
+        self.payload[channel] = b"fixture rtc library"
+        self.assertIn("Executable permission", self.build(self.updater()).stderr)
+        self.executable.add(zone)
+        result = self.build(self.updater())
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_all_archives_preserve_complete_payload_modes_and_checksums(self):
         source = self.updater()
         first = self.build(source)

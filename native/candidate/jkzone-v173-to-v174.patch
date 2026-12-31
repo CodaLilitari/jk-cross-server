@@ -1,0 +1,67 @@
+--- a/src/AI/jkBotSbx.inc
++++ b/src/AI/jkBotSbx.inc
+@@ -789,6 +789,21 @@
+         sithInventory_GetCurrentWeapon(self), Bot_SbxCurrentStance(self), enemy);
+ }
+ 
++/* Only extend the short-weapon matchups. Academy shares the single
++ * mesh, so require the animation set and the second hilt as well.
++ * Sariss uses the two-end guard but keeps the original footwork. */
++static int Bot_SbxPairedMatch(int weapon, int stance, int enemy, const SithThing *target,
++                              const char *pup, int guard)
++{
++    if (weapon != JKBSBX_WEAP_SITH || !(target->jkFlags & JKBSBX_FLAG_DUALSABERS))
++        return 0;
++    if (stance == JKBSBX_STANCE_BOC_DUAL)
++        return enemy == JKBSBX_WEAP_SINGLE && jkBotSbx_PupNameEq(pup, "ky_ja.pup") &&
++               Bot_SbxHasSecondHilt(target);
++    return stance == JKBSBX_STANCE_MAUL_STAFF && enemy == JKBSBX_WEAP_SITH &&
++           (jkBotSbx_PupNameEq(pup, "ky_ls.pup") || (guard && jkBotSbx_PupNameEq(pup, "ky_ls2.pup")));
++}
++
+ #ifdef JKM_SABER
+ /* Combat has line of sight. Estimate where the visible blade reaches us,
+  * since its tip can be well past the actual contact. Never change the
+@@ -818,7 +833,9 @@
+         multi = ((boc || kyle) && enemy == JKBSBX_WEAP_SITH &&
+                  jkBotSbx_PupNameEq(pup, "ky_ls.pup")) ||
+                 (kyle && enemy == JKBSBX_WEAP_SINGLE &&
+-                 jkBotSbx_PupNameEq(pup, "ky_bo.pup") && Bot_SbxHasSecondHilt(target));
++                 jkBotSbx_PupNameEq(pup, "ky_bo.pup") && Bot_SbxHasSecondHilt(target)) ||
++                (enemy != JKBSBX_WEAP_LONG &&
++                 Bot_SbxPairedMatch(weapon, stance, enemy, target, pup, 1));
+     }
+     if (!multi && !jkBotSbx_LongGuardEligible(weapon, stance, enemy, target->jkFlags)) return 0;
+ 
+@@ -1860,7 +1877,21 @@
+ static int Bot_SbxCircleLong(SithThing *self, SithThing *target)
+ {
+     if (!target || bot.targetSlot < 0 || bot.seenAt != bot.now ||
+-        !self->sector || !Bot_SbxVsLong(self, target) || sbx.holdingGripTarget ||
++        !self->sector) return 0;
++
++    /* Decide from the visible weapon once. Long always gets its full
++     * spacing policy. Only a confirmed short match may enter below 0.54. */
++    int enemy = Bot_SbxGuessEnemyWeapon(target);
++    int paired = enemy != JKBSBX_WEAP_LONG;
++    if (paired) {
++        if (!(target->jkFlags & JKBSBX_FLAG_DUALSABERS) ||
++            Bot_Horizontal(Bot_Sub(target->position, self->position)) >= 0.54f ||
++            !Bot_SbxPairedMatch(sithInventory_GetCurrentWeapon(self), Bot_SbxCurrentStance(self),
++                                enemy, target, Bot_SbxPuppetName(target), 0)) return 0;
++    } else if (!jkBotSbx_LongMatch(sithInventory_GetCurrentWeapon(self),
++                                     Bot_SbxCurrentStance(self), enemy)) return 0;
++
++    if (sbx.holdingGripTarget ||
+         bot.routeAim || bot.followingRoute || bot.keys[INPUT_FUNC_JUMP] ||
+         bot.keys[INPUT_FUNC_DUCK] || bot.nextRecovery > 0 || nav.seekingSurface ||
+         nav.combatJumpUntil > bot.now || Bot_ObjectiveUrgent(self) || Bot_NavigationWaiting(self) ||
+@@ -1913,7 +1944,7 @@
+             sbx.lastKnockbackUntil = bot.now + 0.85f;
+             sbx.teleHookKicks++;
+             fprintf(stderr, "BOT_SBX_HKICK name=%s reason=%d dist=%.2f hp=%.0f\n",
+-                    bot.name, 7, (double)Bot_Distance(self->position, target->position),
++                    bot.name, paired ? 8 : 7, (double)Bot_Distance(self->position, target->position),
+                     (double)target->actorParams.health);
+             fflush(stderr);
+             return 1;

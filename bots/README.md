@@ -8,8 +8,8 @@ players use their existing clients; the bots consume ordinary player slots.
 
 This extension adds managed rosters, live combat rules, legal Force character
 builds, weapon and pickup decisions, and stock CTF objectives. The packaged
-client is `bin/bots-linux-x86_64/jk-bot-competitive`, currently Candidate v170;
-its [build receipt](../native/v170-stock-build.json) names the patch and the
+client is `bin/bots-linux-x86_64/jk-bot-competitive`, currently Candidate v171;
+its [build receipt](../native/v171-stock-build.json) names the patch and the
 executable. The same controller runs in the [JKWeb engine](../web_bots/README.md)
 and in the native `-headless` [JKZone launcher](#native-headless-jkzone-launcher-botsjkzone)
 (`python3 -m bots.jkzone`).
@@ -28,6 +28,19 @@ build, checks, and outstanding limits. The earlier rank-zero reconstruction and
 its mixed-client results remain in the
 [historical prototype report](../docs/BOTS_PROTOTYPE.md); those results apply to
 that earlier executable.
+
+## Bot difficulty
+
+The native GNS, headless JKZone and JKWeb launchers set combat difficulty
+by profile. Every bot defaults to **Elite** (`JK_BOT_ELITE=1`), the highest
+setting, except **Scout Trooper** (`scout_trooper`, shown as `Bot_ScoutTrp`).
+He uses **Standard** (`JK_BOT_ELITE=0`) to keep his sniping in check.
+Cyborg Scout and other bots assigned the MotS Scout class stay on Elite.
+
+All bots default to the `competitive` Force build, including Scout Trooper.
+Changing Force rank or build leaves combat difficulty unchanged.
+The [MotS Scope Rifle rules](../docs/CANDIDATES_V169_V170.md#changes-by-milestone)
+still require all bots to steady their footing and aim before firing.
 
 ## Start bots from the server control panel
 
@@ -187,9 +200,10 @@ four stars in Jump, Speed, Seeing and Pull. Dark adds Grip and Destruction.
 Light adds Absorb and Healing. At lower ranks the planner adds one star per
 eligible power in that order, repeating until the budget is spent.
 
-Custom profiles can still select `balanced` (also the default when
-`force_style` is omitted) or `master`. Balanced distributes stars among
-neutral and accessible side powers. At rank 8 a master build puts four stars
+Custom profiles default to `competitive` when `force_style` is omitted.
+Set it to `balanced` or `master` to change how stars are spent.
+Balanced distributes stars among neutral and accessible side powers.
+At rank 8 a master build puts four stars
 in each side power and leaves eight stars unspent, allowing the stock game to
 derive Protection or Deadly Sight. A master uses the balanced allocation at
 lower ranks.
@@ -380,12 +394,26 @@ run that ends before all bots join also returns failure.
 ## Native headless JKZone launcher (`bots.jkzone`)
 
 `python3 -m bots.jkzone` hosts or joins JediKnight.Zone (or private WSRelay)
-rooms directly with native `-headless` `OpenJKDF2-MotS-Fixes` bot processes
-built from `native/candidate/bot-jkzone-mots-fixes-v170.patch` (see
-[Native headless JKZone build](../native/README.md#native-headless-jkzone-build-openjkdf2-mots-fixes)).
+rooms directly with native `-headless` [OpenJedaii](https://github.com/CodaLilitari/OpenJedaii) bot processes
+from the bundled Linux x86-64 `jk-bot-jkzone` executable. The [v180 receipt](../native/jkzone-openjedaii-v180-build.json) names its base and patch. See the
+[native build guide](../native/README.md#native-headless-jkzone-build-openjedaii) for building, verification and relinking.
 It requires no Chromium, Xvfb, or GPU, uses `libdatachannel` direct WebRTC links
 by default (`--direct` / `--no-direct`), and reads/writes `navigation_memory.py`
 directly on local disk (`--nav-memory` / `--no-nav-memory`).
+
+**Spectator downloads.** When a spectator requests a custom map or mod, the
+bundled Linux host sends it over up to two HTTP connections. They share a
+single upload budget of 1,024 KiB/s of encoded data by default. The host
+uses level 6 raw DEFLATE when it makes a block smaller. If the feed is busy,
+the host slows down and sends the remaining blocks one at a time. After
+a connection failure, it retries the affected block on a fresh connection.
+
+Set
+`OPENJKDF2_JKZONE_FEED_KIBPS=2048` before starting the host to allow up to
+2,048 KiB/s. Use an integer from 128 to 4096. Invalid values select the
+default. Reduce the budget on a narrow uplink if latency increases. This
+setting affects the host's uploads to the spectator feed. Players joining a
+room use a separate transfer path with direct links and relay fallback.
 
 Two subcommands are provided: `host` (1 host bot plus 0 or more joining bots)
 and `join` (1 or more joining bots entering an existing room by `--room-id` or
@@ -430,12 +458,27 @@ Key options:
 - Host room controls: `--room-name`, `--max-players`, `--episode`, `--map`,
   `--playlist`, `--cycle-maps`, `--score-limit`, `--time-limit`,
   `--hit-rules {classic,hit-what-you-see}`, `--hit-reach`, `--tick-rate`,
-  `--password`, and `--public-room`.
+  `--password`, and `--public-room`. Hosting on JediKnight.Zone needs
+  `--public-room` however its address is written.
 - Lifecycle and diagnostics: `--seconds` (`0` runs until `SIGINT`/`SIGTERM`),
   `--join-timeout`, `--stagger`, `--stats-interval` (periodic `/proc` RSS and
   CPU sampling), and `--keep-staged`.
 
-In the 60 Hz headless benchmark recorded in
+For [ManoWar 2 and 3](../docs/CANDIDATE_V178.md), select the mod with
+`--gameplay-mod manowar2` or `--gameplay-mod manowar3` and pass its extracted
+rules directory with `--mod-dir`. Both support `--mode dm`, `tdm` and `ctf`.
+ManoWar 3 also accepts `ktfy` and `ktfy-friendly`. Add `--wait-for-roster`
+to start the match timer once the requested bots have joined. The
+[v175 pacing checks](../docs/CANDIDATE_V175.md) describe an earlier client.
+
+With the ManoWar 2 rules on Jedi Knight, bots
+[travel by jetpack](../docs/CANDIDATE_V179.md#jet-travel) between places that
+no walking route joins. `ADJOIN_MW_GROUND=1` in the launcher's environment
+turns that off. `ADJOIN_FLY_TRACE=1` and `ADJOIN_PEER_TRACE=1` add
+[diagnostic lines](../docs/CANDIDATE_V179.md#switches-for-tests) to each
+bot's log.
+
+In the earlier 60 Hz headless benchmark recorded in
 [`native/jkzone-mots-fixes-v170-build.json`](../native/jkzone-mots-fixes-v170-build.json),
 four native headless bots on `jk1mpdem:m4.jkl` used `26.7%` total CPU and
 `1079.7 MiB` mean RSS across four processes at steady `0.017 s` frame cadence

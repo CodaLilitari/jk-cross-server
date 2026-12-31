@@ -1,0 +1,143 @@
+[
+  {
+    "map": "mdm14_throne",
+    "role": "Mandalorian",
+    "slot": 0,
+    "body": [
+      "bobafett.3do"
+    ],
+    "force_bins_active": [
+      38
+    ],
+    "trigger_weapons": [
+      122,
+      133,
+      140
+    ],
+    "observations": {
+      "ignite": 1,
+      "engaged": 1,
+      "coast": 1,
+      "off": 1,
+      "scan": 6,
+      "dart-one-charge": 1,
+      "dart-input": 1,
+      "cannon": 1
+    },
+    "fps": 59.784,
+    "over33": 6
+  },
+  {
+    "map": "mdm14_throne",
+    "role": "VanGuard",
+    "slot": 1,
+    "body": [
+      "vanguard.3do"
+    ],
+    "force_bins_active": [],
+    "trigger_weapons": [
+      126,
+      132
+    ],
+    "observations": {
+      "mark": 2,
+      "locked": 2,
+      "recall": 2,
+      "return-near-marker": 2,
+      "recall-check": 2,
+      "dart-one-charge": 1,
+      "dart-input": 1
+    },
+    "fps": 59.974,
+    "over33": 3
+  },
+  {
+    "map": "mdm14_throne",
+    "role": "Alliance",
+    "slot": 0,
+    "body": [
+      "kyst.3do"
+    ],
+    "force_bins_active": [
+      21,
+      26
+    ],
+    "trigger_weapons": [
+      123,
+      133,
+      134,
+      138
+    ],
+    "observations": {},
+    "fps": 59.799,
+    "over33": 7
+  },
+  {
+    "map": "mdm14_throne",
+    "role": "Jedi",
+    "slot": 1,
+    "body": [
+      "kye6.3do"
+    ],
+    "force_bins_active": [
+      22,
+      29,
+      39
+    ],
+    "trigger_weapons": [
+      123,
+      131,
+      134,
+      137
+    ],
+    "observations": {},
+    "fps": 59.769,
+    "over33": 5
+  },
+  {
+    "map": "k5",
+    "role": "Alliance",
+    "slot": 0,
+    "body": [
+      "kyst.3do"
+    ],
+    "force_bins_active": [
+      26
+    ],
+    "trigger_weapons": [
+      126,
+      128,
+      134,
+      137,
+      138
+    ],
+    "observations": {},
+    "fps": 59.986,
+    "over33": 0
+  },
+  {
+    "map": "k5",
+    "role": "VanGuard",
+    "slot": 1,
+    "body": [
+      "vanguard.3do"
+    ],
+    "force_bins_active": [],
+    "trigger_weapons": [
+      126,
+      128,
+      132
+    ],
+    "observations": {
+      "mark": 1,
+      "locked": 1,
+      "dart-one-charge": 2,
+      "dart-input": 2,
+      "recall": 1,
+      "return-near-marker": 1,
+      "recall-check": 1
+    },
+    "fps": 59.991,
+    "over33": 1
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "about": "Files changed after a candidate's evidence was recorded. Its receipt keeps the original hash. The v177, v178 and v179 checks compare these files with release-manifest.json only.",
+  "files": {
+    "NOTICE.md": "Names the v180 client",
+    "bin/bots-linux-x86_64/jk-bot-jkzone": "The v180 client",
+    "bots/README.md": "Public lobby addresses and the v180 client",
+    "bots/jkzone.py": "Public lobby check and process statistics on Windows",
+    "bots/run.py": "Stopping a bot on Windows",
+    "native/README.md": "Building the v180 client",
+    "native/jkzone-relink-linux-x86_64.tar.gz": "The relink kit of the v180 client",
+    "qa/arena-v177/verify.py": "Reads this list",
+    "qa/arena-v178/verify.py": "Reads this list",
+    "qa/arena-v179/verify.py": "Reads this list",
+    "tests/test_native_jkzone_launcher.py": "Tests for the launcher changes"
+  }
+}

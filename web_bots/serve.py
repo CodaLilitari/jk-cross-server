@@ -27,7 +27,8 @@ import time
 from bots.navigation_memory import NavigationMemory, memory_root, parse_observation, web_navigation_rules
 from aiohttp import ClientSession, ClientTimeout, WSMsgType, web
 from bots.run import load_profiles
-from bots.settings import GAMES, assign_personalities, personality_index, resolve_mots_skin
+from bots.settings import (DEFAULT_FORCE_STYLE, GAMES, assign_personalities, default_elite,
+                           personality_index, resolve_mots_skin)
 from bots.companion import ACK, HEADER, KINDS, LILY_COMMANDS, LILY_EVENTS, UINT_MAX, Hub, create_private_directory
 from web_bots.mods import ModMount, parse_mod_gobs, resolve_mod_mount
 
@@ -888,7 +889,8 @@ class Host:
                 **({"ADJOIN_TACTICS_MODEL":self.tactics_memfs,
                     "ADJOIN_TACTICS_MODEL_SHA256":self.tactics_model[1]} if self.tactics_model else {}),
                 "JK_BOT_TRACE_FORCE":"1" if os.environ.get("JK_BOT_TRACE_FORCE")=="1" else "0",
-                "JK_BOT_FORCE_SIDE":side,"JK_BOT_FORCE_STYLE":"competitive","JK_BOT_WEB_THIRD_PERSON":"1" if ident=="lily" else "0"}})
+                "JK_BOT_ELITE":"1" if default_elite(ident) else "0",
+                "JK_BOT_FORCE_SIDE":side,"JK_BOT_FORCE_STYLE":DEFAULT_FORCE_STYLE,"JK_BOT_WEB_THIRD_PERSON":"1" if ident=="lily" else "0"}})
         response.set_cookie("jkrelay_"+ident,seat["cookie"],httponly=True,samesite="Strict",path="/relay")
         return response
 

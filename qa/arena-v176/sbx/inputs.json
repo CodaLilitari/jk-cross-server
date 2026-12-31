@@ -1,0 +1,32 @@
+{
+  "hash_algorithm": "SHA-256",
+  "tables": {
+    "circle": "fe2b33bc365e3a2e16f9443cc75a627684a1718988432fae5a9e5fcdc160fcbc",
+    "confirm": "726285e4b7e69c71e09656275818870e067e43b4bb6eaca3064c1b1f2904b685"
+  },
+  "hook_aim": "unchanged",
+  "staff_spacing_sources": [
+    "8498e5d5ae5ecda04a598c6982338d4e06763cb67d6cc0ab76af7323ea8fbd29",
+    "6e13620a05a7bad8d32a5ed17a094c2b6761f9eefbce639728bed53674642769"
+  ],
+  "all_rows": "af409afc0597eae81ffd7ba3fa9bd9fb151cb57de66e7dd277d2aea7bdfc0e54",
+  "summaries": "c6ba56883bce49990928957a0e1f4e0de49e6f1e88330f37f80f8ca765f0200b",
+  "private_paired_runners": {
+    "circle": {
+      "Lilitari private paired runner": "3ecffe4c5f052018feca3b0e55016a7f84e1842c25f613107fd2fcde7c9b49c7",
+      "v175 Jan": "140830f65117d2b885471e0f1532fe8eefd57ff19a7193ab466617833531a4cd"
+    },
+    "confirm": {
+      "Lilitari private paired runner": "09c507aec4a3d4e86f2dc18c22a0f669153416715b401bf5eebad75c5c04f535",
+      "v175 Jan": "140830f65117d2b885471e0f1532fe8eefd57ff19a7193ab466617833531a4cd"
+    }
+  },
+  "retry": {
+    "batch": "guard",
+    "pair": 5,
+    "seed": 10225335,
+    "reason": "peer timeout before first completed arm",
+    "attempts": 2,
+    "retry_workers": 1
+  }
+}

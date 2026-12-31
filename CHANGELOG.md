@@ -1,5 +1,46 @@
 # Changes
 
+## Unreleased
+
+### Adjoin Arena's bots, up to Candidate v180
+
+- Merge Adjoin Arena's bot work since `07f5186` with its history. Cross Server keeps its own version number, updater feed, names and optional browser client. [Handoff note](docs/HANDOFF_2026-12-31.md)
+- Include the Linux client for JK Zone bots. Until now it had to be built from the fork by hand. The Docker image marks it executable.
+
+- Build the Linux JKZone bot on current OpenJedaii, the fork formerly called OpenJKDF2-MotS-Fixes. [v180](docs/CANDIDATE_V180.md) follows its `main` as of 30 December 2026, 118 commits after v179's base, and plays with v179's controller. Bots get the fork's fixes since then, among them saber hits that no longer pass through a target on a quick cut. They still share rooms with v179 bots and OpenJedaii players.
+
+- Replace the client's base commit and twelve patches with [one patch](native/candidate/bot-openjedaii-v180.patch) and [one build command](native/README.md#native-headless-jkzone-build-openjedaii).
+
+- Ask for `--public-room` however the JediKnight.Zone address is written. A trailing slash, capitals or an explicit port used to skip the native launcher's question. The launcher also no longer needs `os.sysconf` or process groups, so it can drive a Windows build of the bot engine. No Windows engine ships here yet. Both Windows fixes come from the community JKZone Bot Launcher.
+
+- Update the Linux JKZone bot to [v179](docs/CANDIDATE_V179.md). With the ManoWar 2 rules on Jedi Knight, bots now cross large maps by jetpack to reach each other. They plan around walls, open doors and hatches on the way, and land before the fuel runs out. On Purgatory four bots now score about six kills a minute instead of one every two minutes.
+
+- Native JKZone bots keep hunting opponents who have [respawned](docs/CANDIDATE_V179.md#opponents-after-a-respawn), and never spring a trap on a teammate who has. In CTF they [leave their own flag](docs/CANDIDATE_V179.md#ctf) unless an opponent is closer to it than to the other base.
+
+- Keep the native JKZone spectator feed tied to the current room. Reconnecting spectators can request the same map or mod while an old upload winds down. Verbose logs now omit incoming lobby command arguments to protect seat keys and feed tokens.
+
+- Teach the native JKZone bots to leave the graves and pool on supported versions of SM Sith Lord’s Purgatory. The [v178 controller update](docs/CANDIDATE_V178.md#purgatory-and-manowar-combat) also improves jetpack steering, weapon selection and targeting in ManoWar.
+
+- Speed up the native JKZone host’s spectator map and mod uploads with per-block lossless compression and up to two connections sharing one [configurable upload rate](bots/README.md#native-headless-jkzone-launcher-botsjkzone).
+
+- Update the Linux JKZone bot to [v178](docs/CANDIDATE_V178.md). ManoWar 2 and 3 get fuel-aware jetpack controls, team deathmatch and objective mode checks. ManoWar 3 also supports friendly hunters and short zero-gravity bursts. The host checks the selected maps against the rules before starting a room.
+
+- Default native and JKWeb bots to [Elite difficulty](bots/README.md#bot-difficulty). Scout Trooper alone uses Standard to limit his sniping. Custom profiles that omit `force_style` now get `competitive`.
+
+- Native Linux JKZone v174 improves Maul staff defense against Maul and Sariss, and Boc duals against Academy duals. Long sabers keep the v173 spacing and guard. A private [paired training runner and results](docs/CANDIDATE_V174.md) compare controllers from the same start.
+
+- Native Linux JKZone v173 improves short-range SBX combat for Boc duals and the Maul staff against long sabers. Both can step inside for a standing hook kick. The guard also tracks both ends of selected opposing weapons. See [the matchup results](docs/CANDIDATE_V173.md).
+
+- Native Linux JKZone v172 improves Boc dual and Maul staff guards against a long saber. It circles at Grip range on safe ground and saves Force for Grip. See [the tests and limits](docs/CANDIDATE_V172.md).
+- Add controlled SBX exchange drills and paired scoring tools to the native engine patch. The practice overlay stays separate from the packaged client.
+
+### Candidate v171 (Adjoin Arena 0.8.0, 19 December 2026)
+
+- Ship the Linux x86-64 native JKZone bot and its relay/direct dependencies alongside the updated stock GNS and JKWeb bots. The JKZone patch follows OpenJKDF2-MotS-Fixes main at 12d43b06.
+- Refresh headless saber collision poses, respect weapon cooldowns and improve Jan’s patrol recovery, staff attacks, short reverse attacks and Grip spacing.
+- Equip T800 with two red Boc sabers in dual-capable SBX, retaining the single fallback. Preserve Academy flurry timing and explicit loadouts.
+- Add private accelerated training and a roster verification pass to the JKZone source patch. See [Candidate v171](docs/CANDIDATE_V171.md) for the measured effects and remaining problems.
+
 ## 0.5.0-dev (2026-12-16) — Adjoin Arena's bots and native JK Zone bots on OpenJKDF2-MotS-Fixes
 
 ### What this update brings to JK Cross Server

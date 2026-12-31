@@ -1,0 +1,91 @@
+--- a/src/AI/jkBotSbx.inc
++++ b/src/AI/jkBotSbx.inc
+@@ -789,6 +789,20 @@
+         sithInventory_GetCurrentWeapon(self), Bot_SbxCurrentStance(self), enemy);
+ }
+ 
++/* Academy shares meshes with single blades. Require its puppet and a
++ * second hilt. Staff puppets have two ends but only one hilt. */
++static int Bot_SbxPairedMatch(int weapon, int stance, int enemy, const SithThing *target, int guard)
++{
++    if (weapon != JKBSBX_WEAP_SITH || enemy == JKBSBX_WEAP_LONG ||
++        !(target->jkFlags & JKBSBX_FLAG_DUALSABERS)) return 0;
++    const char *pup = Bot_SbxPuppetName(target);
++    if (stance == JKBSBX_STANCE_BOC_DUAL)
++        return enemy == JKBSBX_WEAP_SINGLE && jkBotSbx_PupNameEq(pup, "ky_ja.pup") &&
++               Bot_SbxHasSecondHilt(target);
++    return stance == JKBSBX_STANCE_MAUL_STAFF && enemy == JKBSBX_WEAP_SITH &&
++           (jkBotSbx_PupNameEq(pup, "ky_ls.pup") || (guard && jkBotSbx_PupNameEq(pup, "ky_ls2.pup")));
++}
++
+ #ifdef JKM_SABER
+ /* Combat has line of sight. Estimate where the visible blade reaches us,
+  * since its tip can be well past the actual contact. Never change the
+@@ -815,7 +829,8 @@
+         int boc = weapon == JKBSBX_WEAP_SITH && stance == JKBSBX_STANCE_BOC_DUAL;
+         int kyle = weapon == JKBSBX_WEAP_LONG && stance == JKBSBX_LONG_KYLE;
+         const char *pup = Bot_SbxPuppetName(target);
+-        multi = ((boc || kyle) && enemy == JKBSBX_WEAP_SITH &&
++        multi = Bot_SbxPairedMatch(weapon, stance, enemy, target, 1) ||
++                ((boc || kyle) && enemy == JKBSBX_WEAP_SITH &&
+                  jkBotSbx_PupNameEq(pup, "ky_ls.pup")) ||
+                 (kyle && enemy == JKBSBX_WEAP_SINGLE &&
+                  jkBotSbx_PupNameEq(pup, "ky_bo.pup") && Bot_SbxHasSecondHilt(target));
+@@ -1855,12 +1870,12 @@
+     return 1;
+ }
+ 
+-/* Work around a long blade at Grip range. Approach when it withdraws.
++/* Circle Long at Grip range or step inside a matched short blade.
+  * Preserve action locks, pursuit routes, emergency movement and grips. */
+ static int Bot_SbxCircleLong(SithThing *self, SithThing *target)
+ {
+     if (!target || bot.targetSlot < 0 || bot.seenAt != bot.now ||
+-        !self->sector || !Bot_SbxVsLong(self, target) || sbx.holdingGripTarget ||
++        !self->sector || sbx.holdingGripTarget ||
+         bot.routeAim || bot.followingRoute || bot.keys[INPUT_FUNC_JUMP] ||
+         bot.keys[INPUT_FUNC_DUCK] || bot.nextRecovery > 0 || nav.seekingSurface ||
+         nav.combatJumpUntil > bot.now || Bot_ObjectiveUrgent(self) || Bot_NavigationWaiting(self) ||
+@@ -1869,20 +1884,27 @@
+         return 0;
+ 
+     rdVector3 delta = Bot_Sub(target->position, self->position);
++    flex_t distance = Bot_Horizontal(delta);
++    int paired = !Bot_SbxVsLong(self, target);
++    if (paired) {
++        /* Keep normal pursuit against the shorter blades. Against Sariss,
++         * use the expanded guard but retain the original footwork. */
++        if (distance >= 0.54f || !(target->jkFlags & JKBSBX_FLAG_DUALSABERS)) return 0;
++        int enemy = Bot_SbxGuessEnemyWeapon(target);
++        if (!Bot_SbxPairedMatch(sithInventory_GetCurrentWeapon(self),
++                                Bot_SbxCurrentStance(self), enemy, target, 0)) return 0;
++    }
+     flex_t step;
+-    if (!jkBotSbx_LongSpacing(Bot_Horizontal(delta), delta.z, Bot_Dot(delta,self->orient.lvec), &step) ||
++    if (!jkBotSbx_LongSpacing(distance, delta.z, Bot_Dot(delta,self->orient.lvec), &step) ||
+         Bot_NearLethalDrop(self,self->position,self->sector,0.38f)) return 0;
+ 
+-    /* Project the separation at the next Grip targeting pulse. The
+-       spacing check above excludes overlaps, poor footing and bad angles.
+-       Keep the first retreat nearly straight to hold the lock. */
+-    flex_t distance = Bot_Horizontal(delta);
++    /* Project horizontal separation at the next Grip targeting pulse. */
+     rdVector3 relative = Bot_Sub(self->physicsParams.vel, target->physicsParams.vel);
+     flex_t approach = (relative.x * delta.x + relative.y * delta.y) / distance;
+     flex_t projected = distance - 0.10f * Bot_Clamp(approach, -1.5f, 1.5f);
+     step = projected < 0.83f ? -1.0f : (projected > 0.90f ? 1.0f : 0.0f);
+     flex_t slide = step < 0.0f ? 0.08f : 0.56f;
+-    /* When the long blade has already crossed the retreat line, step
++    /* When the blade has already crossed the retreat line, step
+        inside its reach instead of staying in front of the point. Use
+        the normal hook key only when the target is close and not leaving. */
+     if (distance < 0.54f) {
+@@ -1913,7 +1935,7 @@
+             sbx.lastKnockbackUntil = bot.now + 0.85f;
+             sbx.teleHookKicks++;
+             fprintf(stderr, "BOT_SBX_HKICK name=%s reason=%d dist=%.2f hp=%.0f\n",
+-                    bot.name, 7, (double)Bot_Distance(self->position, target->position),
++                    bot.name, paired ? 8 : 7, (double)Bot_Distance(self->position, target->position),
+                     (double)target->actorParams.health);
+             fflush(stderr);
+             return 1;

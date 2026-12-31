@@ -1,0 +1,1201 @@
+diff --git a/src/AI/jkBot.c b/src/AI/jkBot.c
+--- a/src/AI/jkBot.c
++++ b/src/AI/jkBot.c
+@@ -334,8 +334,14 @@
+     if (BT(CONFINE_SECONDS)>0 && node->avoidUntil>until) return;
+     node->avoidUntil=until;
+ }
++static int botPurgatory;
+ static int Bot_SectorSafe(SithSector *s)
+ {
++    /* Purgatory's damage sectors exceed the SBX low-sector table.
++       598 rolls a random lethal exit. 157-158 is an empty ornamental pool.
++       Keep out of both when routing. A forced landing has its own exit. */
++    if (botPurgatory && s && (s->id==472 || s->id==818 || s->id==1103 ||
++        s->id==598 || s->id==157 || s->id==158)) return 0;
+     return s && !(s->flags&(SITH_SECTOR_FALLDEATH|SITH_SECTOR_NOACTORENTER))
+ #ifdef JKBOT_SBX_ACTIVE
+         && !Bot_SbxSectorHazard(s)
+@@ -2481,7 +2487,8 @@
+ {
+     if (!Bot_IsExplosiveWeapon(weapon) || weapon==JKBM_SEEKER) return 0;
+     if (!Bot_HasWeapon(self,weapon)) return 0;
+-    SithThing *proj=sithTemplate_GetTemplate(Bot_IsConcussionWeapon(weapon) ? "+concbullet" : "+raildet");
++    int cannon=weapon==SITHBIN_RAIL_DETONATOR && Bot_ManowarCannon();
++    SithThing *proj=sithTemplate_GetTemplate(cannon || Bot_IsConcussionWeapon(weapon) ? "+concbullet" : "+raildet");
+     if (!proj) {
+         if (!Main_bMotsCompat) return 0;
+         *blastOut=Bot_IsConcussionWeapon(weapon) ? 0.80f : 0.50f;
+@@ -2497,7 +2504,7 @@
+     if (!(blast>0.05f) || !isfinite(blast)) return 0;
+     *blastOut=blast;
+     *radiusOut=proj->moveSize;
+-    *muzzleRightOut=Bot_IsConcussionWeapon(weapon) ? 0.0200f : 0.0214f;
++    *muzzleRightOut=cannon ? 0.0135f : Bot_IsConcussionWeapon(weapon) ? 0.0200f : 0.0214f;
+     return 1;
+ }
+ 
+@@ -2597,7 +2604,7 @@
+    doorway/wall/floor behind us when retreating or pursued out of LOS (<3.5u). */
+ static int Bot_TryRailSticky(SithThing *self)
+ {
+-    if (!bot.elite || bot.sabersOnly || bot.routeAim || bot.now<bot.nextRailSticky) return 0;
++    if (Bot_ManowarCannon() || !bot.elite || bot.sabersOnly || bot.routeAim || bot.now<bot.nextRailSticky) return 0;
+     if (Main_bMotsCompat && sithInventory_IsInventoryActivated(self,SITHBIN_F_SPEED)) return 0;
+     int railBin=Main_bMotsCompat ? JKBM_RAIL : SITHBIN_RAIL_DETONATOR;
+     if (sithInventory_GetCurrentWeapon(self)!=railBin ||
+@@ -3571,7 +3578,13 @@
+ #ifdef JKBOT_SBX_ACTIVE
+     if (Bot_SbxActive()) isSaber=jkBotSbx_IsSaberWeapon(weapon);
+ #endif
+-    int melee=Bot_IsMeleeWeapon(weapon) || isSaber;
++    int shatter=0;
++#ifdef JKBOT_MOTS_ACTIVE
++    shatter=Main_bMotsCompat && weapon==JKBM_CARBONITE && !urgent && !carrying &&
++        distance<=1.04f && fabsf(d.z)<0.23f && Bot_ManowarDuel() &&
++        Bot_MotsTargetFrozen(target);
++#endif
++    int melee=Bot_IsMeleeWeapon(weapon) || isSaber || shatter;
+     bot.saberWantThrust=0;
+     BotGunShot shot=Bot_ChooseGunShot(self,target,weapon);
+     int hgAnchor=!urgent && !carrying && Bot_HighGroundAnchorActive(self,target,weapon,distance,&shot);
+@@ -3751,7 +3764,7 @@
+         if (routed) red.decision.owner=Red_RouteItem()==red.decision.item && bot.followingRoute ? "supply" : "route-other";
+         red.decision.fwd=bot.axes[INPUT_FUNC_FORWARD]; red.decision.slide=bot.axes[INPUT_FUNC_SLIDE];
+     }
+-    Bot_TryCombatJump(self,target);
++    if (!shatter) Bot_TryCombatJump(self,target);
+     /* Clear the counterattack during recovery. Only try this on dry,
+        open ground with no route or objective depending on our footing. */
+     if (isSaber && Bot_StockSaberDuel() && !urgent && !routed &&
+@@ -4081,6 +4094,7 @@
+             if (flankSide!=0) lateral=0.85f*(flex_t)flankSide;
+         }
+ #endif
++        if (shatter) { forward=1.0f; lateral=0.0f; }
+         rdVector3 move={0,0,0};
+         flex_t saberClose=(RedV2_HeadLoaded(1) && melee) ? (redV2.acts[1] ? 0.13f : 0.24f) : 0.16f;
+ #ifdef JKBOT_SBX_ACTIVE
+@@ -4103,7 +4117,7 @@
+             }
+             bot.moveRun=bot.moveBoost=0;
+         } else {
+-            if (melee && distance<saberClose) move=(rdVector3){0,0,0};
++            if (melee && distance<(shatter ? 0.17f : saberClose)) move=(rdVector3){0,0,0};
+             else Bot_ClampCombatMoveAgainstCliff(self,d,forward,lateral,&move);
+             /* A fight is where speed matters most; the corridor check still decides. */
+             bot.moveRun=bot.moveBoost=1;
+@@ -5006,6 +5020,7 @@
+ #include "AI/jkBotTraps.inc"
+ #include "AI/jkBotNinja.inc"
+ #include "AI/jkBotManowar.inc"
++#include "AI/jkBotPurgatory.inc"
+ 
+ int jkBot_IsEnabled(void) { return bot.enabled; }
+ 
+@@ -5232,6 +5247,7 @@
+         nav.combatJumpUntil=nav.nextCombatJump=0; nav.combatJumpAirborne=0;
+         memset(bot.crossings,0,sizeof(bot.crossings)); bot.entryFrom=bot.entryTo=bot.airReturn=0; bot.crossing=0;
+         memset(&traps,0,sizeof(traps));
++        Bot_PurgatoryInit();
+         Bot_MotsResetState();
+ #ifdef JKBOT_SBX_ACTIVE
+         Bot_SbxOnNewWorld();
+@@ -5319,7 +5335,12 @@
+ #endif
+             bot.progressPos=self->position; bot.stuckAt=bot.now;
+             bot.confine.count=bot.confine.next=bot.confine.strikes=0;
+-            fprintf(stderr,"BOT_RESPAWN name=%s health=%.1f\n",bot.name,(double)self->actorParams.health);
++            /* Record the first live bot tick even when an arena start shares the death sector. */
++            fprintf(stderr,"BOT_RESPAWN name=%s health=%.1f t=%.3f life=%d sector=%d mask=%08x pos=%.6f,%.6f,%.6f\n",
++                bot.name,(double)self->actorParams.health,(double)bot.now,red.life,
++                self->sector ? self->sector->id : -1,
++                self->actorParams.pPlayer ? (unsigned)self->actorParams.pPlayer->respawnMask : 0u,
++                (double)self->position.x,(double)self->position.y,(double)self->position.z);
+             fflush(stderr);
+         }
+         /* Detect when an enemy Force-Pulls one of our heavy guns (Conc/Rail/
+@@ -5371,7 +5392,17 @@
+                  nav.objective==BOT_OBJECTIVE_RETURN || nav.objective==BOT_OBJECTIVE_DEFEND))
+                 bot.nextPlan=0;
+         }
++        if (botPurgatory && Bot_PurgatoryTransit(self)) {
++            Bot_MoveTelemetry(self);
++            goto purgatoryInputsReady;
++        }
+         SithThing *target=Bot_UpdateTarget(self);
++        if (botPurgatory && !target && Bot_PurgatoryField(self)) {
++            Bot_SelectWeapon(self,2.0f);
++            Bot_MoveTelemetry(self);
++            goto purgatoryInputsReady;
++        }
++        if (botPurgatory && target) purg.returning=0;
+ #ifdef JKBOT_SBX_ACTIVE
+         if (Bot_SbxActive()) Bot_SbxNoteCombat(self,target);
+         if (Bot_SbxActive() && Bot_SbxLedgeRecovery(self)) {
+@@ -5492,6 +5523,9 @@
+ #endif
+         Bot_MoveTelemetry(self);
+         }
++purgatoryInputsReady:
++        if (botPurgatory && bot.keys[INPUT_FUNC_ACTIVATE] && Bot_PurgatoryPanel(self))
++            bot.keys[INPUT_FUNC_ACTIVATE]=0;
+     }
+     Red_FinishDecision();
+     Red_State(self,dead);
+diff --git a/src/AI/jkBotCombat.inc b/src/AI/jkBotCombat.inc
+--- a/src/AI/jkBotCombat.inc
++++ b/src/AI/jkBotCombat.inc
+@@ -1,6 +1,7 @@
+ /* Copyright (c) 2026 Coda Lilitari. SPDX-License-Identifier: MIT */
+ #include "Primitives/rdMatrix.h"
+ 
++static int Bot_ManowarCannon(void);
+ static int Bot_CombatJumpRecoilGun(int weapon)
+ {
+ #ifdef JKBOT_MOTS_ACTIVE
+@@ -9,7 +10,7 @@
+ #ifdef JKBOT_SBX_ACTIVE
+     if (Bot_SbxActive()) return 0;
+ #endif
+-    return weapon==SITHBIN_CONCUSSION_RIFLE || weapon==SITHBIN_RAIL_DETONATOR;
++    return weapon==SITHBIN_CONCUSSION_RIFLE || (weapon==SITHBIN_RAIL_DETONATOR && !Bot_ManowarCannon());
+ }
+ 
+ /* Both heavy guns kick the shooter 80 force units back along the body.
+@@ -247,7 +248,7 @@
+     rdVector3 aim;
+     flex_t blast, radius, flight, muzzleRight;
+     SithThing *beam;
+-    int floorAim, surfaceSplash, antiSaberRim;
++    int floorAim, surfaceSplash, antiSaberRim, jetLead;
+ } BotGunShot;
+ 
+ #ifdef JKBOT_MOTS_ACTIVE
+@@ -257,6 +258,10 @@
+                               const BotGunShot *shot, flex_t error, flex_t distance);
+ #endif
+ 
++static int Bot_ManowarDuel(void);
++static int Bot_ManowarRailPower(int bin);
++static int Bot_ManowarAirTarget(SithThing *self,SithThing *target);
++static int Bot_ManowarFiringPass(const SithThing *self);
+ static rdVector3 Bot_PredictedPosition(const SithThing *thing, flex_t flight);
+ static flex_t Bot_SaberBlockConeDot(const SithThing *target, rdVector3 hitPoint);
+ 
+@@ -342,13 +347,16 @@
+     return found;
+ }
+ 
+-static rdVector3 Bot_PredictedPosition(const SithThing *thing, flex_t flight)
++/* Only the verified jet intercept may omit falling acceleration. Self,
++ * team blast safety and ordinary jumps retain the original prediction. */
++static rdVector3 Bot_PredictedMotion(const SithThing *thing, flex_t flight,int jet)
+ {
+     rdVector3 p=thing->position;
+     p.x+=thing->physicsParams.vel.x*flight;
+     p.y+=thing->physicsParams.vel.y*flight;
+     if (!thing->attach_flags && !(thing->sector && (thing->sector->flags&(SITH_SECTOR_UNDERWATER|SITH_SECTOR_NOGRAVITY)))) {
+         flex_t g=(bot.world && bot.world->gravity>0.0f && isfinite(bot.world->gravity)) ? bot.world->gravity : 4.0f;
++        if (jet) g=0.0f;
+         flex_t dz=Bot_Clamp(thing->physicsParams.vel.z*flight-0.5f*g*flight*flight,-1.25f,0.90f);
+         p.z+=dz;
+         if (thing->sector && dz<0.0f) {
+@@ -368,6 +376,11 @@
+     return isfinite(p.x) && isfinite(p.y) && isfinite(p.z) ? p : thing->position;
+ }
+ 
++static rdVector3 Bot_PredictedPosition(const SithThing *thing, flex_t flight)
++{
++    return Bot_PredictedMotion(thing,flight,0);
++}
++
+ static BotGunShot Bot_PlanGunShot(SithThing *self, SithThing *target, int weapon)
+ {
+ #ifdef JKBOT_MOTS_ACTIVE
+@@ -392,7 +405,10 @@
+         return shot;
+     }
+     if (weapon<2 || weapon>9 || !*names[weapon]) return shot;
+-    SithThing *projectile=sithTemplate_GetTemplate(names[weapon]);
++    /* MW2 remaps weapon 7 to +concbullet, on both triggers. Keep the
++     * rail inventory and costs. Use the actual projectile for planning. */
++    int cannon=weapon==SITHBIN_RAIL_DETONATOR && Bot_ManowarCannon();
++    SithThing *projectile=sithTemplate_GetTemplate(cannon ? "+concbullet" : names[weapon]);
+     int explosive=weapon==SITHBIN_CONCUSSION_RIFLE || weapon==SITHBIN_RAIL_DETONATOR;
+     if (explosive) {
+         shot.blast=-1; /* Unknown mod template: do not authorize the primary. */
+@@ -404,7 +420,7 @@
+         shot.blast=Bot_Max(wall->explosionParams.range,body->explosionParams.range);
+         if (shot.blast<=0) { shot.blast=-1; return shot; }
+         shot.radius=projectile->moveSize;
+-        shot.muzzleRight=weapon==SITHBIN_CONCUSSION_RIFLE ? 0.0200f : 0.0214f;
++        shot.muzzleRight=cannon ? 0.0135f : weapon==SITHBIN_CONCUSSION_RIFLE ? 0.0200f : 0.0214f;
+     }
+     flex_t speed=projectile ? Bot_Len(projectile->physicsParams.vel) : 0;
+     if (!(speed>0.1f) || !isfinite(speed) || !(shot.radius>=0) || !isfinite(shot.radius)) {
+@@ -415,14 +431,15 @@
+        projectile's future flight needs lead. Bound prediction on direction changes. */
+     flex_t horizon=explosive ? 0.65f : 0.35f;
+     shot.flight=Bot_Min(horizon,Bot_Distance(self->position,target->position)/speed);
+-    rdVector3 lead=Bot_PredictedPosition(target,shot.flight);
++    shot.jetLead=Bot_ManowarAirTarget(self,target);
++    rdVector3 lead=Bot_PredictedMotion(target,shot.flight,shot.jetLead);
+     /* Recompute grounded Bryar lead from the predicted flight distance,
+        using the existing wall check to reject impossible intercepts. */
+     int trackPistol=weapon==SITHBIN_BRYARPISTOL && target->attach_flags &&
+         Bot_StayOnPistol() && Bot_HasWeapon(self,SITHBIN_LIGHTSABER);
+-    if (explosive || trackPistol) {
++    if (explosive || trackPistol || shot.jetLead) {
+         shot.flight=Bot_Min(horizon,Bot_Distance(self->position,lead)/speed);
+-        lead=Bot_PredictedPosition(target,shot.flight);
++        lead=Bot_PredictedMotion(target,shot.flight,shot.jetLead);
+         if (!Bot_Clear(NULL,target->sector,target->position,lead,target->moveSize,1))
+             lead=target->position; /* No prediction through solid terrain. */
+     }
+@@ -512,7 +529,7 @@
+         rdVector3 splashRef=lead;
+         SithSector *splashSec=target->sector;
+         int airLanding=0;
+-        if (!target->attach_flags && target->physicsParams.vel.z<0.45f && target->sector &&
++        if (!shot.jetLead && !target->attach_flags && target->physicsParams.vel.z<0.45f && target->sector &&
+             !(target->sector->flags&(SITH_SECTOR_UNDERWATER|SITH_SECTOR_NOGRAVITY))) {
+             rdVector3 airProbe=lead, airFloor; SithSector *airSec=NULL;
+             airProbe.z=target->position.z+0.04f;
+@@ -538,7 +555,9 @@
+                 }
+             }
+         }
+-        int wantFloorSplash=(weapon==SITHBIN_CONCUSSION_RIFLE) || !directClear || airLanding;
++        /* Prefer the original direct bin-7 shot at a grounded target when
++         * unobstructed. Keep accurate muzzle, blast, and airborne handling. */
++        int wantFloorSplash=(cannon && !target->attach_flags) || (weapon==SITHBIN_CONCUSSION_RIFLE) || !directClear || airLanding;
+         if (wantFloorSplash) {
+             rdVector3 probe=splashRef, floor; SithSector *sector=NULL;
+             probe.z+=0.025f;
+@@ -1646,6 +1665,14 @@
+     fprintf(stderr,"BOT_FIRE_INPUT name=%s t=%.2f weapon=%d alternate=%d\n",
+             bot.name,(double)bot.now,weapon,alternate);
+     fflush(stderr);
++}
++
++/* An actual safe line shot beats a sticky bin-7 hold by just one point.
++ * No change for unarmed pilots, splash shots, air passes or normal rails. */
++static int Bot_ManowarBeamPriority(SithThing *self,int current,int beam)
++{
++    return beam && current==SITHBIN_RAIL_DETONATOR && self->attach_flags &&
++        Bot_ManowarCannon() && Bot_ManowarDuel() ? 5 : 0;
+ }
+ 
+ static int Bot_SelectWeapon(SithThing *self, flex_t distance)
+@@ -1733,7 +1760,7 @@
+             case SITHBIN_CONCUSSION_RIFLE: score=88; break;
+             case SITHBIN_RAIL_DETONATOR:
+                 score=guns ? (distance<9 ? 85 : 66) : (distance<9 ? 72 : 35);
+-                if (target && self->attach_flags && !Bot_AirRecoilSafe(self)) score=45;
++                if (target && self->attach_flags && !Bot_ManowarCannon() && !Bot_AirRecoilSafe(self)) score=45;
+                 break;
+         }
+         if (companion.policy.mode && companion.policy.weapon==weapon && score>0)
+@@ -1755,7 +1782,8 @@
+                     int keep=hold && ((beam && distance<=beam->weaponParams.range) || blocked ||
+                                       !sithCollision_HasLOS(self,target,0));
+                     if (!keep) continue;
+-                }
++                } else if (guns && weapon==SITHBIN_CONCUSSION_RIFLE)
++                    score+=Bot_ManowarBeamPriority(self,current,shot.beam!=NULL);
+             } else if (!readyHeavy) continue;
+         }
+         /* Keep range boundaries stable, but let starter pistol (or spawn saber
+diff --git a/src/AI/jkBotForce.inc b/src/AI/jkBotForce.inc
+--- a/src/AI/jkBotForce.inc
++++ b/src/AI/jkBotForce.inc
+@@ -100,6 +100,7 @@
+ static int Bot_ForceReady(SithThing *self, int bin, flex_t cost)
+ {
+     int victim=-1;
++    if ((bin==SITHBIN_F_BLINDING || bin==SITHBIN_F_LIGHTNING) && Bot_ManowarRailPower(bin)) return 0;
+     int maxFp=SITHBIN_F_DEADLYSIGHT;
+     int freeSurge=0;
+ #ifdef JKBOT_MOTS_ACTIVE
+diff --git a/src/AI/jkBotManowar.inc b/src/AI/jkBotManowar.inc
+--- a/src/AI/jkBotManowar.inc
++++ b/src/AI/jkBotManowar.inc
+@@ -3,7 +3,20 @@
+  * impulses and disengagement. The controller supplies hotkeys only. */
+ enum { MW_UP=116, MW_DOWN=117, MW_SCAN=141, MW_HOOK=142, MW_STOP=144, MW_DART=145, MW_RETURN=148 };
+ static struct {
++    int jkScanner, jkIR, jkHook;
+     int version, pending, lifted, descent, waiting;
++    int flight, pass, side, pad, brake, announced;
++    int cannon, blindRail, lightningRail, recover;
++    rdVector3 shelf, failedShelf;
++    rdVector3 deck, previousDeck;
++    SithSector *deckSector, *previousSector;
++    flex_t deckAt, edgeAt, edgeBrake, catchAt, releaseUntil;
++    int cutFall, failedPad;
++    flex_t retryAt, airAt, padRetry;
++    uint32_t airIdx;
++    int airSeen;
++    flex_t shelfAt, until, dryAt, splashAt;
++    flex_t padAt, landZ;
+     flex_t began, next, nextDart, height, ammo;
+     int classes, reported, scanOn, marked, confirmed, returned, hooking, pulling;
+     uint32_t signature;
+@@ -34,6 +47,18 @@
+ #endif
+ }
+ 
++/* Identify actual COG template bindings. Other mods and unmodified
++ * Force powers retain the regular key policy, even with the same names. */
++static int Bot_ManowarProjectile(int bin,const char *cog,const char *symbol,const char *name)
++{
++    if (!Bot_ManowarCog(bin,cog)) return 0;
++    const SithInventoryType *t=sithInventory_GetType(bin);
++    SithCogSymbol *p=Bot_CogSymbol(t->cog,symbol);
++    if (!p || p->val.type!=SITHCOG_VALUE_INT) return 0;
++    SithThing *tpl=sithTemplate_GetTemplateByIndex(p->val.data[0]);
++    return tpl && tpl==sithTemplate_GetTemplate(name);
++}
++
+ static void Bot_ManowarInit(void)
+ {
+     memset(&mano,0,sizeof(mano));
+@@ -48,7 +73,60 @@
+                 Bot_ManowarCog(JKBM_BRYAR,"weap_bryar_m.cog");
+         }
+     } else if (Bot_ManowarCog(118,"item_breather.cog")) mano.version=2;
++    mano.flight=mano.version && !getenv("ADJOIN_MW_LEGACY");
++    if (mano.flight && mano.version==2) {
++        mano.jkScanner=Bot_ManowarCog(SITHBIN_F_SEEING,"force_seeing.cog") &&
++            Bot_CogSymbol(sithInventory_GetType(SITHBIN_F_SEEING)->cog,"maxDot")!=NULL;
++        mano.jkIR=Bot_ManowarCog(41,"item_irgoggles.cog") &&
++            Bot_CogSymbol(sithInventory_GetType(41)->cog,"maxDot")!=NULL;
++        mano.jkHook=Bot_ManowarProjectile(42,"item_fieldlight.cog","grapple","+grapplehook");
++        mano.cannon=Bot_ManowarProjectile(SITHBIN_RAIL_DETONATOR,"weap_raildet.cog","projectile","+concbullet");
++        mano.blindRail=Bot_ManowarProjectile(SITHBIN_F_BLINDING,"force_blinding.cog","cone_tpl","+raildet");
++        mano.lightningRail=Bot_ManowarProjectile(SITHBIN_F_LIGHTNING,"force_lightning.cog","lightning","+raildet");
++        if (getenv("ADJOIN_RED_TRACE"))
++            fprintf(stderr,"BOT_MANOWAR event=bindings cannon=%d blind=%d lightning=%d\n",
++                mano.cannon,mano.blindRail,mano.lightningRail);
++    }
+     if (mano.version) fprintf(stderr,"BOT_MANOWAR version=%d event=detected\n",mano.version);
++}
++
++static int Bot_ManowarCannon(void)
++{
++    return mano.cannon && !companion.policy.mode && !nav.ctf && !nav.ktfy;
++}
++
++/* These remapped Force keys emit repeated sticky rails without the
++ * gun planner's blast, line and recoil checks. Never cast them as spells. */
++static int Bot_ManowarRailPower(int bin)
++{
++    if (mano.version!=2 || companion.policy.mode || nav.ctf || nav.ktfy) return 0;
++    return (bin==SITHBIN_F_BLINDING && mano.blindRail) ||
++           (bin==SITHBIN_F_LIGHTNING && mano.lightningRail);
++}
++
++static int Bot_ManowarDuel(void)
++{
++    return mano.flight && !companion.policy.mode && !bot.sabersOnly &&
++        !nav.ctf && !nav.ktfy && !bot.routeAim && bot.world && bot.world->gravity>0.01f;
++}
++
++static int Bot_ManowarAirTarget(SithThing *self,SithThing *target)
++{
++    if (!target || target->attach_flags || (target->physicsParams.flags&SITH_PF_USEGRAVITY) ||
++        !Bot_ManowarDuel() || target->type!=SITH_THING_PLAYER || !target->sector ||
++        Bot_SectorNonDryGround(target->sector)) return 0;
++    /* Multiple weapon candidates can ask for the same intercept this tick. */
++    if (mano.airAt!=bot.now || mano.airIdx!=target->idx+1u) {
++        mano.airAt=bot.now; mano.airIdx=target->idx+1u;
++        mano.airSeen=Bot_VisibleTarget(self,target);
++    }
++    return mano.airSeen;
++}
++
++static int Bot_ManowarFiringPass(const SithThing *self)
++{
++    return mano.pass && mano.pending && mano.lifted && !self->attach_flags &&
++        !(self->physicsParams.flags&SITH_PF_USEGRAVITY) && Bot_ManowarDuel();
+ }
+ 
+ static int Bot_ManowarKey(SithThing *self,int bin)
+@@ -118,15 +196,23 @@
+ 
+ static int Bot_ManowarScanner(SithThing *self,SithThing *target,int trace)
+ {
+-    int scan=Bot_ManowarKey(self,MW_SCAN);
+-    if (scan<0 || sithInventory_GetInventory(self,MW_SCAN)<1.0f) return 0;
+-    int on=!!sithInventory_IsInventoryActivated(self,MW_SCAN);
++    int bin=mano.version==2 ? SITHBIN_F_SEEING : MW_SCAN;
++    if (mano.version==2 && (!bot.forceEnabled || !mano.jkScanner ||
++        Bot_ManowarKey(self,bin)<0 || sithInventory_GetInventory(self,bin)<1.0f)) {
++        if (!mano.jkIR) return 0;
++        bin=41;
++    }
++    int scan=Bot_ManowarKey(self,bin);
++    if (scan<0 || sithInventory_GetInventory(self,bin)<1.0f) return 0;
++    int on=!!sithInventory_IsInventoryActivated(self,bin);
+     if (trace && mano.scanOn!=on)
+-        fprintf(stderr,"BOT_MANOWAR event=scan t=%.3f on=%d\n",bot.now,on);
++        fprintf(stderr,"BOT_MANOWAR event=scan t=%.3f on=%d bin=%d\n",bot.now,on,bin);
+     mano.scanOn=on;
+     if (bot.previous[scan] || bot.now<mano.nextScan || mano.pending || bot.forceBin>=0) return 0;
+     if (target && Bot_VisibleTarget(self,target)) mano.scanUntil=bot.now+3.0f;
+     int want=bot.now<mano.scanUntil && sithInventory_GetInventory(self,13)>2.0f;
++    if (mano.version==2 && (sithInventory_IsInventoryActivated(self,bin==41 ? SITHBIN_F_SEEING : 41) ||
++        sithInventory_GetInventory(self,13)<12.0f)) want=0;
+     if (on==want) return 0;
+     bot.keys[scan]=1; mano.nextScan=bot.now+1.25f;
+     return 1;
+@@ -138,7 +224,7 @@
+  * selected item's key. Reserve the jetpack for classes that have it. */
+ static int Bot_ManowarGrapple(SithThing *self,SithThing *target,int trace)
+ {
+-    int key=Bot_ManowarKey(self,MW_HOOK);
++    int key=Bot_ManowarKey(self,mano.version==2 ? 42 : MW_HOOK);
+     int gravity=(self->physicsParams.flags&SITH_PF_USEGRAVITY)!=0;
+     if (mano.hooking) {
+         flex_t age=bot.now-mano.castAt;
+@@ -358,6 +444,288 @@
+     else bot.keys[!mano.lifted || mano.cap>0 ? up : down]=1;
+ }
+ 
++/* Test a short chord ahead of the jet. Recheck the drift and braking
++ * footprint at 10 Hz, not the render rate. Cross no moving platforms,
++ * water, unstable sectors or unsupported steps to get a firing angle. */
++static int Bot_ManowarLane(SithThing *self,flex_t side,flex_t *landZ)
++{
++    rdVector3 p=self->position, floor;
++    rdVector3 v=self->physicsParams.vel, right=self->orient.rvec;
++    flex_t horizon=0.16f+Bot_Min(0.19f,Bot_Horizontal(v)*0.14f);
++    flex_t x=horizon*v.x+side*right.x, y=horizon*v.y+side*right.y;
++    if (!isfinite(x+y) || x*x+y*y>1.45f*1.45f) return 0;
++    for (int i=1;i<=2;i++) {
++        p.x=self->position.x+x*(0.5f*i);
++        p.y=self->position.y+y*(0.5f*i);
++        p.z=self->position.z+0.06f;
++        SithSector *s=Bot_SectorAt(&p,self->sector), *f=NULL;
++        if (!Bot_SectorSafe(s) || Bot_SectorNonDryGround(s) ||
++            !Bot_Clear(self,self->sector,self->position,p,self->moveSize,1) ||
++            !Bot_Floor(p,s,1.75f,&floor,&f) || !Bot_SectorSafe(f) ||
++            Bot_SectorNonDryGround(f) || fabsf(floor.z-mano.height)>0.32f ||
++            Bot_OnFloorDoor(floor,f) || Bot_SectorLethalTrap(self,floor,f) ||
++            Bot_NearLethalDrop(self,floor,f,0.50f) ||
++            Bot_CeilingHeightAt(self,floor,f,0.85f)<=0.76f) return 0;
++        *landZ=floor.z;
++    }
++    return 1;
++}
++
++/* Ground steering is analog, the pack samples signs. Use one deliberate
++ * lateral impulse, then coast or countersteer instead of holding a drifting
++ * diagonal into the landing. No engine writes or extra weapon presses. */
++static flex_t Bot_ManowarAxis(flex_t desired,flex_t actual)
++{
++    return actual<desired-0.24f ? 1.0f : actual>desired+0.24f ? -1.0f : 0.0f;
++}
++
++static void Bot_ManowarPass(SithThing *self,SithThing *target,flex_t age,int damaged,int trace)
++{
++    if (!target || damaged || age>0.50f || self->physicsParams.vel.z<0.0f) mano.brake=1;
++    if (bot.now>=mano.padAt) {
++        mano.padAt=bot.now+0.10f;
++        if (!mano.brake && (!Bot_VisibleTarget(self,target) ||
++            Bot_IsMeleeWeapon(sithInventory_GetCurrentWeapon(self)))) mano.brake=1;
++        if (!mano.brake) {
++            mano.pad=Bot_ManowarLane(self,mano.side*0.50f,&mano.landZ);
++            if (!mano.pad && !mano.announced) {
++                mano.side=-mano.side;
++                mano.pad=Bot_ManowarLane(self,mano.side*0.50f,&mano.landZ);
++            }
++            if (!mano.pad) mano.brake=1;
++        }
++        if (mano.brake) mano.pad=Bot_ManowarLane(self,0.0f,&mano.landZ);
++        if (!mano.announced) {
++            mano.announced=1;
++            if (trace) fprintf(stderr,"BOT_MANOWAR event=pass t=%.3f side=%d pad=%d\n",
++                bot.now,mano.brake ? 0 : mano.side,mano.pad);
++        }
++    }
++    rdVector3 v=self->physicsParams.vel;
++    bot.axes[INPUT_FUNC_FORWARD]=Bot_ManowarAxis(0.0f,Bot_Dot(v,self->orient.lvec));
++    bot.axes[INPUT_FUNC_SLIDE]=Bot_ManowarAxis(mano.brake ? 0.0f : mano.side*1.02f,
++        Bot_Dot(v,self->orient.rvec));
++}
++
++/* A chasm can be deeper than an entire tank at the old descent rate.
++ * Pick an existing dry navigation node, clear the lip vertically before
++ * crossing it, then brake on approach. No teleports, physics or COG writes. */
++static int Bot_ManowarShelf(SithThing *self)
++{
++    flex_t best=100.0f;
++    int jk=mano.version==2;
++    /* Prefer the previous supported footprint over the most recent lip.
++     * Recheck each saved position against current geometry before use. */
++    int start=mano.deckSector && bot.now-mano.deckAt<3.0f ? -2 : 0;
++    /* A recently released pilot can be well below the lip on the first
++     * controllable tick. Allow one longer return only to observed support,
++     * never to an arbitrary waypoint or after a failed attempt. */
++    int late=!jk && !mano.cutFall && bot.now<mano.releaseUntil && Bot_ManowarFuel(self)>=90.0f;
++    for (int i=start;i<bot.nNodes;i++) {
++        rdVector3 p=i==-2 ? mano.previousDeck : i==-1 ? mano.deck : bot.nodes[i].pos, floor;
++        SithSector *s=i==-2 ? mano.previousSector : i==-1 ? mano.deckSector : bot.nodes[i].sector, *f=NULL;
++        if (!s) continue;
++        rdVector3 d=Bot_Sub(p,self->position);
++        flex_t h=Bot_Horizontal(d), score=h+0.42f*fabsf(d.z);
++        /* After a timeout, only retry for a different reachable shelf.
++         * Budget the fall while the motor arrests the descent. */
++        if (mano.cutFall || jk || i<0 || late) {
++            flex_t speed=Bot_Max(-self->physicsParams.vel.z,0.0f);
++            if (d.z+0.10f*speed+0.13f*speed*speed>(late && i<0 ? 7.20f : 4.25f)) continue;
++            if (mano.failedPad) {
++                rdVector3 old=Bot_Sub(p,mano.failedShelf);
++                if (Bot_Dot(old,old)<0.16f) continue;
++            }
++        }
++        if (h>4.5f || d.z>4.25f || d.z< -2.50f || score>=best ||
++            !Bot_SectorSafe(s) || Bot_SectorNonDryGround(s)) continue;
++        if (jk && (h>3.2f || d.z>2.3f || d.z< -1.45f)) continue;
++        p.z+=0.08f;
++        if (!Bot_Floor(p,s,0.48f,&floor,&f) || !Bot_SectorSafe(f) ||
++            Bot_SectorNonDryGround(f) || Bot_OnFloorDoor(floor,f) ||
++            Bot_SectorLethalTrap(self,floor,f) ||
++            Bot_CeilingHeightAt(self,floor,f,0.75f)<0.54f ||
++            ((jk || i<0) && Bot_NearLethalDrop(self,floor,f,0.18f))) continue;
++        rdVector3 high=self->position, over=floor;
++        high.z=over.z=Bot_Max(self->position.z,floor.z+0.34f);
++        SithSector *above=Bot_SectorAt(&high,self->sector);
++        if (!above || !Bot_Clear(self,self->sector,self->position,high,self->moveSize,1) ||
++            !Bot_Clear(self,above,high,over,self->moveSize,1)) continue;
++        best=score; mano.shelf=floor;
++        if (i<0) return 1;
++    }
++    return best<100.0f;
++}
++
++/* Exclude planned traversal. Check a short, unobstructed velocity
++ * chord over a genuine dry drop. The MW2 controller has no cut switch. */
++static int Bot_ManowarGuardAllowed(void)
++{
++    return mano.flight && (mano.version==2 || (mano.version==3 && !bot.sabersOnly)) &&
++        !companion.policy.mode &&
++        !nav.ctf && !nav.ktfy && !nav.runPhase && !nav.liftStep &&
++        !nav.forceJumpPending && nav.waterExitUntil<=bot.now &&
++        nav.jumpUntil<=bot.now && !bot.hintWalkActive &&
++        (!bot.followingRoute || bot.routeMode==BOT_ROUTE_WALK) &&
++        bot.world && bot.world->gravity>0.01f;
++}
++
++static int Bot_ManowarEdge(SithThing *self,flex_t seconds)
++{
++    rdVector3 p=self->position,v=self->physicsParams.vel;
++    if (v.x*v.x+v.y*v.y<0.10f) return 0;
++    p.x+=v.x*seconds; p.y+=v.y*seconds; p.z+=0.05f;
++    SithSector *s=Bot_SectorAt(&p,self->sector);
++    return s && !Bot_SectorNonDryGround(s) &&
++        Bot_Clear(self,self->sector,self->position,p,self->moveSize,1) &&
++        Bot_DropIsLethal(p,s);
++}
++
++static void Bot_ManowarBrake(SithThing *self)
++{
++    rdVector3 v=self->physicsParams.vel;
++    bot.axes[INPUT_FUNC_FORWARD]=Bot_ManowarAxis(0.0f,Bot_Dot(v,self->orient.lvec));
++    bot.axes[INPUT_FUNC_SLIDE]=Bot_ManowarAxis(0.0f,Bot_Dot(v,self->orient.rvec));
++}
++
++/* During a freeze, observe the last dry deck and release time only.
++ * Do not bypass a control lock or write a movement or inventory key. */
++static void Bot_ManowarLockDeck(SithThing *self)
++{
++    if (!mano.flight || mano.version!=3 || !Bot_ManowarGuardAllowed()) return;
++    mano.releaseUntil=bot.now+0.24f;
++    if (!(self->attach_flags&SITH_ATTACH_SURFACE) || !Bot_SectorSafe(self->sector) ||
++        Bot_SectorNonDryGround(self->sector)) return;
++    if (mano.deckSector && Bot_Distance(self->position,mano.deck)<0.08f) {
++        mano.deckAt=bot.now;
++        return;
++    }
++    mano.previousDeck=mano.deck; mano.previousSector=bot.now-mano.deckAt<1.0f ? mano.deckSector : NULL;
++    mano.deck=self->position; mano.deckSector=self->sector; mano.deckAt=bot.now;
++}
++
++static int Bot_ManowarDeckGuard(SithThing *self,int trace)
++{
++    if (!(self->attach_flags&SITH_ATTACH_SURFACE) || !Bot_SectorSafe(self->sector) ||
++        Bot_SectorNonDryGround(self->sector) || Bot_ActuallyOnWaterSurface(self)) return 0;
++    if (bot.now>=mano.deckAt+0.16f || !mano.deckSector) {
++        mano.previousDeck=mano.deck; mano.previousSector=mano.deckSector;
++        mano.deck=self->position; mano.deckSector=self->sector; mano.deckAt=bot.now;
++    }
++    if (bot.followingRoute || bot.routeAim || bot.keys[INPUT_FUNC_JUMP]) return 0;
++    if (bot.now>=mano.edgeAt) {
++        mano.edgeAt=bot.now+0.09f;
++        if (Bot_ManowarEdge(self,0.23f)) {
++            mano.edgeBrake=mano.edgeAt;
++            if (trace) fprintf(stderr,"BOT_MANOWAR event=edge t=%.3f z=%.3f\n",
++                bot.now,self->position.z);
++        } else mano.edgeBrake=0.0f;
++    }
++    if (bot.now>=mano.edgeBrake) return 0;
++    Bot_ManowarBrake(self); bot.keys[INPUT_FUNC_FAST]=0;
++    return 1;
++}
++
++static int Bot_ManowarRecover(SithThing *self,int up,int down,int wet,int trace)
++{
++    /* Let the MW2 water service sample contact before trying to rise.
++     * A single dry frame at the waterline must not reassert DOWN. Only
++     * request a brief dive if floating in place without an exit route. */
++    if (mano.version==2 && (wet || bot.now<mano.dryAt)) {
++        if (mano.splashAt<=0.0f) mano.splashAt=bot.now;
++        flex_t elapsed=bot.now-mano.splashAt;
++        if (elapsed>0.22f && elapsed<0.53f && wet &&
++            (self->physicsParams.flags&SITH_PF_ONWATERSURFACE) &&
++            nav.waterExitUntil<=bot.now && !bot.followingRoute &&
++            !bot.keys[INPUT_FUNC_JUMP] && Bot_Horizontal(self->physicsParams.vel)<0.45f)
++            bot.keys[INPUT_FUNC_DUCK]=1;
++        if (elapsed>0.72f && wet && self->physicsParams.vel.z<0.55f)
++            bot.keys[up]=1; /* Legacy COG without automatic shutdown. */
++        return 1;
++    }
++    int jk=mano.version==2;
++    if (!self->sector || Bot_SectorNonDryGround(self->sector)) return 0;
++    if (jk && !mano.recover) {
++        if (!Bot_ManowarGuardAllowed() || bot.now<mano.shelfAt) return 0;
++        mano.shelfAt=bot.now+0.10f;
++        if (!Bot_ManowarEdge(self,0.40f) && !Bot_DropIsLethal(self->position,self->sector)) return 0;
++        if (!Bot_ManowarShelf(self)) {
++            /* No cut key and no verified return. Arrest lateral drift only.
++             * Leave vertical control and water handling with the normal pilot. */
++            mano.pass=0; Bot_ManowarBrake(self); return 0;
++        }
++        mano.recover=1; mano.until=bot.now+4.0f; mano.pass=0;
++        if (trace) fprintf(stderr,"BOT_MANOWAR event=guard-return t=%.3f z=%.3f goal=%.3f\n",
++            bot.now,self->position.z,mano.shelf.z);
++    }
++    if (!mano.recover) {
++        if (self->physicsParams.vel.z>=-0.30f || bot.now<mano.shelfAt) return 0;
++        mano.shelfAt=bot.now+0.12f;
++        if (!Bot_DropIsLethal(self->position,self->sector)) return 0;
++        mano.recover=Bot_ManowarShelf(self) ? 1 : -1;
++        mano.until=bot.now+(mano.recover>0 ? 5.0f : 1.25f);
++        mano.pass=0;
++        if (trace) fprintf(stderr,"BOT_MANOWAR event=recover t=%.3f shelf=%d z=%.3f goal=%.3f\n",
++            bot.now,mano.recover>0,self->position.z,mano.recover>0 ? mano.shelf.z : self->position.z);
++    }
++    if (bot.now>=mano.until) {
++        if (jk) {
++            mano.recover=0; mano.shelfAt=bot.now+0.65f;
++            mano.failedPad=1; mano.failedShelf=mano.shelf;
++            Bot_ManowarBrake(self);
++            return 0;
++        }
++        int cut=Bot_ManowarKey(self,MW_STOP);
++        if (cut<0) return 0;
++        if (!mano.cutFall) {
++            mano.cutFall=1; mano.retryAt=bot.now+0.24f;
++            mano.failedPad=mano.recover>0;
++            if (mano.failedPad) mano.failedShelf=mano.shelf;
++        }
++        if (trace && !bot.previous[cut])
++            fprintf(stderr,"BOT_MANOWAR event=recover-cut t=%.3f z=%.3f\n",bot.now,self->position.z);
++        bot.keys[cut]=1;
++        return 1;
++    }
++    rdVector3 vel=self->physicsParams.vel;
++    if (mano.recover<0) {
++        if (vel.z<0.15f) bot.keys[up]=1;
++        if (bot.now>=mano.shelfAt) {
++            mano.shelfAt=bot.now+0.20f;
++            if (!Bot_DropIsLethal(self->position,self->sector)) {
++                mano.recover=0; bot.keys[up]=0; return 0;
++            }
++            if (Bot_ManowarShelf(self)) { mano.recover=1; mano.until=bot.now+4.5f; }
++        }
++        return 1;
++    }
++    rdVector3 d=Bot_Sub(mano.shelf,self->position);
++    flex_t h=Bot_Horizontal(d), gain=d.z>0.04f ? 0.0f : Bot_Min(2.8f,1.55f/Bot_Max(h,0.001f));
++    d.x*=gain; d.y*=gain;
++    d.z=Bot_Clamp((d.z+(h<0.24f ? -0.14f : 0.36f))*2.6f,-0.68f,1.65f);
++    bot.axes[INPUT_FUNC_FORWARD]=Bot_ManowarAxis(Bot_Dot(d,self->orient.lvec),Bot_Dot(vel,self->orient.lvec));
++    bot.axes[INPUT_FUNC_SLIDE]=Bot_ManowarAxis(Bot_Dot(d,self->orient.rvec),Bot_Dot(vel,self->orient.rvec));
++    if (vel.z<d.z-0.18f) bot.keys[up]=1;
++    if (vel.z>d.z+0.18f) bot.keys[down]=1;
++    return 1;
++}
++
++/* A vertical firing hop over the current footprint needs less lateral
++ * room than a strafe. Never substitute it for a route or moving platform. */
++static int Bot_ManowarPerch(SithThing *self)
++{
++    rdVector3 p=self->position,floor;
++    SithSector *f=NULL;
++    if (Bot_Horizontal(self->physicsParams.vel)>0.60f) return 0;
++    p.x+=self->physicsParams.vel.x*0.27f;
++    p.y+=self->physicsParams.vel.y*0.27f;
++    p.z+=0.08f;
++    return Bot_Floor(p,self->sector,0.42f,&floor,&f) && Bot_SectorSafe(f) &&
++        !Bot_SectorNonDryGround(f) && fabsf(floor.z-self->position.z)<0.11f &&
++        !Bot_NearLethalDrop(self,floor,f,0.23f) && !Bot_OnFloorDoor(floor,f) &&
++        !Bot_SectorLethalTrap(self,floor,f) && Bot_CeilingHeightAt(self,floor,f,0.80f)>0.65f;
++}
++
+ static void Bot_ManowarJet(SithThing *self,SithThing *target,int up,int down,int gravity,int wet,int trace)
+ {
+     if (up<0 || down<0) { mano.pending=0; return; }
+@@ -370,14 +738,39 @@
+         return;
+     }
+     flex_t vz=self->physicsParams.vel.z;
++    if (mano.flight && mano.version==2 && !nav.ctf && !nav.ktfy && wet)
++        mano.dryAt=bot.now+0.42f;
++    if (mano.cutFall && self->attach_flags && !wet) {
++        mano.cutFall=mano.failedPad=0;
++    }
+     if (!mano.pending) {
+-        if (!gravity || wet || bot.now<mano.next || bot.previous[up] || bot.forceBin>=0 ||
++        if (!gravity || wet || bot.now<mano.dryAt || bot.previous[up] || bot.forceBin>=0 ||
+             nav.waterExitUntil>bot.now || Bot_InUpwardThrustColumn(self,NULL)) return;
++        int catchDeck=0;
++        if (Bot_ManowarGuardAllowed()) {
++            if (self->attach_flags) {
++                mano.failedPad=0;
++                if (Bot_ManowarDeckGuard(self,trace)) return;
++            } else if (!mano.cutFall && vz< -0.86f && bot.now>=mano.catchAt && Bot_SectorSafe(self->sector) &&
++                       !Bot_SectorNonDryGround(self->sector)) {
++                mano.catchAt=bot.now+0.10f;
++                /* Only engage on a genuine void with enough charge for a
++                 * complete return. Unknown fuel is not a reserve. */
++                catchDeck=Bot_ManowarFuel(self)>=54.0f &&
++                    Bot_DropIsLethal(self->position,self->sector) && Bot_ManowarShelf(self);
++            }
++        }
++        int retry=mano.cutFall && !self->attach_flags && mano.version==3 && vz< -1.55f;
++        if (retry) {
++            if (bot.now<mano.retryAt) return;
++            mano.retryAt=bot.now+0.20f;
++            if (!Bot_ManowarShelf(self)) return;
++        } else if (!catchDeck && bot.now<mano.next) return;
+         /* Only 3 can cut the motor over an ordinary drop. A normal jump,
+          * lift or thrust column already supplies its own movement. */
+-        int rescue=!self->attach_flags && mano.version==3 && vz<-1.55f;
++        int rescue=catchDeck || (!self->attach_flags && mano.version==3 && vz<-1.55f);
+         int jump=!!bot.keys[INPUT_FUNC_JUMP];
+-        int tactical=0, climb=0;
++        int tactical=0, climb=0, close=0, firing=0;
+         if (!rescue) {
+             if (!(self->attach_flags&SITH_ATTACH_SURFACE) || (!jump && vz<-0.085f) ||
+                 nav.liftStep || nav.forceJumpPending || nav.runPhase ||
+@@ -390,6 +783,10 @@
+                     climb=to.z>0.30f && to.z<0.95f && Bot_Horizontal(to)<1.70f;
+                 }
+             }
++            /* Do not throw away a spray-to-butt finish by rising out of reach. */
++            if (mano.version==3 && target && !climb && !bot.followingRoute &&
++                Bot_ManowarDuel() && sithInventory_GetCurrentWeapon(self)==JKBM_CARBONITE &&
++                Bot_Distance(self->position,target->position)<1.43f) return;
+             if (target && !jump && !climb) {
+                 rdVector3 d=Bot_Sub(target->position,self->position);
+                 flex_t range=Bot_Horizontal(d);
+@@ -398,6 +795,21 @@
+                     tactical=!climb && !bot.sabersOnly && !bot.routeAim && !nav.ktfy && !nav.ctf &&
+                         !Bot_IsMeleeWeapon(sithInventory_GetCurrentWeapon(self)) &&
+                         range>1.9f && range<6.5f && d.z>-0.15f && d.z<1.0f;
++                    /* Gantry fights often begin below 1.9 units or with
++                     * the other player one deck lower. Only launch close
++                     * when the existing fire controller authorized a shot. */
++                    if (!climb && Bot_ManowarDuel() && !bot.followingRoute &&
++                        !bot.hintWalkActive && range<7.8f && d.z> -1.45f && d.z<1.45f) {
++                        int w=sithInventory_GetCurrentWeapon(self);
++                        firing=bot.keys[INPUT_FUNC_FIRE1] || bot.keys[INPUT_FUNC_FIRE2];
++                        /* Keep the stock firing envelope. An extended
++                         * pass beyond it requires an actual trigger press,
++                         * not merely a visible target or a selected gun. */
++                        if (!Bot_IsMeleeWeapon(w) && firing && range>0.58f) {
++                            tactical=1;
++                            close=range<1.68f;
++                        }
++                    }
+                 }
+             }
+             if (!climb && !jump && !tactical) return;
+@@ -407,13 +819,37 @@
+         flex_t fuel=Bot_ManowarFuel(self);
+         if (fuel>=0 && fuel<(rescue?8.0f:90.0f)) return;
+         if (!rescue) {
+-            if ((mano.version==2 || tactical || !jump) && !Bot_ManowarPad(self)) return;
++            if (tactical && mano.flight && bot.now<mano.padRetry) return;
++            int pad=!(mano.version==2 || tactical || !jump) || Bot_ManowarPad(self);
+             flex_t room=Bot_CeilingHeightAt(self,self->position,self->sector,1.35f);
+-            if (room<(tactical ? 1.06f : 0.63f)) return;
+-            mano.cap=Bot_Min(room-0.28f,tactical ? 0.74f : 0.90f);
++            if (tactical && firing && (!pad || room<1.06f) && Bot_ManowarPerch(self))
++                close=pad=1;
++            if (!pad) {
++                if (tactical && mano.flight) mano.padRetry=bot.now+0.09f;
++                return;
++            }
++            if (room<(close ? 0.72f : tactical ? 1.06f : 0.63f)) return;
++            mano.cap=Bot_Min(room-0.28f,close ? 0.31f : tactical ? 0.74f : 0.90f);
+         } else mano.cap=0.30f;
+         mano.began=bot.now; mano.height=self->position.z;
+         mano.pending=1; mano.lifted=mano.descent=0;
++        mano.pass=tactical && Bot_ManowarDuel() && !bot.followingRoute && !bot.hintWalkActive;
++        mano.pad=mano.announced=0; mano.brake=close;
++        mano.recover=retry || catchDeck;
++        if (catchDeck) {
++            mano.until=bot.now+(mano.version==3 ? (bot.now<mano.releaseUntil ? 7.50f : 5.0f) : 4.0f);
++            if (trace) fprintf(stderr,"BOT_MANOWAR event=catch t=%.3f z=%.3f goal=%.3f fuel=%.1f\n",
++                bot.now,self->position.z,mano.shelf.z,fuel);
++        }
++        if (retry) {
++            mano.cutFall=mano.failedPad=0; mano.until=bot.now+5.0f;
++            if (trace) fprintf(stderr,"BOT_MANOWAR event=recover-retry t=%.3f goal=%.3f\n",
++                bot.now,mano.shelf.z);
++        }
++        mano.padAt=mano.shelfAt=bot.now; mano.splashAt=0.0f;
++        if (trace && mano.pass) fprintf(stderr,"BOT_MANOWAR event=window t=%.3f short=%d firing=%d cap=%.3f weapon=%d\n",
++            bot.now,close,firing,mano.cap,sithInventory_GetCurrentWeapon(self));
++        mano.side=bot.axes[INPUT_FUNC_SLIDE]<0 ? -1 : bot.axes[INPUT_FUNC_SLIDE]>0 ? 1 : (self->idx&1 ? 1 : -1);
+         if (trace) fprintf(stderr,"BOT_MANOWAR event=ignite t=%.3f z=%.3f vz=%.2f why=%s fuel=%.0f\n",
+             bot.now,mano.height,vz,rescue?"fall":jump?"jump":climb?"climb":"combat",fuel);
+     }
+@@ -433,6 +869,15 @@
+      * and the different impulses (80 in 2, 60 in 3). */
+     flex_t fuel=Bot_ManowarFuel(self), rise=Bot_Max(vz,0.0f);
+     int damaged=fuel>=0 && fuel<=75.0f;
++    if (mano.flight && mano.lifted && !gravity && !self->attach_flags &&
++        !nav.ctf && !nav.ktfy && bot.world->gravity>0.01f &&
++        Bot_ManowarRecover(self,up,down,wet,trace)) return;
++    if (mano.pass && mano.lifted && !wet && !gravity && !self->attach_flags) {
++        if (!Bot_ManowarDuel() || bot.followingRoute || bot.hintWalkActive || nav.liftStep ||
++            nav.runPhase || nav.forceJumpPending || nav.waterExitUntil>bot.now ||
++            Bot_SectorNonDryGround(self->sector)) mano.pass=0;
++        else Bot_ManowarPass(self,target,age,damaged,trace);
++    }
+     flex_t stop=dz+0.10f*rise+rise*rise*(mano.version==2?0.096f:0.128f);
+     if (!mano.descent && (wet || age>0.50f || (mano.lifted &&
+         (damaged || stop>=mano.cap || vz>=1.33f)))) {
+@@ -440,7 +885,15 @@
+         mano.descent=1;
+     }
+     if (!mano.descent) { bot.keys[up]=1; return; }
+-    if (!wet && !damaged && age<0.85f && stop<mano.cap) return;
++    if (!wet && !damaged && age<(mano.pass ? (mano.cap<0.36f ? 0.38f : 0.64f) : 0.85f) &&
++        stop<mano.cap) return;
++    /* Low, supported approaches only. The jet COG ends on contact. Keep
++     * a soft downward velocity instead of cutting at the top of the arc. */
++    if (mano.pass && mano.pad && !damaged && !wet && age<1.85f &&
++        self->position.z>mano.landZ+0.14f) {
++        if (vz>-0.56f) bot.keys[down]=1;
++        return;
++    }
+     if (mano.version==3) {
+         int cut=Bot_ManowarKey(self,MW_STOP);
+         /* Cutting a rising engine in zero gravity never produces a fall.
+@@ -453,11 +906,46 @@
+     if (vz>(damaged || age>1.6f ? -0.72f : -0.47f)) bot.keys[down]=1;
+ }
+ 
++/* JK's wrist launcher uses a Force key, a left-hand muzzle and rail ammo.
++ * Only tap with the reticle on a visible enemy and a safe corridor. Do not
++ * steer the primary gun away from its shot, stack a Force power or interrupt
++ * a jet pulse. The original COG owns the actual projectile and ammo cost. */
++static int Bot_MW2Wrist(SithThing *self,SithThing *target,int trace)
++{
++    flex_t ammo=sithInventory_GetInventory(self,SITHBIN_RAILCHARGES);
++    if (mano.waiting) {
++        if (trace) fprintf(stderr,"BOT_MANOWAR event=wrist-check t=%.3f before=%.2f after=%.2f\n",bot.now,mano.ammo,ammo);
++        mano.waiting=0;
++    }
++    if (!bot.forceEnabled || !target || bot.now<mano.nextDart || bot.forceBin>=0 || bot.forceCancel ||
++        bot.forceAvoid || bot.now<bot.nextForce || bot.routeAim || ammo<2.0f ||
++        !Bot_ManowarDuel() || !Bot_VisibleTarget(self,target)) return 0;
++    rdVector3 d=Bot_Sub(target->position,self->position);
++    flex_t h=Bot_Horizontal(d);
++    if (h<1.45f || h>5.8f || Bot_Dot(d,self->orient.lvec)<0.996f*h ||
++        fabsf(atan2f(d.z,h)*BOT_DEG-self->actorParams.headPYR.x)>5.0f) return 0;
++    int bin=SITHBIN_F_BLINDING;
++    if (!mano.blindRail || sithInventory_GetInventory(self,bin)<1 ||
++        Bot_ManowarKey(self,bin)<0) bin=SITHBIN_F_LIGHTNING;
++    int key=Bot_ManowarKey(self,bin);
++    if (key<0 || !Bot_ManowarRailPower(bin) || bot.previous[key] ||
++        sithInventory_GetInventory(self,bin)<1 || sithInventory_IsInventoryActivated(self,bin)) return 0;
++    mano.nextDart=bot.now+0.12f;
++    if (Bot_PeacefulNear(self,self->position,8.0f) ||
++        !Bot_SafeShot(self,target,target->position,0.85f,0.08f) ||
++        !Bot_SplashPointSafe(self,target->position,0.65f,0.015f,h/2.5f,-0.025f)) return 0;
++    bot.keys[key]=1;
++    mano.waiting=1; mano.ammo=ammo; mano.nextDart=bot.now+1.55f;
++    if (trace) fprintf(stderr,"BOT_MANOWAR event=wrist t=%.3f bin=%d range=%.2f\n",bot.now,bin,h);
++    return 1;
++}
++
+ static void Bot_ManowarTick(SithThing *self,SithThing *target)
+ {
+     if (!mano.version) return;
+     if (companion.policy.mode ||
+         (self->actorParams.flags&(SITH_AF_IMMOBILE|SITH_AF_CONTROLSDISABLED))) {
++        if (!companion.policy.mode) Bot_ManowarLockDeck(self);
+         mano.hooking=0; mano.aimUntil=0;
+         return;
+     }
+@@ -467,6 +955,23 @@
+     int trace=getenv("ADJOIN_RED_TRACE")!=NULL;
+     if (trace) Bot_ManowarModeTrace(self);
+     if (trace && up>=0 && down>=0) Bot_ManowarJetTrace(self,target,gravity,wet);
++    if (mano.version==2 && mano.cannon && !nav.ctf && !nav.ktfy && !bot.sabersOnly) {
++        if (trace && !mano.reported) {
++            fprintf(stderr,"BOT_MANOWAR event=kit scanner=%d hook=%d light=%d dark=%d\n",
++                mano.jkScanner?Bot_ManowarKey(self,SITHBIN_F_SEEING):-1,mano.jkHook?Bot_ManowarKey(self,42):-1,
++                Bot_ManowarKey(self,SITHBIN_F_BLINDING),Bot_ManowarKey(self,SITHBIN_F_LIGHTNING));
++            mano.reported=1;
++        }
++        if (mano.hooking) { Bot_ManowarGrapple(self,target,trace); return; }
++        if (!mano.pending && !wet && gravity && bot.forceBin<0 && !bot.forceCancel) {
++            int heal=Bot_PowerKey(SITHBIN_BACTATANK);
++            if (heal>=0 && heal<INPUT_FUNC_MAX && bot.keys[heal]) return;
++            if ((mano.jkScanner || mano.jkIR) && Bot_ManowarScanner(self,target,trace)) return;
++            if (Bot_MW2Wrist(self,target,trace)) return;
++            if (mano.jkHook && !bot.keys[INPUT_FUNC_JUMP] && !target &&
++                (Bot_ManowarFuel(self)<90.0f || up<0) && Bot_ManowarGrapple(self,target,trace)) return;
++        }
++    }
+     if (Bot_Manowar3()) {
+         int cls=Bot_MotsSelfPersonality(self);
+         if (trace && !mano.reported) {
+diff --git a/src/AI/jkBotMots.inc b/src/AI/jkBotMots.inc
+--- a/src/AI/jkBotMots.inc
++++ b/src/AI/jkBotMots.inc
+@@ -528,8 +528,13 @@
+     /* Seeker Rail homes at 450 deg/s after 0.3s: aim directly at short-horizon lead! */
+     flex_t horizon=(weapon==JKBM_SCOPE) ? 0.12f : (weapon==JKBM_SEEKER) ? 0.25f : (explosive ? 0.65f : 0.35f);
+     shot.flight=Bot_Min(horizon,dist/speed);
+-    rdVector3 lead=Bot_PredictedPosition(target,shot.flight);
+-    if (explosive && !Bot_Clear(NULL,target->sector,target->position,lead,target->moveSize,1))
++    shot.jetLead=Bot_ManowarAirTarget(self,target);
++    rdVector3 lead=Bot_PredictedMotion(target,shot.flight,shot.jetLead);
++    if (shot.jetLead) {
++        shot.flight=Bot_Min(horizon,Bot_Distance(self->position,lead)/speed);
++        lead=Bot_PredictedMotion(target,shot.flight,1);
++    }
++    if ((explosive || shot.jetLead) && !Bot_Clear(NULL,target->sector,target->position,lead,target->moveSize,1))
+         lead=target->position;
+     int directClear=Bot_Clear(self,self->sector,self->position,lead,shot.radius,1);
+     if (directClear)
+@@ -722,7 +727,9 @@
+           - Melee close-in (always penetrates 0x04): Saber, Carbonite rifle-butt
+             (mode 1 +bigpunch, 0 ammo), or Fists (+punch). */
+     if (frozen && target) {
+-        if (current==JKBM_CARBONITE && distance<=0.55f &&
++        if (current==JKBM_CARBONITE &&
++            (distance<=0.55f || (distance<=1.04f && Bot_ManowarDuel() &&
++             fabsf(self->position.z-target->position.z)<0.23f)) &&
+             sithInventory_GetInventory(self,JKBM_CARBONITE)>0)
+             return current;
+         static const int rangedShatter[]={JKBM_CONC,JKBM_RAIL,JKBM_SEEKER};
+@@ -897,6 +904,11 @@
+                 }
+             }
+         }
++        /* Above the short freeze cone, prefer a ready automatic gun to
++         * waiting on pellets that cannot reach. Keep close freeze/shatter. */
++        if (target && distance>1.35f && distance<4.5f &&
++            (w==JKBM_REPEATER || w==JKBM_STRIFLE) && Bot_ManowarFiringPass(self))
++            score+=15.0f;
+         if (w==current && w!=JKBM_BRYAR && w!=JKBM_FISTS && w!=JKBM_SABER) score+=11.0f;
+         else if (w==current && w!=JKBM_FISTS) score+=4.0f;
+         if (score>best) { best=score; chosen=w; }
+@@ -921,7 +933,10 @@
+           <= 0.28u, tap mode 1 rifle-butt (+bigpunch, 0 ammo) for 10 * HP shatter. */
+     if (target && Bot_MotsTargetFrozen(target)) {
+         if (weapon==JKBM_CARBONITE) {
+-            if (distance<=0.28f && error<18.0f) {
++            /* +bigpunch travels 0.15 from a 0.03 muzzle, then incurs a
++             * 1.5 second cooldown. Close first rather than whiff at 0.28. */
++            flex_t reach=Bot_ManowarDuel() ? 0.205f : 0.28f;
++            if (distance<=reach && error<18.0f && (reach>0.21f || !Bot_ProtectedNear(self,target->position,0.65f))) {
+                 if (!bot.previous[INPUT_FUNC_FIRE1] && !bot.previous[INPUT_FUNC_FIRE2])
+                     bot.keys[INPUT_FUNC_FIRE2]=1;
+             }
+diff --git a/src/AI/jkBotNavigation.inc b/src/AI/jkBotNavigation.inc
+--- a/src/AI/jkBotNavigation.inc
++++ b/src/AI/jkBotNavigation.inc
+@@ -1998,6 +1998,8 @@
+             int node=Bot_AddNode(t->position,t->sector,t->type==SITH_THING_ITEM ? i : -1,1.1f);
+             if (t->type==SITH_THING_ITEM) {
+                 node=Bot_AddPickupContacts(self,t,i,node);
++                if (node<0 && botPurgatory && getenv("ADJOIN_PURG_TRACE"))
++                    fprintf(stderr,"BOT_PURGATORY_ITEM id=%d kind=%s sector=%d z=%.3f\n",i,Bot_ItemName(t),t->sector?(int)t->sector->id:-1,(double)t->position.z);
+                 if (node<0) nav.missingItemNodes++; else nav.itemNodes++;
+                 if (i<BOT_NODES) nav.itemGuid[i]=t->guid;
+             }
+@@ -2053,6 +2055,10 @@
+             for (unsigned int j=0;j<f->numVertices && j<12;j++) {
+                 rdVector3 near=Bot_Mix(p,bot.world->aVertices[f->vertexPosIdx[j]],0.68f);
+                 near.z+=BOT_FOOT_HEIGHT*0.68f;
++                /* The chapel's tessellated decoration otherwise exhausts
++                   BOT_NODES before the last floors. Retain centers, portals,
++                   ramp samples and the corners of open areas. */
++                if (botPurgatory && Bot_Horizontal(Bot_Sub(near,p))<0.58f) continue;
+                 Bot_AddNode(near,s->pSector,-1,0.5f);
+                 flex_t span=Bot_Horizontal(Bot_Sub(near,p));
+                 for (int part=1;part<=(int)(span/1.25f) && part<=6;part++)
+diff --git a/src/AI/jkBotPurgatory.inc b/src/AI/jkBotPurgatory.inc
+new file mode 100644
+--- /dev/null
++++ b/src/AI/jkBotPurgatory.inc
+@@ -0,0 +1,148 @@
++/* SM Sith Lord's Purgatory (JK). Normal input only. The episode owns
++   spawn, thrust, teleport choice and damage. Never assume a destination. */
++static struct {
++    int last, aisle, trace, bank, fieldMap, returning;
++    rdVector3 previous;
++    flex_t graveX, until, nextHop;
++} purg;
++
++static void Bot_PurgatoryInit(void)
++{
++    char hash[65];
++    memset(&purg,0,sizeof(purg));
++    purg.last=-1;
++    purg.trace=getenv("ADJOIN_PURG_TRACE")!=NULL;
++    botPurgatory=!Main_bMotsCompat && (Bot_NameIs(bot.world->map_jkl_fname,"purgatory.jkl") ||
++        Bot_NameIs(bot.world->map_jkl_fname,"purgrgb.jkl")) &&
++        bot.world->numSectors==1276 && bot.world->numSurfaces==11699 &&
++        Transfer_MapDigest(hash) &&
++        (!strcmp(hash,"27b4b50513ba34b6d9229e5e68ed5406424cb79d4a716059c7bff6a1dd6b5188") ||
++         !strcmp(hash,"f12e24561181d96de0cb2f8d29519609d0ee317a61ecf3d9c82282790fc3c155") ||
++         !strcmp(hash,"0980f3e4105c1f37d27a707fd5f56922a765e3f6645677a96bbf5a1b194e8e6e"));
++    purg.fieldMap=botPurgatory && !strcmp(hash,"0980f3e4105c1f37d27a707fd5f56922a765e3f6645677a96bbf5a1b194e8e6e");
++    if (botPurgatory) fprintf(stderr,"BOT_PURGATORY name=%s event=bound map_sha=%s\n",bot.name,hash);
++}
++
++static int Bot_PurgatoryPanel(SithThing *self)
++{
++    if (!Bot_UseTarget(self) || !botUseSurface) return 0;
++    int n=(int)(botUseSurface-bot.world->surfaces);
++    return n==1908 || n==1821 || n==7081 || n==7103 || (n>=8290 && n<=8300 && !(n&1)) ||
++        n==7390 || n==7382 || n==7676 || n==7687 || n==7675 || n==7696;
++}
++
++static void Bot_PurgatoryReplan(SithThing *self)
++{
++    bot.goal=-1; bot.routeCount=bot.routePos=0;
++    bot.nextPlan=bot.nextRecovery=bot.routeStallTime=0;
++    bot.progressPos=self->position; bot.stuckAt=bot.now;
++    nav.lastGoal=-1; nav.forceJumpPending=nav.runPhase=nav.runHeld=nav.liftStep=0;
++    nav.liftWaitAt=nav.waitUntil=nav.hopUntil=nav.jumpUntil=nav.deadSince=0;
++    nav.waterExitUntil=nav.deadDropUntil=nav.ledgeUntil=nav.stepJumpUntil=0;
++    if (bot.armItem) Bot_ClearEquipment("purgatory-transfer");
++    purg.bank=purg.aisle=0; purg.nextHop=0;
++}
++
++/* The shallow basin has no loot or underwater exit. The east and west
++   banks each have a full unit of landing space. The end strips do not.
++   ManoWar 2 loses gravity while its motor runs and only cuts on contact.
++   DOWN during immersion can pin the player under water until fuel runs out. */
++static int Bot_PurgatoryBank(SithThing *self,int s)
++{
++    rdVector3 p=self->position;
++    if (!purg.bank && s!=158 && s!=157) return 0;
++    if (!purg.bank) {
++        Bot_PurgatoryReplan(self);
++        purg.bank=p.x<0 ? -1 : 1;
++        purg.until=bot.now+4.0f;
++    }
++    if ((s!=158 && s!=157 && s!=211) ||
++        (s==211 && (p.x*purg.bank>1.24f || bot.now>purg.until || self->attach_flags))) {
++        Bot_PurgatoryReplan(self);
++        return 0;
++    }
++    int jet=mano.version==2 && mano.pending && !(self->physicsParams.flags&SITH_PF_USEGRAVITY);
++    int top=(self->physicsParams.flags&SITH_PF_ONWATERSURFACE)!=0;
++    int rising=s==158 && !top && p.z< -0.18f;
++    rdVector3 aim={purg.bank*1.52f,4.15f,rising ? p.z+1.35f : p.z};
++    Bot_Aim(self,aim,0);
++    if (!rising || self->actorParams.headPYR.x>20.0f)
++        Bot_ThrustAxes(self,Bot_Sub(aim,p),0);
++    if (jet) {
++        int up=Bot_ManowarKey(self,MW_UP);
++        if (up>=0 && p.z<0.13f && self->physicsParams.vel.z<1.05f) bot.keys[up]=1;
++    }
++    if (s==158 && (!top || !bot.previous[INPUT_FUNC_JUMP]))
++        bot.keys[INPUT_FUNC_JUMP]=1;
++    return 1;
++}
++
++/* The northern plain has no other exit. Walk into its recessed bowl,
++   slowing over the tower hatch to avoid running across to the far lip.
++   Target acquisition runs first and can take the controls back each tick. */
++static int Bot_PurgatoryField(SithThing *self)
++{
++    int sector=self->sector->id;
++    if (!purg.fieldMap || (sector!=685 && sector!=686) ||
++        mano.pending || mano.hooking || !(self->physicsParams.flags&SITH_PF_USEGRAVITY)) return 0;
++    if (!purg.returning) {
++        Bot_PurgatoryReplan(self);
++        purg.returning=1;
++        if (purg.trace) fprintf(stderr,"BOT_PURGATORY name=%s t=%.3f event=field-return sector=%d life=%d\n",
++                               bot.name,(double)bot.now,sector,red.life);
++    }
++    rdVector3 center={0.225f,33.700f,self->position.z};
++    rdVector3 d=Bot_Sub(center,self->position);
++    flex_t distance=Bot_Horizontal(d);
++    if (distance>0.18f) Bot_Aim(self,center,0);
++    if (sector==686 || distance<2.0f) {
++        /* Brake horizontal drift in the air while retaining normal gravity. */
++        d.x-=0.32f*self->physicsParams.vel.x;
++        d.y-=0.32f*self->physicsParams.vel.y;
++    }
++    if (Bot_Horizontal(d)>0.08f) Bot_ThrustAxes(self,d,0);
++    return 1;
++}
++
++static int Bot_PurgatoryTransit(SithThing *self)
++{
++    int s=self->sector->id;
++    rdVector3 here=self->position;
++    int moved=purg.last!=s;
++    if (purg.returning && (bot.wasDead || (s!=685 && s!=686))) {
++        purg.returning=0;
++        Bot_PurgatoryReplan(self);
++    }
++    if (bot.wasDead || (moved && purg.last>=0 && Bot_Distance(here,purg.previous)>1.5f))
++        Bot_PurgatoryReplan(self);
++    if (moved && purg.trace)
++        fprintf(stderr,"BOT_PURGATORY name=%s t=%.3f event=enter sector=%d life=%d mask=%x pos=%.3f,%.3f,%.3f\n",
++            bot.name,(double)bot.now,s,red.life,self->actorParams.pPlayer?(unsigned)self->actorParams.pPlayer->respawnMask:0u,(double)here.x,(double)here.y,(double)here.z);
++    purg.previous=here; purg.last=s;
++    /* Ride the intro and the reward/penalty tubes without trying to
++       grapple, thrust against a wall, or spend Force to recover. */
++    if (s==497 || s==498 || s==818 || s==820 || s==819 || s==821) return 1;
++    if (Bot_PurgatoryBank(self,s)) return 1;
++    int grave=s>=507 && s<=512;
++    if (grave && !purg.aisle) {
++        purg.aisle=1; purg.graveX=self->sector->center.x; purg.until=bot.now+8.0f;
++    }
++    if (!purg.aisle) return 0;
++    if ((!grave && s!=501 && s!=506 && s!=499) || bot.now>purg.until) {
++        Bot_PurgatoryReplan(self);
++        return 0;
++    }
++    /* Do not turn west the instant the player origin crosses into
++       sector 501. The feet can still catch on the 0.30-deep grave. */
++    if (grave) {
++        purg.aisle=1;
++        if (self->attach_flags && bot.now>=purg.nextHop) {
++            bot.keys[INPUT_FUNC_JUMP]=1;
++            purg.nextHop=bot.now+0.65f;
++        }
++    } else if (fabsf(here.y-1.75f)<0.15f && self->attach_flags) purg.aisle=2;
++    rdVector3 aim={purg.aisle==1 ? purg.graveX : 2.60f,1.75f,here.z};
++    Bot_Aim(self,aim,0);
++    Bot_ThrustAxes(self,Bot_Sub(aim,here),0);
++    return 1;
++}

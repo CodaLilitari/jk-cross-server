@@ -425,7 +425,10 @@ the switch from, and `event=state` whenever a switch changes.
   recovery looks for a ready trap with an opponent in its zone (for the
   lightning, on the ramp or within 2.5 of it), no teammate there, the bot
   itself clear of it, and the spot in front of the switch no more than
-  `trap_use` units of path away (a Force Jump leg counts its flight). Such
+  `trap_use` units of path away (a Force Jump leg counts its flight).
+  Opponents count until their first death, so traps belong to the opening
+  of a match. [Sprung all match long](CANDIDATE_V179.md#opponents-after-a-respawn)
+  they cost more than they brought. Such
   an opening is taken with `trap_chance`; one passed up is not looked at
   again for four seconds. The lightning is an ambush as well: a bot passing
   within 1.5 of its switch arms it with half that chance, and then leaves

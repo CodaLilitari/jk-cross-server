@@ -1,0 +1,52 @@
+{
+  "candidate": "v171-jkzone-mots-fixes",
+  "repository": "https://github.com/CodaLilitari/OpenJKDF2-MotS-Fixes",
+  "base_branch": "main",
+  "base_commit": "12d43b064e28f1ffd49d8fc50b63420145726b56",
+  "patch": "native/candidate/bot-jkzone-mots-fixes-v171.patch",
+  "compiled_bot_revision": "880f6dfe4a322e845d09d9537dadd2d5cea7377f",
+  "patch_note": "The distributed patch additionally updates a comment and the separate private practice runner. No production logic changed after compilation. Local integration commit IDs are provenance only. Apply the consolidated patch to the public base.",
+  "target": "Linux x86_64, Release, Ubuntu clang 21.1.8, Ninja, -O3, OPENJKDF2_AGENT_HOOKS=OFF",
+  "link": "Ubuntu 24.04 Noble runtime libraries, $ORIGIN, v170 stock GNS and Opus, stripped. Supplied-object relink byte-identical. Modified-libsmacker relink tested with original sources.",
+  "libdatachannel": "bdd115e4f8f303591cb8d1932efed4375036a112",
+  "mbedtls": "82e69999f91126589a28b70dd75b69fbcabe2711",
+  "native_tests": {
+    "hitcheck": 437,
+    "playout": 80,
+    "feed": 129,
+    "demo_playlist": 123,
+    "training_checks": 104,
+    "ctf_spawn_slot": 486,
+    "late_join": 26,
+    "late_join_source": 14
+  },
+  "qa": "qa/sbx-v171.json",
+  "game_assets_included": false,
+  "files": {
+    "native/candidate/bot-jkzone-mots-fixes-v171.patch": {
+      "bytes": 2232110,
+      "sha256": "65b6a63d8ea6758d141a1b8d61879c6083b4cb5de8e6e1befb874fad616a79b5"
+    },
+    "native/candidate/sbx-v171-control.patch": {
+      "bytes": 6312,
+      "sha256": "c8840de300236635cada055c8cdea776f6213d7163da23a8d69c6f961c6dcdb5"
+    },
+    "native/jkzone-relink-linux-x86_64.tar.gz": {
+      "bytes": 7788511,
+      "sha256": "68a7ef370d688aec5f53bd96be3630a15fda74cc6ad9442e7c448c4fdf7f21fd"
+    },
+    "bin/bots-linux-x86_64/jk-bot-jkzone": {
+      "bytes": 10171264,
+      "sha256": "ec80b7c0b18df56174610e145c0f5d7809826bfcb22d6e8770f638e121524f1d"
+    },
+    "bin/bots-linux-x86_64/libGameNetworkingSockets.so": {
+      "bytes": 3687248,
+      "sha256": "9c4e8293bca05cb9abd802dc6030ee3f6a4c636450671c48a11d6ff107802a7b"
+    },
+    "bin/bots-linux-x86_64/libdatachannel.so": {
+      "bytes": 4332032,
+      "sha256": "2efb3ee2d1b391eb5edef59cdf41a34127c1cb8ed57c92a8d806456e8d09b6d4"
+    }
+  },
+  "patch_sha256": "65b6a63d8ea6758d141a1b8d61879c6083b4cb5de8e6e1befb874fad616a79b5"
+}

@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import hashlib
+import io
 import json
 import math
 import os
@@ -30,7 +31,7 @@ import struct
 import subprocess
 import sys
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, BinaryIO, Sequence
 from urllib.parse import urlsplit
 
@@ -49,13 +50,19 @@ from .run import (
     write_json,
 )
 from .settings import (
+    DEFAULT_FORCE_STYLE,
     MOTS_FLAG_RANKED_JEDI,
     MOTS_FLAG_SABERS,
+    default_elite,
     write_behavior,
 )
 from web_bots.join_room import ZONE_RELAY, archive_default_map
 from web_bots.mods import (
     ModMount,
+    _scan_gob_metadata_from_paths,
+    clean_mod_name,
+    encode_tail,
+    fingerprint_sources,
     parse_gob_table,
     parse_mod_gobs,
     resolve_mod_mount,
@@ -159,6 +166,13 @@ def validate_relay_url(url: str) -> str:
     if parsed.scheme == "ws" and parsed.hostname not in ("127.0.0.1", "localhost", "::1"):
         raise ValueError("Plain ws:// relays are restricted to loopback (127.0.0.1 / localhost / ::1).")
     return str(url).strip()
+
+
+def is_public_lobby(url: str) -> bool:
+    """Any spelling of the public lobby's address: capitals, a port, a trailing slash or dot."""
+    host = (urlsplit(url).hostname or "").rstrip(".")
+    zone = urlsplit(ZONE_RELAY).hostname
+    return host == zone or host.endswith("." + zone)
 
 
 def parse_int_flags(value: str | int) -> int:
@@ -535,7 +549,8 @@ def build_seat_env(
     behavior_file: Path,
     persona_file: Path,
     force_side: str = "light",
-    force_style: str = "competitive",
+    force_style: str = DEFAULT_FORCE_STYLE,
+    elite: bool = True,
     taunts: bool = True,
     demo: bool = False,
     direct: bool = True,
@@ -593,6 +608,7 @@ def build_seat_env(
         "JK_BOT_TEAM": str(team),
         "JK_BOT_FORCE_SIDE": force_side,
         "JK_BOT_FORCE_STYLE": force_style,
+        "JK_BOT_ELITE": "1" if elite else "0",
     })
     if mots:
         env["OPENJKMOTS_ROOT"] = str(seat_dir)
@@ -603,6 +619,12 @@ def build_seat_env(
         env["JK_BOT_PASSWORD"] = password
 
     if role == "host":
+        # Only the host uploads spectator assets. Keep all other inherited
+        # JKZone settings filtered and leave invalid rates at the native default.
+        rate_key = "OPENJKDF2_JKZONE_FEED_KIBPS"
+        rate = source_env.get(rate_key, "").lstrip("0")
+        if re.fullmatch(r"[0-9]{3,4}", rate) and 128 <= int(rate) <= 4096:
+            env[rate_key] = rate
         env.update({
             "JK_BOT_JKZONE_HOST": "1",
             "JK_BOT_ROOM_NAME": room_name,
@@ -673,7 +695,8 @@ class ProcessStatsSampler:
     """Lightweight /proc-based RSS (MiB) and CPU% sampler for supervised bot processes."""
 
     def __init__(self) -> None:
-        self._clk_tck = float(os.sysconf("SC_CLK_TCK"))
+        # Windows has neither sysconf nor /proc, so its samples stay empty.
+        self._clk_tck = float(os.sysconf("SC_CLK_TCK")) if hasattr(os, "sysconf") else 100.0
         self._prev: dict[int, tuple[float, float]] = {}  # pid -> (wall_mono, cpu_sec)
         self.samples: list[dict[str, Any]] = []
 
@@ -900,6 +923,8 @@ def launch(args: argparse.Namespace) -> tuple[int, Path]:
         raise ValueError(f"--data directory does not exist: {data}")
     runtime = Path(args.runtime).resolve()
     ensure_separate(data, runtime)
+    if args.command == "host" and args.gameplay_mod in ("manowar2", "manowar3"):
+        _check_manowar_maps(args)
 
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + secrets.token_hex(4)
     run_dir = runtime / f"jkzone-{stamp}"
@@ -913,6 +938,11 @@ def launch(args: argparse.Namespace) -> tuple[int, Path]:
     roster = ([args.host_seat] if args.command == "host" else []) + list(args.seat_list)
     if mots and mode_settings.personalities:
         overrides = personality_map(args.personalities, roster) if args.personalities else {}
+        if args.gameplay_mod == "manowar3":
+            if args.mandalorian_red:
+                overrides[args.mandalorian_red] = "bounty"
+            if "red" in roster:
+                overrides.setdefault("red", "bounty")
         personalities = seat_personalities(roster, "personalities", overrides, profiles)
     else:
         personalities = dict.fromkeys(roster, "auto")
@@ -949,6 +979,8 @@ def launch(args: argparse.Namespace) -> tuple[int, Path]:
         "engine_sha256": engine_sha256,
         "game": mode_settings.game,
         "mode": mode_settings.mode,
+        "friendly_hunters": args.friendly_hunters,
+        "skin_teams": bool(mode_settings.multi_flags & MULTIMODEFLAG_SKIN_TEAMS),
         "demo": bool(args.demo),
         "direct": bool(args.direct),
         "max_rank": mode_settings.max_rank,
@@ -979,6 +1011,8 @@ def launch(args: argparse.Namespace) -> tuple[int, Path]:
         }
     if mod_mount is not None:
         session["mod"] = mod_mount.public()
+        if args.gameplay_mod:
+            session["gameplay_mod"] = args.gameplay_mod
 
     receipt_path = run_dir / "session.json"
     stats_path = run_dir / "stats.jsonl"
@@ -1035,6 +1069,23 @@ def launch(args: argparse.Namespace) -> tuple[int, Path]:
             profiles=profiles,
         )
 
+        mano_class = None
+        if args.gameplay_mod == "manowar3" and mode_settings.personalities:
+            mano_class = MANOWAR3_CLASSES.get(personality)
+            # The mod reassigns stock soldier models to Alliance and nearly all
+            # stock bounty hunters to Alliance. Use class-correct mod skins for
+            # those two classes. Team colors still take priority in team modes.
+            if not mode_settings.teams and mod_mount is not None:
+                custom = {"bounty": ("bobafett.3do", "kyBobaFett.snd"),
+                          "soldier": ("vanguard.3do", "kyBobaFett.snd")}.get(personality)
+                if personality == "jedi" and skin.casefold() == "ky.3do":
+                    custom = ("katarn.3do", "ky.snd")
+                if custom and custom[0] in mod_mount.gob_models:
+                    skin, sound = custom
+
+        if args.gameplay_mod in ("manowar2", "manowar3"):
+            skin, sound = _manowar_skin(args, ident, personality, team, skin, sound)
+
         persona_file = seat_dir / "persona.tsv"
         persona_file.write_text(persona_tsv(ident, profiles) if not args.no_taunts else "", encoding="ascii")
 
@@ -1068,10 +1119,13 @@ def launch(args: argparse.Namespace) -> tuple[int, Path]:
             "hosted": False,
             "requested_team": team,
             "force_side": force_side,
+            "elite": default_elite(ident),
             "saber_color": saber_color,
         }
         if mots:
             record["personality"] = personality
+            if mano_class:
+                record["manowar3_class"] = mano_class
         if seat_style:
             record["sbx_style"] = seat_style
 
@@ -1131,6 +1185,7 @@ def launch(args: argparse.Namespace) -> tuple[int, Path]:
             behavior_file=behavior_file,
             persona_file=persona_file,
             force_side=force_side,
+            elite=record["elite"],
             taunts=not args.no_taunts,
             demo=bool(args.demo),
             direct=bool(args.direct),
@@ -1244,6 +1299,9 @@ def launch(args: argparse.Namespace) -> tuple[int, Path]:
 
         run_started = time.monotonic()
         next_sample = run_started
+        # Lobby handshakes can take multiple engine ticks per seat. Timed
+        # practice can opt in to a full interval with the entire roster.
+        duration_start = None if args.wait_for_roster else run_started
         session["result"] = "running"
         publish()
 
@@ -1263,7 +1321,12 @@ def launch(args: argparse.Namespace) -> tuple[int, Path]:
                     flush=True,
                 )
                 next_sample = now + args.stats_interval
-            if args.seconds > 0 and now - run_started >= args.seconds:
+            if duration_start is None and all(c.record.get("joined") for c in children):
+                duration_start = now
+                session["roster_wait_seconds"] = round(now - run_started, 3)
+                print(f"BOT_ROSTER_READY seats={len(children)} wait={now - run_started:.3f}", flush=True)
+                publish()
+            if args.seconds > 0 and duration_start is not None and now - duration_start >= args.seconds:
                 if not all(c.record.get("joined") for c in children):
                     raise RuntimeError("Duration ended before all bots joined; increase --seconds or inspect logs.")
                 session["result"] = "duration_complete"
@@ -1329,6 +1392,276 @@ class _suppress_all:
         return True
 
 
+# Exact rules archives only. Levels remain separate --episode-gob inputs.
+# One distinctive member per file catches substituted or mislabeled archives
+# without tying the launcher to one binary revision of a mod.
+GAMEPLAY_MODS = {
+    "ninja-kage": ("jk1", "Ninja Kage", "nf-guns", {
+        "Ninja Kage.gob": "misc/snd/kunai.snd",
+    }),
+    "manowar2": ("jk1", "Manowar 2", "ff-guns", {
+        "ManoV2.gob": "cog/jp_up.cog",
+        "ManoSk2.gob": "misc/snd/mp2fett.snd",
+    }),
+    "manowar3": ("mots", "Manowar 3", "personalities", {
+        "Mano3sk.goo": "misc/per/bounty.per",
+        "Mano3sd.goo": "sound/rocketdart.wav",
+    }),
+}
+
+
+# Manowar 3 GUI_PERSONALITY1..4 correspond to the four stock .per *filenames*.
+# Keep the engine, saved character and navigation interfaces in native MotS terms.
+MANOWAR3_CLASSES = {"jedi": "Jedi", "bounty": "Mandalorian",
+                    "scout": "Alliance", "soldier": "VanGuard"}
+
+
+def _native_personalities(text: str, *, allow_manowar3: bool) -> list[str]:
+    names = {label.casefold(): key for key, label in MANOWAR3_CLASSES.items()}
+    result = []
+    for item in text.split(","):
+        seat, sep, label = item.partition("=")
+        token = (label if sep else seat).strip().casefold()
+        if token in names and token != "jedi":
+            if not allow_manowar3:
+                raise ValueError(f"{token} requires --gameplay-mod manowar3.")
+            item = (seat + "=" if sep else "") + names[token]
+        result.append(item)
+    try:
+        return parse_personalities(",".join(result))
+    except argparse.ArgumentTypeError as exc:
+        raise ValueError(str(exc)) from exc
+
+
+def gameplay_options(args: argparse.Namespace) -> None:
+    """Fill missing game and mode, preserving explicit compatible choices."""
+    key = args.gameplay_mod
+    args.friendly_hunters = args.mode == "ktfy-friendly"
+    if key not in ("manowar2", "manowar3"):
+        if (args.mode in ("dm", "tdm", "ktfy-friendly") or args.team_play or
+                args.friendly_fire or args.mandalorian_red is not None):
+            raise ValueError("Manowar options require --gameplay-mod manowar2 or manowar3.")
+    else:
+        if args.mode in ("dm", "tdm"):
+            args.team_play |= args.mode == "tdm"
+            args.mode = GAMEPLAY_MODS[key][2]
+        if args.friendly_hunters:
+            args.mode = "ktfy"
+        if args.team_play and args.mode in (*CTF_MODES, "ktfy"):
+            raise ValueError("CTF and KTFY control their own teams. Remove --team-play.")
+        if args.friendly_fire and not args.team_play:
+            raise ValueError("--friendly-fire requires --team-play or --mode tdm.")
+        if (args.team_play or args.friendly_hunters) and args.multi_flags is not None:
+            raise ValueError("Choose the named team options or --multi-flags, not both.")
+    if isinstance(args.personalities, str):
+        args.personalities = _native_personalities(args.personalities, allow_manowar3=key == "manowar3")
+    if not key:
+        args.mode = args.mode or "ff-guns"
+        return
+    game, _, default_mode, rules = GAMEPLAY_MODS[key]
+    if args.game not in (None, "auto", game):
+        raise ValueError(f"{key} requires --game {game}.")
+    if args.demo:
+        raise ValueError("--gameplay-mod requires retail game data, not --demo.")
+    if args.model_gob or args.mod_pack or args.mod_gobs:
+        raise ValueError("--gameplay-mod uses --mod-dir alone. Remove --model-gob, --mod-pack and --mod-gobs.")
+    if not args.mod_dir or not args.mod_dir.is_dir():
+        raise ValueError(f"{key} requires --mod-dir pointing to an extracted directory with {', '.join(rules)}.")
+    if args.sbx == "1" or args.sbx_style is not None or args.sbx_styles:
+        raise ValueError("--gameplay-mod cannot be combined with --sbx on, --sbx-style or --sbx-styles.")
+    args.game = game
+    args.mode = args.mode or default_mode
+    args.sbx = "0"
+    ext = ".goo" if game == "mots" else ".gob"
+    for archive in args.episode_gobs:
+        if archive.suffix.casefold() != ext or archive.name.casefold() in {n.casefold() for n in rules}:
+            raise ValueError(f"{key}: --episode-gob expects a separate {ext} level archive, got {archive.name!r}.")
+
+
+def _manowar_settings(args: argparse.Namespace, seats: list[str]) -> None:
+    """Separate fixed teams from the moving carrier team in KTFY."""
+    settings = args.mode_settings
+    flags = settings.multi_flags
+    if args.team_play:
+        flags |= MULTIMODEFLAG_TEAMS | MULTIMODEFLAG_SKIN_TEAMS
+        if not args.friendly_fire:
+            flags |= MULTIMODEFLAG_NO_FF
+        settings = replace(settings, multi_flags=flags, teams=True)
+    if settings.mode == "ktfy":
+        # The KFY script consumes bit 1 at startup. It assigns hunters and
+        # the carrier itself, even when the host selected friendly hunters.
+        if flags & MULTIMODEFLAG_SKIN_TEAMS or args.seat_teams:
+            raise ValueError("KTFY assigns its own teams. Do not specify team skins or --seat-teams.")
+        if args.friendly_hunters:
+            flags |= MULTIMODEFLAG_TEAMS
+        args.friendly_hunters = bool(flags & MULTIMODEFLAG_TEAMS)
+        settings = replace(settings, multi_flags=flags, teams=False)
+    elif settings.mode in CTF_MODES:
+        if not settings.teams or flags & MULTIMODEFLAG_SKIN_TEAMS:
+            raise ValueError("CTF uses map team pads and requires teams without skin teams.")
+        if args.command == "host" and args.game == "mots" and args.episode.casefold() in DEFAULT_MAPS:
+            raise ValueError("Manowar 3 CTF requires a separate MotS CTF episode via --episode-gob.")
+    elif settings.teams and not flags & MULTIMODEFLAG_SKIN_TEAMS:
+        raise ValueError("Team deathmatch requires skin teams. Use --team-play.")
+    args.mode_settings = settings
+    seat = args.mandalorian_red
+    if seat is not None:
+        if seat not in seats or settings.teams:
+            raise ValueError("--mandalorian-red requires an active seat outside fixed team modes.")
+        if args.game == "mots":
+            classes = personality_map(args.personalities, seats) if args.personalities else {}
+            if not settings.personalities or classes.get(seat, "bounty") not in ("auto", "bounty"):
+                raise ValueError("--mandalorian-red requires the Mandalorian class in Manowar 3.")
+
+
+def _manowar_skin(args: argparse.Namespace, ident: str, personality: str,
+                  team: int, skin: str, sound: str) -> tuple[str, str]:
+    mounted = args.mod_mount.gob_models
+    if team:
+        # Keep team colors. MotS uses class zero models for skin teams.
+        if args.game == "mots":
+            family = {"bounty": "kyh4", "scout": "kypr", "soldier": "kym13"}.get(personality)
+            if family:
+                return family + ("r.3do" if team == 1 else "y.3do"), "ky.snd"
+        else:
+            return ("kyX0.3do" if team == 1 else "kyU0.3do"), "mp2fett.snd"
+    elif (args.mandalorian_red == ident or (not args.mandalorian_red and ident == "red")):
+        if "redmandot.3do" in mounted and (args.game == "jk1" or personality == "bounty"):
+            return "redmandot.3do", "kyfemale.snd"
+    if not team and args.game == "jk1":
+        body = {"lily": "triton", "red": "jodokast", "jan": "branlen", "boba": "bobafett",
+                "t800": "draskon", "yun": "legion"}.get(ident)
+        if body and body + ".3do" in mounted:
+            return body + ".3do", "mp2fett.snd"
+    return skin, sound
+
+
+def _manowar_bindings(jkl: bytes) -> set[str]:
+    """Only numbered COG instances bind objectives. Both MotS modes can use TYPE 8."""
+    modes = set()
+    in_cogs = False
+    for raw in io.BytesIO(jkl):
+        line = raw.partition(b"#")[0].strip().lower()
+        if line.startswith(b"section"):
+            in_cogs = bool(re.fullmatch(rb"section[ \t]*:[ \t]*cogs", line))
+        elif line == b"end":
+            in_cogs = False
+        elif in_cogs:
+            number, colon, body = line.partition(b":")
+            if not colon or not number.strip().isdigit():
+                continue
+            fields = body.split(None, 3)
+            if not fields or fields[0] not in (b"ctf_main.cog", b"br_ctf_main.cog", b"kfy_main.cog"):
+                continue
+            # Zero is a valid thing index. Later optional bindings can be -1.
+            if len(fields) < 3 or not fields[1].isdigit() or not fields[2].isdigit():
+                raise ValueError("Invalid CTF or KTFY binding. Expected two nonnegative thing indices.")
+            modes.add("ktfy" if fields[0] == b"kfy_main.cog" else "ctf")
+    return modes or {"dm"}
+
+
+def _check_manowar_maps(args: argparse.Namespace) -> None:
+    """Check the actual JKL instance table, including each playlist entry."""
+    archives = {}
+    for archive in args.episode_gobs:
+        key = archive.stem.casefold()
+        if key in archives:
+            raise ValueError(f"Duplicate episode archive for {key}.")
+        archives[key] = archive
+    expected = "ctf" if args.mode in CTF_MODES else "ktfy" if args.mode == "ktfy" else "dm"
+    ext = ".goo" if args.game == "mots" else ".gob"
+    for ep, level in dict.fromkeys([(args.episode, args.map)] + [(ep, level) for ep, level, _ in args.playlist_entries]):
+        archive = archives.get(ep.casefold()) or optional_game_file(args.data, f"episode/{ep}{ext}")
+        if not archive or not archive.is_file():
+            raise ValueError(f"Install {ep}{ext} or specify it with --episode-gob.")
+        try:
+            matches = [(o, size) for name, o, size in parse_gob_table(archive)
+                       if name.replace("\\", "/").casefold() == "jkl/" + level.casefold()]
+            if len(matches) != 1 or not 0 < matches[0][1] <= 64 * 1024 * 1024:
+                raise ValueError(f"Expected one playable {level} in {archive.name}.")
+            with archive.open("rb") as f:
+                f.seek(matches[0][0])
+                jkl = f.read(matches[0][1])
+        except OSError as exc:
+            raise ValueError(f"Could not read {archive.name}: {exc}") from exc
+        actual = _manowar_bindings(jkl)
+        if actual != {expected}:
+            raise ValueError(f"{ep}/{level} has {sorted(actual)} bindings, expected {expected} for {args.mode}.")
+
+
+def _manowar_inventory(files: list[tuple[str, Path]], ctf: bool, *, ktfy: bool = False) -> None:
+    inventories = []
+    for _, path in files:
+        for name, offset, size in parse_gob_table(path):
+            if name.replace("\\", "/").casefold() != "misc/items.dat":
+                continue
+            if not 0 < size <= 1024 * 1024:
+                raise ValueError("Invalid Manowar 3 inventory size.")
+            with path.open("rb") as f:
+                f.seek(offset)
+                inventories.append(f.read(size))
+    if len(inventories) > 1:
+        raise ValueError("Conflicting Manowar 3 inventories.")
+    if not inventories and not (ctf or ktfy):
+        return
+    names = []
+    for line in io.BytesIO(inventories[0] if inventories else b""):
+        fields = line.partition(b"#")[0].lower().split()
+        if fields == [b"end"]:
+            break
+        if len(fields) >= 2 and fields[1] == b"81":
+            if len(fields) < 5:
+                raise ValueError("Incomplete Manowar 3 inventory descriptor at bin 81.")
+            names.append(fields[0])
+    expected = b"redflag" if ctf else b"ysalamiri"
+    if names != [expected]:
+        raise ValueError(f"Manowar 3 needs {expected.decode()} at bin 81. "
+                         "Choose the CTF-specific pack for CTF and the normal pack for all other modes.")
+
+
+def gameplay_mount(args: argparse.Namespace) -> ModMount:
+    """Match a clean --mod-dir fingerprint without mounting the rest of a download."""
+    game, title, _, rules = GAMEPLAY_MODS[args.gameplay_mod]
+    if args.personalities and not args.mode_settings.personalities:
+        raise ValueError("--personalities needs a class-based mode, e.g. --mode personalities.")
+    episodes = [getattr(args, "episode", "")] + [ep for ep, _, _ in args.playlist_entries]
+    for ep in episodes:
+        if (game == "jk1" and ep.casefold().startswith("jkm")) or (
+            game == "mots" and ep.casefold() in ("jk1mp", "jk1ctf", "jk1mpdem")
+        ):
+            raise ValueError(f"{args.gameplay_mod}: episode {ep!r} is incompatible with --game {game}.")
+    root = args.mod_dir.resolve()
+    files = []
+    try:
+        names = list(root.iterdir())
+        for filename, marker in sorted(rules.items()):
+            matches = [p for p in names if p.name.casefold() == filename.casefold()]
+            if not matches:
+                raise ValueError(f"{args.gameplay_mod}: missing {filename} in {root}. Required: {', '.join(rules)}.")
+            if len(matches) != 1 or matches[0].is_symlink() or not matches[0].is_file():
+                raise ValueError(f"{args.gameplay_mod}: expected one regular file named {filename} in {root}.")
+            path = matches[0]
+            members = {name.replace("\\", "/").lstrip("/").casefold()
+                       for name, _, size in parse_gob_table(path) if size}
+            if marker not in members:
+                raise ValueError(f"{args.gameplay_mod}: wrong archive {path.name}, missing {marker}.")
+            files.append((filename, path))
+        models, is_sbx = _scan_gob_metadata_from_paths(p for _, p in files)
+        if is_sbx:
+            raise ValueError("--gameplay-mod cannot mount SBX content.")
+        fp = fingerprint_sources(files)
+    except OSError as exc:
+        raise ValueError(f"Could not read {args.gameplay_mod} from {root}: {exc}") from exc
+    if args.gameplay_mod == "manowar3":
+        # KFY and CTF reuse inventory 81, with different names. Check the
+        # rules pair before startup, never swap the stock inventory into a mod.
+        _manowar_inventory(files, args.mode in CTF_MODES, ktfy=args.mode == "ktfy")
+    name = clean_mod_name(args.mod_name or title)
+    return ModMount(kind="mod_dir", vfs_path=MOD_REL_PATH, name=name, fingerprint=fp,
+                    tail=encode_tail(fp, name), files=tuple(files), gob_models=models,
+                    entry_names=tuple(rel for rel, _ in files))
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -1347,9 +1680,17 @@ def build_parser() -> argparse.ArgumentParser:
         cmd_p.add_argument("--game", choices=("jk1", "mots") if cmd_p is host_p else ("auto", "jk1", "mots"),
                            default=None if cmd_p is host_p else "auto",
                            help="Target game (jk1 or mots; auto-inferred when omitted).")
-        cmd_p.add_argument("--mode", choices=ALL_MODES, default="ff-guns",
+        cmd_p.add_argument("--mode", choices=ALL_MODES + ("dm", "tdm", "ktfy-friendly"), default=None,
                            help="JK1: ff-guns, nf-guns, ff-sabers, nf-sabers, ctf, nf-ctf. "
-                                "MotS: personalities, ranked-jedi, sabers, ktfy, ctf.")
+                                "MotS: personalities, ranked-jedi, sabers, ktfy, ctf. "
+                                "Manowar adds dm, tdm and (in MotS) ktfy-friendly.")
+        cmd_p.add_argument("--team-play", action="store_true",
+                           help="Manowar team deathmatch. Combine with the chosen guns, sabers or class mode.")
+        cmd_p.add_argument("--friendly-fire", action="store_true",
+                           help="Allow teammate damage in Manowar team deathmatch.")
+        cmd_p.add_argument("--mandalorian-red", metavar="SEAT",
+                           help="Wear the optional Mandalorian Red skin on a Manowar seat. "
+                                "Requires redmandot.3do and the Mandalorian class in Manowar 3.")
         cmd_p.add_argument("--demo", action="store_true",
                            help="Enable Free Demo Room mode (-jkzoneDemo / OPENJKDF2_JKZONE_DEMO=1).")
         cmd_p.add_argument("--password", default="", help="Optional room password (<= 31 chars).")
@@ -1360,6 +1701,10 @@ def build_parser() -> argparse.ArgumentParser:
                            help="Single -path model/skin GOB/GOO archive.")
         cmd_p.add_argument("--mod-pack", type=Path, default=None,
                            help="JKWeb packed mod GOB/GOO unpacked into each seat's -path folder.")
+        cmd_p.add_argument("--gameplay-mod", choices=tuple(GAMEPLAY_MODS),
+                           help="Select only required archives in --mod-dir. Defaults: ninja-kage "
+                                "(JK1 nf-guns), manowar2 (JK1 ff-guns), manowar3 (MotS personalities, "
+                                "use --personalities lily=Mandalorian,jan=VanGuard). Override with --mode.")
         cmd_p.add_argument("--mod-dir", type=Path, default=None,
                            help="Unpacked -path mod directory staged into each seat.")
         cmd_p.add_argument("--mod-gobs", action="extend", nargs="+", default=None,
@@ -1375,8 +1720,10 @@ def build_parser() -> argparse.ArgumentParser:
                            default=("lily",), help="Comma-separated seats using a red saber.")
         cmd_p.add_argument("--saber-colors", type=parse_saber_colors, default=None,
                            help="Per-seat saber colors (seat=color,... from " + ", ".join(SABER_COLORS) + ").")
-        cmd_p.add_argument("--personalities", type=parse_personalities, default=None,
-                           help="MotS Personalities classes (seat=class,... or positional).")
+        cmd_p.add_argument("--personalities", default=None,
+                           help="MotS classes (seat=class,... or positional). With --gameplay-mod manowar3 "
+                                "use Jedi, Mandalorian, Alliance, VanGuard or the native jedi, bounty, "
+                                "scout, soldier aliases respectively.")
         cmd_p.add_argument("--seat-teams", type=parse_seat_teams, default=None,
                            help="Team assignments (seat=1|2|red|gold,... or positional).")
         cmd_p.add_argument("--tactics-model", type=Path, default=None,
@@ -1393,6 +1740,8 @@ def build_parser() -> argparse.ArgumentParser:
         cmd_p.add_argument("--multi-flags", default=None, help="Optional sithMultiModeFlags override (dec or 0x hex).")
         cmd_p.add_argument("--seconds", type=float, default=0.0,
                            help="Run duration in seconds after startup (0 = run until SIGINT/SIGTERM).")
+        cmd_p.add_argument("--wait-for-roster", action="store_true",
+                           help="Start --seconds once all requested seats have joined. Join timeouts still apply.")
         cmd_p.add_argument("--join-timeout", type=float, default=60.0,
                            help="Seconds to wait for host/joiners to enter the match.")
         cmd_p.add_argument("--stats-interval", type=float, default=5.0,
@@ -1454,10 +1803,11 @@ def validate_args(args: argparse.Namespace, parser: argparse.ArgumentParser) -> 
             if not SBX_STYLE_RE.fullmatch(args.sbx_style):
                 raise ValueError("--sbx-style must be 1..31 ASCII letters, digits, underscores, or hyphens.")
 
+        gameplay_options(args)
         parsed_flags = parse_int_flags(args.multi_flags) if args.multi_flags is not None else None
 
         if args.command == "host":
-            if args.relay == ZONE_RELAY and not args.public_room:
+            if is_public_lobby(args.relay) and not args.public_room:
                 raise ValueError("Hosting on wss://jediknight.zone/relay requires --public-room confirmation.")
             if not 2 <= args.max_players <= 32:
                 raise ValueError("--max-players must be 2..32.")
@@ -1539,6 +1889,8 @@ def validate_args(args: argparse.Namespace, parser: argparse.ArgumentParser) -> 
                 episode_gobs=args.episode_gobs,
                 personalities=args.personalities,
             )
+            if args.sabers_only and args.mode in (*CTF_MODES, "ktfy"):
+                raise ValueError("--sabers-only cannot replace a CTF or KTFY objective mode.")
             eff_mode = args.mode
             if args.sabers_only and args.game == "jk1" and not eff_mode.endswith("-sabers"):
                 eff_mode = "nf-sabers" if eff_mode.startswith("nf-") else "ff-sabers"
@@ -1553,6 +1905,8 @@ def validate_args(args: argparse.Namespace, parser: argparse.ArgumentParser) -> 
             )
             active_seats = list(args.seat_list)
 
+        if args.gameplay_mod in ("manowar2", "manowar3"):
+            _manowar_settings(args, active_seats)
         if args.personalities:
             if args.game != "mots":
                 raise ValueError("--personalities requires --game mots.")
@@ -1571,7 +1925,7 @@ def validate_args(args: argparse.Namespace, parser: argparse.ArgumentParser) -> 
                 raise ValueError("--saber-colors seats not in this run: " + ", ".join(extra))
 
         args.mod_gobs = parse_mod_gobs(args.mod_gobs)
-        args.mod_mount = resolve_mod_mount(
+        args.mod_mount = gameplay_mount(args) if args.gameplay_mod else resolve_mod_mount(
             model_gob=args.model_gob,
             mod_pack=args.mod_pack,
             mod_dir=args.mod_dir,
@@ -1580,6 +1934,8 @@ def validate_args(args: argparse.Namespace, parser: argparse.ArgumentParser) -> 
             data_dir=args.data if args.data.is_dir() else None,
             game=args.game,
         )
+        if args.mandalorian_red and "redmandot.3do" not in args.mod_mount.gob_models:
+            raise ValueError("--mandalorian-red requires a Manowar pack containing redmandot.3do.")
     except ValueError as exc:
         parser.error(str(exc))
     return args

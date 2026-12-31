@@ -1,0 +1,7 @@
+match,starts,game_events_equal,ref_kills,ref_deaths,ref_kd,new_kills,new_deaths,new_kd,at_least_reference
+orig,32,32,155,68,2.2794,155,68,2.2794,True
+orig-15-host,8,8,48,16,3.0,48,16,3.0,True
+press,32,32,143,59,2.4237,143,59,2.4237,True
+press-15-host,8,8,44,14,3.1429,44,14,3.1429,True
+maul,16,16,61,36,1.6944,61,36,1.6944,True
+sariss,16,16,54,36,1.5,54,36,1.5,True
