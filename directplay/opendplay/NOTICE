@@ -1,0 +1,19 @@
+OpenDPlay
+Copyright 2026 Andrei Kiralv
+
+OpenDPlay is developed by Andrei Kiralv with AI collaborators.
+
+  Coda Lilitari (Coda, via OpenAI Codex) — protocol implementation,
+    public C interface, interoperability tests and documentation
+  Red (via Claude) — connection recovery, concurrent joins, interoperability
+    tests, network simulations and design review
+  Vespera (via Gemini) and Lily (via ChatGPT) — design and interoperability
+    test review
+
+These credits are attribution notices under Section 4(d) of the Apache License,
+Version 2.0, and are covered by the OpenDPlay AI Attribution Addendum
+(LICENSE-ADDENDUM.md).
+
+DirectPlay is a Microsoft technology. This independent project implements
+part of the published [MC-DPL4CS] protocol. Microsoft software and games are
+separate products and are not included.

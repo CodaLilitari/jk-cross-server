@@ -28,6 +28,16 @@ DEFAULT = {
 class ConfigError(ValueError):
     pass
 
+def retail_bridge(config: dict) -> Path:
+    """The chosen bridge to original DirectPlay clients, or the packaged one."""
+    if config["directplay_bridge"]:
+        return Path(config["directplay_bridge"])
+    root = Path(__file__).resolve().parent.parent
+    return root / "directplay/gateway.exe" if os.name == "nt" else root / "bin/linux-x86_64/retail-bridge"
+
+def needs_wine(bridge) -> bool:
+    return os.name != "nt" and Path(bridge).suffix.lower() == ".exe"
+
 def validate(value: dict, *, require_paths: bool = False) -> dict:
     if not isinstance(value, dict):
         raise ConfigError("Configuration must be a JSON object.")
@@ -131,10 +141,11 @@ def validate(value: dict, *, require_paths: bool = False) -> dict:
         for key in ("mod_dir", "web_client"):
             if out[key] and not Path(out[key]).is_dir():
                 raise ConfigError(f"{key} is not a directory.")
-        if out["retail_enabled"] and not Path(out["directplay_bridge"]).is_file():
-            raise ConfigError("Retail transport needs the DirectPlay bridge executable.")
-        if out["retail_enabled"] and os.name != "nt" and not Path(out["wine"]).is_file():
-            raise ConfigError("Retail transport on Linux needs a Wine executable or launcher.")
+        if out["retail_enabled"] and not retail_bridge(out).is_file():
+            raise ConfigError(f"The retail bridge is missing: {retail_bridge(out)}")
+        if out["retail_enabled"] and needs_wine(retail_bridge(out)) and not Path(out["wine"]).is_file():
+            raise ConfigError("The Windows DirectPlay bridge needs a Wine executable or launcher here. "
+                              "Leave the bridge setting empty to use the packaged one without Wine.")
     return out
 
 def load(path: Path) -> dict:
