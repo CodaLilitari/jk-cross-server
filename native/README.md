@@ -24,8 +24,8 @@ For the bundled executable, runtime packages include `libgtk-3-0t64`, `libopenal
 
 ## Optional bot client
 
-`bash native/build_bots.sh` builds `bin/bots-linux-x86_64/jk-bot-client` from the
-same pinned base with **only** `bot-client.patch`. It does not replace the
+`bash native/build_bots.sh` builds `bin/bots-linux-x86_64/jk-bot-client` from
+upstream OpenJKDF2 at `b724b7f5` with **only** `bot-client.patch`. It does not replace the
 dedicated engine. Run bots through `python3 -m bots.run`; see `bots/README.md`.
 
 `BOT_BUILD.json` records the separate executable. The current one is a

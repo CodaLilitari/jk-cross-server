@@ -39,9 +39,11 @@ Original retail clients send game messages to DirectPlay player IDs. Giving a br
 
 The bridge therefore creates real local DirectPlay player objects as transport surrogates. It passes their IDs to the simulation before native or browser connections are admitted. Native and browser peers receive those same IDs as their canonical network identities. Original retail peers keep the IDs assigned by their own DirectPlay connections. Most packets then travel without rewriting embedded player identities.
 
-The actual DirectPlay 5 runtime rejected additional local player objects in a `DPSESSION_CLIENTSERVER` session. The bridge uses the original peer-session layout instead. It translates the host's special canonical ID, 1, to the host's real DirectPlay ID at the retail boundary. Only the source-audited host-ID fields in management messages are translated; arbitrary payload bytes, object GUIDs, and script arguments are not searched and replaced.
+Microsoft's DirectPlay 5 runtime rejected additional local player objects in a `DPSESSION_CLIENTSERVER` session. The bridge uses the original peer-session layout instead. It translates the host's special canonical ID, 1, to the host's real DirectPlay ID at the retail boundary. Only the source-audited host-ID fields in management messages are translated; arbitrary payload bytes, object GUIDs, and script arguments are not searched and replaced.
 
-This arrangement reserves physical DirectPlay slots before all players arrive. A mixed session supports up to 15 playing clients shared by humans and bots; the engine adds the dedicated host separately. The original retail session browser includes reserved transport objects in its displayed player count. The administration panel separately reports the simulation's fully joined players. Native/browser sessions with the retail adapter disabled do not need Wine or a DirectPlay ID pool.
+This arrangement reserves physical DirectPlay slots before all players arrive. A mixed session supports up to 15 playing clients shared by humans and bots; the engine adds the dedicated host separately. The original retail session browser includes reserved transport objects in its displayed player count. The administration panel separately reports the simulation's fully joined players. Native/browser sessions with the retail adapter disabled do not need a DirectPlay ID pool.
+
+Two bridges do this and speak the same protocol with the supervisor. The packaged `retail-bridge` is a native Linux program on [OpenDPlay](https://github.com/CodaLilitari/OpenDPlay). `gateway.exe` uses Microsoft's DirectPlay, on Windows or through Wine. [How they differ](../directplay/README.md)
 
 ## Dedicated-host and join differences
 
@@ -77,7 +79,7 @@ The Python service provides a small local browser panel for selecting JK or MotS
 
 Before startup, the supervisor validates configuration and the selected archive. It stages a separate run tree, normalizes filename case for the Linux engine, and keeps generated registry/profile/log files out of the installed game directory. Archives are hard-linked when possible and copied otherwise. Each run records its settings, episode hash, and logs.
 
-The engine still initializes an OpenGL context during headless startup. The supervisor selects an explicit auto/offscreen/Xvfb/existing-display policy; auto uses SDL offscreen and surfaceless EGL when no display is inherited. Wine and player bots retain separate display environments. Audio uses dummy/null drivers. A valid current session descriptor, in addition to the IPC handshake, is required before startup reports success. Stale descriptors are cleared after disconnect or stop.
+The engine still initializes an OpenGL context during headless startup. The supervisor selects an explicit auto/offscreen/Xvfb/existing-display policy; auto uses SDL offscreen and surfaceless EGL when no display is inherited. Player bots have display environments of their own, and so does Wine where `gateway.exe` is used. Audio uses dummy/null drivers. A valid current session descriptor, in addition to the IPC handshake, is required before startup reports success. Stale descriptors are cleared after disconnect or stop.
 
 Startup waits for the actual engine IPC handshake, checks the game mode, starts the broker, and waits for the DirectPlay identity pool before opening the browser room. A component exit stops the whole session. Optional automatic restart is bounded. Shutdown closes active browser and adapter connections before waiting for their servers, then terminates owned child processes.
 

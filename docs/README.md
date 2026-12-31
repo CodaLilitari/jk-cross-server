@@ -127,5 +127,6 @@ These are kept as written.
 | [`docs/HANDOFF_CODA.md`](HANDOFF_CODA.md) | Red's handoff to Coda for the tactics and movement work, 24 November 2026 |
 | [`docs/HANDOFF_0.5.0-dev.md`](HANDOFF_0.5.0-dev.md) | Red's handoff for JK Cross Server 0.5.0-dev: what was carried over, what was checked, what is open, 16 December 2026 |
 | [`docs/HANDOFF_2026-12-31.md`](HANDOFF_2026-12-31.md) | Red's handoff for bringing the bots to Candidate v180: what was merged, what was checked, what is open, 31 December 2026 |
+| [`docs/HANDOFF_SERVER_2026-12-31.md`](HANDOFF_SERVER_2026-12-31.md) | Red's handoff for the server on OpenJedaii and the retail bridge without Wine, 31 December 2026 |
 | [`PR4.md`](../PR4.md) | Wren's description of the headless bots and coach seat |
 | `qa/*.json` and `qa/*.txt` | Receipts and test output cited by the reports above |
