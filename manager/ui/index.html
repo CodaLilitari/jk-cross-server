@@ -81,8 +81,8 @@
           </div>
           <p class="hint">127.0.0.1 accepts local browser clients. Use 0.0.0.0 to listen on the server's network interfaces. The control panel always stays local.</p>
           <details><summary>Retail bridge and advanced settings</summary><div class="grid two">
-            <label class="span-two">DirectPlay bridge executable<input name="directplay_bridge" spellcheck="false"></label>
-            <label>Wine executable · Linux<input name="wine" spellcheck="false"></label>
+            <label class="span-two">DirectPlay bridge executable<input name="directplay_bridge" spellcheck="false" placeholder="Packaged bridge"></label>
+            <label>Wine executable · for gateway.exe only<input name="wine" spellcheck="false" placeholder="Optional"></label>
             <label>Wine prefix<input name="wine_prefix" spellcheck="false" placeholder="Optional"></label>
             <label>Native IPC port<input name="ipc_port" type="number" min="1024" max="65535" required></label>
             <label>Retail broker port<input name="broker_port" type="number" min="1024" max="65535" required></label>

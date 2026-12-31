@@ -3,7 +3,7 @@ set -euo pipefail
 native_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 project_dir="$(cd "$native_dir/.." && pwd)"
 build_root="${1:-$project_dir/.build-native}"
-base=b724b7f5bc8c01c4b587b959cb1b47b044f70cbd
+base=afab1e7ca0cd42d5511d9a0b12f1bb8c88c29f25
 source_dir="$build_root/source"
 if [[ ! -d "$source_dir/.git" ]]; then
   if [[ -e "$source_dir" ]]; then
@@ -11,7 +11,7 @@ if [[ ! -d "$source_dir/.git" ]]; then
     exit 1
   fi
   mkdir -p "$build_root"
-  git clone https://github.com/shinyquagsire23/OpenJKDF2.git "$source_dir"
+  git clone https://github.com/CodaLilitari/OpenJedaii.git "$source_dir"
   git -C "$source_dir" checkout --detach "$base"
 fi
 [[ "$(git -C "$source_dir" rev-parse HEAD)" == "$base" ]] || {
@@ -27,6 +27,7 @@ fi
 build_dir="$build_root/build"
 cmake -S "$source_dir" -B "$build_dir" -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+  -DOPENJKDF2_JKZONE=OFF -DOPENJKDF2_AGENT_HOOKS=OFF \
   -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON \
   '-DCMAKE_INSTALL_RPATH=$ORIGIN'
 python3 -m venv "$build_dir/cogapp_venv"

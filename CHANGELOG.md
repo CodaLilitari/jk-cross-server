@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### The server on OpenJedaii, and retail players without Wine
+
+- Build the dedicated server from OpenJedaii as of 30 December 2026 instead of upstream OpenJKDF2 from 5 December. It gets the fork's fixes for saber hits, movement, MotS object messages and join slots. Clients and protocols stay the same.
+- Bring original Jedi Knight clients in without Wine or Microsoft's DirectPlay. The new [retail bridge](directplay/README.md#the-packaged-bridge) speaks their protocol through [OpenDPlay](https://github.com/CodaLilitari/OpenDPlay) and is used unless another one is set. Ticking **Retail DirectPlay** is enough on Linux. `gateway.exe` still works through Wine.
+
 ### Adjoin Arena's bots, up to Candidate v180
 
 - Merge Adjoin Arena's bot work since `07f5186` with its history. Cross Server keeps its own version number, updater feed, names and optional browser client. [Handoff note](docs/HANDOFF_2026-12-31.md)

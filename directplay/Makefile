@@ -4,6 +4,10 @@ LDLIBS = -ldplayx -lole32 -lws2_32 -luuid
 
 all: gateway.exe wait_helper.exe
 
+# The bridge without Wine, for Linux and macOS.
+retail-bridge: bridge.c protocol.c protocol.h surrogate_pool.h opendplay/opendplay.c opendplay/opendplay.h opendplay/socket_compat.h
+	cc -std=c11 -O2 -Wall -Wextra -Werror -Iopendplay -o $@ bridge.c protocol.c opendplay/opendplay.c
+
 wait_helper.exe: wait_helper.c
 	$(CC) $(CFLAGS) -o $@.tmp wait_helper.c -luser32
 	mv -f $@.tmp $@
@@ -24,6 +28,6 @@ test: protocol.c protocol.h test_protocol.c departure_policy.h test_departure_po
 	rm -f test_surrogate_pool.tmp
 
 clean:
-	rm -f gateway.exe wait_helper.exe test_protocol.tmp test_departure_policy.tmp test_surrogate_pool.tmp
+	rm -f retail-bridge gateway.exe wait_helper.exe test_protocol.tmp test_departure_policy.tmp test_surrogate_pool.tmp
 
 .PHONY: all clean test
