@@ -31,8 +31,8 @@ from manager.content import archive_index
 from .match_storage import configured_scratch, match_scratch
 from .navigation_memory import LiveNavigationMemory, NavigationMemory, memory_root, navigation_rules, parse_observation
 from .companion import Hub
-from .settings import (MOTS_FLAG_RANKED_JEDI, MOTS_FLAG_SABERS, PERSONALITIES, STOCK_MOTS_EPISODES,
-                       assign_personalities, behavior_values, check_scope, engine_path, mots_model,
+from .settings import (DEFAULT_FORCE_STYLE, MOTS_FLAG_RANKED_JEDI, MOTS_FLAG_SABERS, PERSONALITIES, STOCK_MOTS_EPISODES,
+                       assign_personalities, behavior_values, check_scope, default_elite, engine_path, mots_model,
                        personality_index, resolve_mots_skin, write_behavior)
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -77,7 +77,7 @@ def load_profiles(path: Path = PROFILE_FILE, *, mots: bool = False) -> dict[str,
             raise ValueError(f"{ident}: mots_skin must be a retail MotS models.dat skin.")
         if "mots_personality" in row and row["mots_personality"] not in PERSONALITIES:
             raise ValueError(f"{ident}: mots_personality must be jedi, bounty, scout or soldier.")
-        if row.get("force_side", "light") not in ("light", "dark") or row.get("force_style", "balanced") not in ("balanced", "master", "competitive"):
+        if row.get("force_side", "light") not in ("light", "dark") or row.get("force_style", DEFAULT_FORCE_STYLE) not in ("balanced", "master", "competitive"):
             raise ValueError(f"{ident}: invalid Force side or style.")
         taunts = row.get("taunts")
         if not isinstance(taunts, dict) or set(taunts) != set(EVENTS):
@@ -260,7 +260,8 @@ def prepare_bot(data: Path, directory: Path, profile: dict, *, private_source: b
 
 def bot_environment(engine: Path, directory: Path, run_directory: Path, index: int,
                     display: str, taunts: bool, *, behavior_file: Path | None = None,
-                    team: int = 0, force_side: str = "light", force_style: str = "balanced",
+                    team: int = 0, force_side: str = "light", force_style: str = DEFAULT_FORCE_STYLE,
+                    elite: bool = True,
                     tactics_file: Path | None = None, game: str = "jk",
                     personality: str = "auto") -> dict[str, str]:
     env = {k: v for k, v in os.environ.items()
@@ -272,7 +273,8 @@ def bot_environment(engine: Path, directory: Path, run_directory: Path, index: i
                JK_BOT_PERSONA_FILE=str(directory / "persona.tsv"),
                JK_BOT_CHAT_LOCK=str(run_directory / "chat.lock"),
                JK_BOT_CHAT_PHASE=str(15 + 40 * index), JK_BOT_TAUNTS="1" if taunts else "0",
-               JK_BOT_TEAM=str(team), JK_BOT_FORCE_SIDE=force_side, JK_BOT_FORCE_STYLE=force_style)
+               JK_BOT_TEAM=str(team), JK_BOT_FORCE_SIDE=force_side, JK_BOT_FORCE_STYLE=force_style,
+               JK_BOT_ELITE="1" if elite else "0")
     if game == "mots":
         # InstallHelper reads OPENJKMOTS_ROOT (not OPENJKDF2_ROOT) under -motsCompat.
         env.update(OPENJKMOTS_ROOT=str(directory), JK_BOT_PERSONALITY=personality)
@@ -312,6 +314,15 @@ def group_alive(pid: int) -> bool:
 
 
 def stop_group(process: subprocess.Popen, grace: float = STOP_GRACE) -> None:
+    if os.name == "nt":
+        # Windows has no process groups to signal. The bot client starts no children.
+        if process.poll() is None:
+            process.terminate()
+        try:
+            process.wait(timeout=max(grace, 2))
+        except subprocess.TimeoutExpired as error:
+            raise RuntimeError(f"Owned process {process.pid} did not exit after TerminateProcess.") from error
+        return
     # The leader can have exited while a descendant still owns the group.
     # Reaping the leader is not sufficient evidence that the run is stopped.
     try:
@@ -579,12 +590,13 @@ def launch(config: dict, profiles: list[dict], *, engine: Path, connect: str,
                     shutil.copy2(directory / name, retained / name)
             team = 1 + index % 2 if config["teams"] else 0
             force_side = profile.get("force_side", "light")
-            force_style = profile.get("force_style", "balanced")
+            force_style = profile.get("force_style", DEFAULT_FORCE_STYLE)
             personality = personalities[profile["id"]]
             skin, sound = bot_character(config, profile, personality, team)
             record = {"id": profile["id"], "name": profile["name"], "model": skin,
                       "sound": sound, "directory": str(retained), "joined": False,
-                      "requested_team": team, "force_side": force_side, "force_style": force_style}
+                      "requested_team": team, "force_side": force_side, "force_style": force_style,
+                      "elite": default_elite(profile["id"])}
             if mots:
                 record["personality"] = personality
             session["bots"].append(record)
@@ -597,7 +609,7 @@ def launch(config: dict, profiles: list[dict], *, engine: Path, connect: str,
             try:
                 env = bot_environment(engine, directory, run_directory, index, display, taunts,
                                       behavior_file=engine_behavior, team=team, force_side=force_side,
-                                      force_style=force_style, tactics_file=tactics_file,
+                                      force_style=force_style, elite=record["elite"], tactics_file=tactics_file,
                                       game="mots" if mots else "jk", personality=personality)
                 env["JK_BOT_PERSONA_FILE"] = str(retained / "persona.tsv")
                 for key in tuple(env):

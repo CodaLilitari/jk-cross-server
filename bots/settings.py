@@ -13,6 +13,14 @@ MOTS_PROFILE_IDS = ("mara", "dark_mara", "luke", "vader", "ig88", "scout_trooper
                     "t800", "emperors_hand", "lord_vader")
 BEHAVIOR_FIELDS = ("bots_sabers_only", "bots_fists_peace", "bots_force_enabled")
 
+DEFAULT_FORCE_STYLE = "competitive"
+
+
+def default_elite(profile_id: str) -> bool:
+    """Only the named Scout Trooper gets standard combat, independent of class or skin."""
+    return profile_id != "scout_trooper"
+
+
 GAMES = ("jk1", "mots")
 # MotS jkMultiEntry.multiModeFlags bits (types.h): 0x1000 = ranked Jedi only
 # (clear = Personalities), 0x2000 = saber-only (JKM_SABER.GOO advertises 0x3000).

@@ -1,0 +1,402 @@
+--- a/src/AI/jkBot.c
++++ b/src/AI/jkBot.c
+@@ -5475,6 +5475,7 @@
+         Bot_GuardGround(self);
+         Bot_ReactorHoldSafe(self,departing);
+         Bot_K1Transfer(self,target!=NULL);
++        if (nav.ctf) Bot_ManowarC3Approach(self);
+         Bot_ManowarTick(self,target);
+         Bot_NinjaTick(self,target);
+ #ifdef JKBOT_SBX_ACTIVE
+--- a/src/AI/jkBotManowar.inc
++++ b/src/AI/jkBotManowar.inc
+@@ -10,6 +10,12 @@
+     rdVector3 origin, landing, anchor;
+     flex_t nextMarker, checkUntil, nextScan, scanUntil, castAt, pullAt, nextHook, checkHook, startZ;
+     flex_t reportAt, energy, aimUntil;
++    flex_t jetSample;
++    int jetState, haveMode, team;
++    uint32_t flags;
++    char model[64];
++    uint32_t peerModel[JKPLAYER_NUM_INFOS];
++    flex_t cap, cruise, peerAt;
+ } mano;
+ 
+ static int Bot_Manowar3(void)
+@@ -197,6 +203,256 @@
+     return 1;
+ }
+ 
++/* Only the local player's class script owns these. The inventory key COGs
++ * are momentary switches, not fuel counters. Missing symbols stay unknown. */
++static flex_t Bot_ManowarFuel(SithThing *self)
++{
++    return Bot_CogFlex(self->pCog,"fuel",-1.0f);
++}
++
++static void Bot_ManowarJetTrace(SithThing *self,SithThing *target,int gravity,int wet)
++{
++    int state=gravity|(!!self->attach_flags<<1)|(mano.pending<<2)|(wet<<3);
++    if (bot.now<mano.jetSample && mano.jetState==state) return;
++    mano.jetSample=bot.now+(mano.pending || !self->attach_flags ? 0.068f : 0.20f);
++    mano.jetState=state;
++    fprintf(stderr,"BOT_MANOWAR_JET t=%.3f life=%d version=%d z=%.3f vz=%.3f x=%.3f y=%.3f "
++        "ground=%d gravity=%d wet=%d hp=%.0f pending=%d fuel=%.0f motor=%.0f up=%.0f down=%.0f "
++        "cut=%.0f target=%d fire=%d\n",
++        bot.now,red.life,mano.version,self->position.z,self->physicsParams.vel.z,
++        self->position.x,self->position.y,!!self->attach_flags,gravity,wet,
++        self->actorParams.health,mano.pending,Bot_ManowarFuel(self),
++        Bot_CogFlex(self->pCog,"is_on",-1.0f),sithInventory_GetInventory(self,MW_UP),
++        sithInventory_GetInventory(self,MW_DOWN),mano.version==3?sithInventory_GetInventory(self,MW_STOP):0.0f,
++        !!target,!!(bot.keys[INPUT_FUNC_FIRE1] || bot.keys[INPUT_FUNC_FIRE2]));
++}
++
++/* Read only the ordinary connected-player models, after the network
++ * model update. An initial stock model can precede the selected skin. */
++static void Bot_ManowarPeerTrace(SithThing *self)
++{
++    if (bot.now<mano.peerAt) return;
++    mano.peerAt=bot.now+0.50f;
++    for (int i=0;i<(int)jkPlayer_maxPlayers && i<JKPLAYER_NUM_INFOS;i++) {
++        SithPlayer *p=&jkPlayer_playerInfos[i];
++        SithThing *t=p->pLocalPlayer;
++        if (!(p->flags&1) || !p->playerNetId || !t || t==self ||
++            t->type!=SITH_THING_PLAYER || !t->sector ||
++            (t->flags&(SITH_TF_DEAD|SITH_TF_DISABLED|SITH_TF_DESTROYED)) ||
++            t->renderData.type!=RD_THING_MODEL3 || !t->renderData.model3) continue;
++        const char *name=t->renderData.model3->filename;
++        uint32_t hash=jkBotMots_Hash(name);
++        if (mano.peerModel[i]==hash) continue;
++        mano.peerModel[i]=hash;
++        fprintf(stderr,"BOT_MANOWAR event=peer version=%d slot=%d model=%.63s team=%d t=%.3f life=%d\n",
++            mano.version,i,name,(int)p->teamNum,bot.now,red.life);
++    }
++}
++
++static void Bot_ManowarModeTrace(SithThing *self)
++{
++    Bot_ManowarPeerTrace(self);
++    const char *model=self->renderData.type==RD_THING_MODEL3 && self->renderData.model3 ? self->renderData.model3->filename : "none";
++    int team=self->actorParams.pPlayer ? self->actorParams.pPlayer->teamNum : -1;
++    uint32_t flags=(uint32_t)sithNet_MultiModeFlags;
++    if (mano.haveMode && team==mano.team && flags==mano.flags &&
++        !strncmp(model,mano.model,sizeof(mano.model)-1)) return;
++    mano.haveMode=1; mano.team=team; mano.flags=flags;
++    snprintf(mano.model,sizeof(mano.model),"%s",model);
++    fprintf(stderr,"BOT_MANOWAR event=mode version=%d team=%d flags=0x%x model=%s world_gravity=%.2f "
++        "item118=%s t=%.3f life=%d\n",mano.version,team,(unsigned)flags,mano.model,bot.world->gravity,
++        mano.version==2 ? "item_breather.cog" : "other",bot.now,red.life);
++}
++
++/* Require a dry, reachable floor for a discretionary climb. The jet applies
++ * horizontal impulses from the normal movement keys, even with UP released.
++ * Project the initial drift and check headroom over the landing too. */
++static int Bot_ManowarPad(SithThing *self)
++{
++    rdVector3 p=self->position, floor;
++    SithSector *fsec=NULL;
++    p.x+=0.65f*self->physicsParams.vel.x;
++    p.y+=0.65f*self->physicsParams.vel.y;
++    p.z+=0.12f;
++    SithSector *s=Bot_SectorAt(&p,self->sector);
++    return Bot_SectorSafe(s) && Bot_Floor(p,s,0.86f,&floor,&fsec) && Bot_SectorSafe(fsec) &&
++        !Bot_SectorNonDryGround(fsec) && !Bot_NearLethalDrop(self,floor,fsec,0.50f) &&
++        !Bot_SectorLethalTrap(self,floor,fsec) && !Bot_OnFloorDoor(floor,fsec) &&
++        Bot_CeilingHeightAt(self,floor,fsec,0.85f)>0.76f;
++}
++
++/* In M3Gravity the entire world has zero acceleration. A cut restores
++ * USEGRAVITY but cannot make a hovering player land. Use a brief impulse
++ * toward a visible enemy's elevation or the open middle of the current
++ * sector. Never chase an unseen opponent or wait for ground to shut down. */
++static void Bot_ManowarDrift(SithThing *self,SithThing *target,int up,int down,int gravity,int wet,int trace)
++{
++    int cut=Bot_ManowarKey(self,MW_STOP);
++    if (cut<0) return;
++    /* A position correction can restore the gravity flag without
++     * stopping kyle_m.cog. Confirm shutdown using our actual motor,
++     * otherwise a corrected client can burn all its fuel while idle. */
++    int motor=Bot_CogFlex(self->pCog,"is_on",gravity ? 0.0f : 1.0f)>0.0f;
++    if (!mano.pending && motor) {
++        bot.keys[cut]=1;
++        return;
++    }
++    flex_t vz=self->physicsParams.vel.z;
++    if (!mano.pending) {
++        if (!gravity || wet || bot.now<mano.next || bot.forceBin>=0 || bot.previous[up] ||
++            !Bot_SectorSafe(self->sector) || fabsf(vz)>0.60f ||
++            Bot_InUpwardThrustColumn(self,NULL)) return;
++        mano.next=bot.now+0.25f;
++        flex_t fuel=Bot_ManowarFuel(self);
++        if (fuel<100.0f) return;
++        int visible=target && Bot_VisibleTarget(self,target);
++        flex_t z=visible ? target->position.z : self->sector->center.z;
++        flex_t gap=z-self->position.z;
++        /* Some zero-g spawns are attached to shelves. Only depart
++         * upward from those, never fire DOWN against a supporting floor. */
++        if (!isfinite(gap) || (self->attach_flags && gap<0.0f) ||
++            fabsf(gap)<(visible ? 0.85f : 1.20f)) return;
++        rdVector3 p=self->position;
++        p.z+=gap>0 ? 1.5f : -1.5f;
++        rdVector3 top=self->position;
++        top.z+=0.33f; /* 116 always fires the first, upward impulse. */
++        if (!Bot_Clear(self,self->sector,self->position,top,self->moveSize,1) ||
++            !Bot_Clear(self,self->sector,self->position,p,self->moveSize,1) ||
++            !Bot_SectorSafe(Bot_SectorAt(&p,self->sector))) return;
++        mano.pending=1; mano.lifted=mano.descent=0;
++        mano.cap=gap>0 ? 1.0f : -1.0f;
++        mano.cruise=fabsf(gap)<2.4f ? 0.61f : 0.90f;
++        mano.height=self->position.z; mano.began=bot.now;
++        if (trace) fprintf(stderr,"BOT_MANOWAR event=ignite t=%.3f z=%.3f vz=%.2f why=drift fuel=%.0f dir=%.0f gap=%.2f\n",
++            bot.now,mano.height,vz,fuel,mano.cap,gap);
++    }
++    flex_t age=bot.now-mano.began;
++    if (motor && !mano.lifted) {
++        mano.lifted=1;
++        if (trace) fprintf(stderr,"BOT_MANOWAR event=engaged t=%.3f z=%.3f\n",bot.now,self->position.z);
++    }
++    if (!motor && (mano.lifted || wet || age>0.48f)) {
++        if (trace) fprintf(stderr,"BOT_MANOWAR event=%s t=%.3f dz=%.3f ground=%d\n",
++            mano.lifted?"off":"unavailable",bot.now,self->position.z-mano.height,!!self->attach_flags);
++        mano.pending=0; mano.next=bot.now+2.4f;
++        return;
++    }
++    if ((motor && gravity) || wet || age>0.68f || (mano.lifted && (vz*mano.cap>=mano.cruise ||
++        Bot_ManowarFuel(self)<=75.0f))) mano.descent=1;
++    /* Horizontal air thrust in this mod also requires the running
++     * motor. A bot with no route can drift to a halt in open space. */
++    if (!self->attach_flags && !target && !bot.followingRoute &&
++        !bot.axes[INPUT_FUNC_FORWARD] && !bot.axes[INPUT_FUNC_SLIDE]) {
++        rdVector3 d=Bot_Sub(self->sector->center,self->position);
++        d.z=0;
++        flex_t len=Bot_Horizontal(d);
++        if (len>1.0f) {
++            rdVector3 ahead=self->position;
++            ahead.x+=d.x/len; ahead.y+=d.y/len;
++            if (Bot_Clear(self,self->sector,self->position,ahead,self->moveSize,1) &&
++                Bot_SectorSafe(Bot_SectorAt(&ahead,self->sector)))
++                Bot_ThrustAxes(self,d,0);
++        }
++    }
++    if (mano.descent) bot.keys[cut]=1;
++    else bot.keys[!mano.lifted || mano.cap>0 ? up : down]=1;
++}
++
++static void Bot_ManowarJet(SithThing *self,SithThing *target,int up,int down,int gravity,int wet,int trace)
++{
++    if (up<0 || down<0) { mano.pending=0; return; }
++    /* A CTF spectator must first reach a team pad. If the team resets
++     * mid-flight, still allow the normal descent or engine cutoff. */
++    if (!mano.pending && nav.ctf && (!self->actorParams.pPlayer ||
++        self->actorParams.pPlayer->teamNum==0)) return;
++    if (mano.version==3 && bot.world->gravity==0.0f) {
++        Bot_ManowarDrift(self,target,up,down,gravity,wet,trace);
++        return;
++    }
++    flex_t vz=self->physicsParams.vel.z;
++    if (!mano.pending) {
++        if (!gravity || wet || bot.now<mano.next || bot.previous[up] || bot.forceBin>=0 ||
++            nav.waterExitUntil>bot.now || Bot_InUpwardThrustColumn(self,NULL)) return;
++        /* Only 3 can cut the motor over an ordinary drop. A normal jump,
++         * lift or thrust column already supplies its own movement. */
++        int rescue=!self->attach_flags && mano.version==3 && vz<-1.55f;
++        int jump=!!bot.keys[INPUT_FUNC_JUMP];
++        int tactical=0, climb=0;
++        if (!rescue) {
++            if (!(self->attach_flags&SITH_ATTACH_SURFACE) || (!jump && vz<-0.085f) ||
++                nav.liftStep || nav.forceJumpPending || nav.runPhase ||
++                !Bot_SectorSafe(self->sector) || Bot_SectorNonDryGround(self->sector) ||
++                Bot_ActuallyOnWaterSurface(self)) return;
++            if (bot.followingRoute && bot.routePos>=0 && bot.routePos<bot.routeCount) {
++                int node=bot.route[bot.routePos];
++                if (node>=0 && node<bot.nNodes && bot.routeMode==BOT_ROUTE_WALK) {
++                    rdVector3 to=Bot_Sub(bot.nodes[node].pos,self->position);
++                    climb=to.z>0.30f && to.z<0.95f && Bot_Horizontal(to)<1.70f;
++                }
++            }
++            if (target && !jump && !climb) {
++                rdVector3 d=Bot_Sub(target->position,self->position);
++                flex_t range=Bot_Horizontal(d);
++                if (Bot_VisibleTarget(self,target)) {
++                    climb=d.z>0.38f && range<2.8f;
++                    tactical=!climb && !bot.sabersOnly && !bot.routeAim && !nav.ktfy && !nav.ctf &&
++                        !Bot_IsMeleeWeapon(sithInventory_GetCurrentWeapon(self)) &&
++                        range>1.9f && range<6.5f && d.z>-0.15f && d.z<1.0f;
++                }
++            }
++            if (!climb && !jump && !tactical) return;
++        }
++        /* Damaging shots set fuel to 75. Let it recover on the ground
++         * before taking off again. Keep the reserve available for falls. */
++        flex_t fuel=Bot_ManowarFuel(self);
++        if (fuel>=0 && fuel<(rescue?8.0f:90.0f)) return;
++        if (!rescue) {
++            if ((mano.version==2 || tactical || !jump) && !Bot_ManowarPad(self)) return;
++            flex_t room=Bot_CeilingHeightAt(self,self->position,self->sector,1.35f);
++            if (room<(tactical ? 1.06f : 0.63f)) return;
++            mano.cap=Bot_Min(room-0.28f,tactical ? 0.74f : 0.90f);
++        } else mano.cap=0.30f;
++        mano.began=bot.now; mano.height=self->position.z;
++        mano.pending=1; mano.lifted=mano.descent=0;
++        if (trace) fprintf(stderr,"BOT_MANOWAR event=ignite t=%.3f z=%.3f vz=%.2f why=%s fuel=%.0f\n",
++            bot.now,mano.height,vz,rescue?"fall":jump?"jump":climb?"climb":"combat",fuel);
++    }
++    flex_t age=bot.now-mano.began, dz=self->position.z-mano.height;
++    if (!gravity && !mano.lifted) {
++        mano.lifted=1;
++        if (trace) fprintf(stderr,"BOT_MANOWAR event=engaged t=%.3f z=%.3f\n",bot.now,self->position.z);
++    }
++    if (gravity && (mano.lifted || age>0.48f || wet)) {
++        if (trace) fprintf(stderr,"BOT_MANOWAR event=%s t=%.3f dz=%.3f ground=%d\n",
++            mano.lifted?"off":"unavailable",bot.now,dz,!!self->attach_flags);
++        mano.next=bot.now+(mano.lifted?1.85f:5.0f); mano.pending=0;
++        return;
++    }
++    /* Both scripts pulse every tenth of a second. Coasting removes UP but
++     * leaves gravity off. Brake before the apex, allowing for one last pulse
++     * and the different impulses (80 in 2, 60 in 3). */
++    flex_t fuel=Bot_ManowarFuel(self), rise=Bot_Max(vz,0.0f);
++    int damaged=fuel>=0 && fuel<=75.0f;
++    flex_t stop=dz+0.10f*rise+rise*rise*(mano.version==2?0.096f:0.128f);
++    if (!mano.descent && (wet || age>0.50f || (mano.lifted &&
++        (damaged || stop>=mano.cap || vz>=1.33f)))) {
++        if (trace) fprintf(stderr,"BOT_MANOWAR event=coast t=%.3f dz=%.3f vz=%.2f\n",bot.now,dz,vz);
++        mano.descent=1;
++    }
++    if (!mano.descent) { bot.keys[up]=1; return; }
++    if (!wet && !damaged && age<0.85f && stop<mano.cap) return;
++    if (mano.version==3) {
++        int cut=Bot_ManowarKey(self,MW_STOP);
++        /* Cutting a rising engine in zero gravity never produces a fall.
++         * In normal gravity cut on descent over a supported drop. */
++        if (cut>=0 && (wet || (bot.world->gravity>0.01f && vz<0.2f &&
++            !Bot_DropIsLethal(self->position,self->sector)))) {
++            bot.keys[cut]=1; return;
++        }
++    }
++    if (vz>(damaged || age>1.6f ? -0.72f : -0.47f)) bot.keys[down]=1;
++}
++
+ static void Bot_ManowarTick(SithThing *self,SithThing *target)
+ {
+     if (!mano.version) return;
+@@ -209,6 +465,8 @@
+     int gravity=(self->physicsParams.flags&SITH_PF_USEGRAVITY)!=0;
+     int wet=(self->sector->flags&SITH_SECTOR_UNDERWATER)!=0;
+     int trace=getenv("ADJOIN_RED_TRACE")!=NULL;
++    if (trace) Bot_ManowarModeTrace(self);
++    if (trace && up>=0 && down>=0) Bot_ManowarJetTrace(self,target,gravity,wet);
+     if (Bot_Manowar3()) {
+         int cls=Bot_MotsSelfPersonality(self);
+         if (trace && !mano.reported) {
+@@ -272,53 +530,5 @@
+             }
+         }
+     }
+-    if (up<0 || down<0) { mano.pending=0; return; }
+-    if (!mano.pending) {
+-        if (!gravity || wet || bot.now<mano.next || bot.previous[up] || bot.forceBin>=0 ||
+-            Bot_InUpwardThrustColumn(self,NULL)) return;
+-        /* Assist an ascent, or brake an uncontrolled fall. */
+-        int climb=bot.keys[INPUT_FUNC_JUMP] ||
+-            (target && target->position.z-self->position.z>0.38f &&
+-             Bot_Distance(self->position,target->position)<2.8f && Bot_VisibleTarget(self,target));
+-        if (!(climb && self->attach_flags) &&
+-            (self->attach_flags || self->physicsParams.vel.z>-1.55f)) return;
+-        /* Two has no kill switch. Require a dry launch and a dry
+-           landing ahead, since a water surface will not disengage it. */
+-        if (mano.version==2) {
+-            if (!self->attach_flags) return;
+-            rdVector3 p=self->position, floor;
+-            SithSector *fsec=NULL;
+-            p.x+=0.65f*self->physicsParams.vel.x;
+-            p.y+=0.65f*self->physicsParams.vel.y;
+-            p.z+=0.12f;
+-            SithSector *s=Bot_SectorAt(&p,self->sector);
+-            if (!s || !Bot_Floor(p,s,0.86f,&floor,&fsec) || !fsec ||
+-                Bot_SectorNonDryGround(fsec) || Bot_NearLethalDrop(self,p,s,0.50f)) return;
+-        }
+-        if (Bot_CeilingHeightAt(self,self->position,self->sector,0.7f)<0.45f) return;
+-        mano.began=bot.now; mano.height=self->position.z;
+-        mano.pending=1; mano.lifted=mano.descent=0;
+-        if (trace) fprintf(stderr,"BOT_MANOWAR event=ignite t=%.2f z=%.3f vz=%.2f\n",bot.now,mano.height,self->physicsParams.vel.z);
+-    }
+-    flex_t age=bot.now-mano.began, dz=self->position.z-mano.height;
+-    if (!gravity && !mano.lifted) {
+-        mano.lifted=1;
+-        if (trace) fprintf(stderr,"BOT_MANOWAR event=engaged t=%.2f z=%.3f\n",bot.now,self->position.z);
+-    }
+-    if (gravity && (mano.lifted || age>0.48f || wet)) {
+-        if (trace) fprintf(stderr,"BOT_MANOWAR event=%s t=%.2f dz=%.3f ground=%d\n",
+-            mano.lifted?"off":"unavailable",bot.now,dz,!!self->attach_flags);
+-        mano.next=bot.now+(mano.lifted?2.0f:5.0f); mano.pending=0;
+-        return;
+-    }
+-    if (!mano.descent && (wet || age>0.52f || (mano.lifted && (dz>0.36f || self->physicsParams.vel.z>1.25f)))) {
+-        if (trace) fprintf(stderr,"BOT_MANOWAR event=coast t=%.2f dz=%.3f vz=%.2f\n",bot.now,dz,self->physicsParams.vel.z);
+-        mano.descent=1;
+-    }
+-    if (!mano.descent) bot.keys[up]=1;
+-    else if (wet || age>0.75f || dz>0.65f) {
+-        int cut=mano.version==3 ? Bot_ManowarKey(self,MW_STOP) : -1;
+-        if (cut>=0 && (wet || !Bot_DropIsLethal(self->position,self->sector))) bot.keys[cut]=1;
+-        else if (self->physicsParams.vel.z>-0.65f) bot.keys[down]=1;
+-    }
++    Bot_ManowarJet(self,target,up,down,gravity,wet,trace);
+ }
+--- a/src/AI/jkBotNavigate.inc
++++ b/src/AI/jkBotNavigate.inc
+@@ -1421,6 +1421,53 @@
+     return 1;
+ }
+ 
++static int Bot_Manowar3(void);
++
++/* The two WBW Challenge lobby doors have a 0.125 step and a 0.25 opening.
++   A wall-clearance detour here can oscillate between the jambs. Approach
++   squarely, tap jump at the sill, then hand off to normal pad crossing.
++   Bot_C3ReadDoors verifies the world and scripts before binding six doors. */
++static int Bot_ManowarC3Approach(SithThing *self)
++{
++    if (!nav.ctf || !self->actorParams.pPlayer || self->actorParams.pPlayer->teamNum!=0 ||
++        bot.now>9.0f || !self->sector || nav.crossingEntry ||
++        nav.objective!=BOT_OBJECTIVE_JOIN || c3Access.count!=6 || !Bot_Manowar3() ||
++        !Bot_NameIs(bot.world->map_jkl_fname,"br_ctf_challenge.jkl") ||
++        nav.mark[0]!=789 || nav.mark[1]!=787) return 0;
++    int redSide=nav.requestedTeam==1;
++    int room=self->sector->id;
++    if (room!=636 && room!=(redSide ? 649 : 647) && room!=(redSide ? 648 : 646)) return 0;
++    for (int i=0;i<nav.entryCount;i++) {
++        BotTeamEntry *entry=&nav.entries[i];
++        if (entry->team!=nav.requestedTeam || entry->chute || entry->node<0 ||
++            entry->node>=bot.nNodes || !bot.nodes[entry->node].sector ||
++            bot.nodes[entry->node].sector->id!=(redSide ? 648 : 646)) continue;
++        rdVector3 goal=bot.nodes[entry->node].pos;
++        nav.selectedEntry=i;
++        if (Bot_Horizontal(Bot_Sub(goal,self->position))<0.17f) return 0;
++        flex_t sign=redSide ? -1.0f : 1.0f;
++        flex_t gap=sign*((redSide ? 2.05f : 3.35f)-self->position.y);
++        flex_t dx=20.70f-self->position.x;
++        flex_t side=dx-0.075f*self->physicsParams.vel.x;
++        rdVector3 direction={Bot_Clamp(side*7.0f,-1.0f,1.0f),sign,0};
++        if (room==636 && (fabsf(side)>0.044f || fabsf(dx)>0.055f))
++            direction.y=sign*Bot_Clamp((gap-0.29f)*4.0f,-0.5f,1.0f);
++        else if (room==636 && gap>0 && gap<0.29f && fabsf(dx)<0.038f &&
++                 fabsf(self->physicsParams.vel.x)<0.25f && self->position.z<5.38f &&
++                 (self->attach_flags&SITH_ATTACH_SURFACE) && !bot.previous[INPUT_FUNC_JUMP] &&
++                 bot.now>=bot.nextJump) {
++            bot.keys[INPUT_FUNC_JUMP]=1;
++            bot.nextJump=bot.now+0.8f;
++        }
++        nav.waitUntil=bot.now+0.12f;
++        bot.followingRoute=0; bot.routeAim=1;
++        Bot_Aim(self,goal,0);
++        Bot_ThrustAxes(self,direction,0);
++        return 1;
++    }
++    return 0;
++}
++
+ static int Bot_JoinMove(SithThing *self)
+ {
+     if (!nav.ctf || !self->actorParams.pPlayer || self->actorParams.pPlayer->teamNum!=0) {

@@ -1,0 +1,57 @@
+--- a/src/AI/jkBotSbx.inc
++++ b/src/AI/jkBotSbx.inc
+@@ -1473,13 +1473,19 @@
+ 
+     /* Take a clean Grip in saber range before a discretionary push/throw.
+        Keep urgent ringouts, enemy protection, cast readiness and void reserves. */
+-    if (dist<=0.99f && aimError<=15.0f && mana>=80.0f &&
++    int quickGrip = Bot_SbxCurrentStance(self)==JKBSBX_STANCE_MAUL_STAFF &&
++        Bot_SbxPairedMatch(sithInventory_GetCurrentWeapon(self),Bot_SbxCurrentStance(self),
++                           Bot_SbxGuessEnemyWeapon(target),target,Bot_SbxPuppetName(target),0);
++    if (dist<=0.99f && aimError <= (quickGrip ? 26.0f : 15.0f) && mana>=80.0f &&
+         sithInventory_GetInventory(self,SITHBIN_F_GRIP)>0 &&
+-        Bot_RequestForce(self,SITHBIN_F_GRIP,0.46f,slot)) return 1;
++        Bot_RequestForce(self,SITHBIN_F_GRIP,quickGrip ? 0.145f : 0.46f,slot)) return 1;
+ 
+     /* Against a visible long saber, save Force for the next clean Grip.
+        Urgent ledge pushes were evaluated above. */
+-    int bankGrip = Bot_SbxVsLong(self, target) &&
++    int bankGrip = (Bot_SbxVsLong(self, target) ||
++        (Bot_SbxCurrentStance(self)==JKBSBX_STANCE_MAUL_STAFF &&
++         Bot_SbxPairedMatch(sithInventory_GetCurrentWeapon(self), Bot_SbxCurrentStance(self),
++                            Bot_SbxGuessEnemyWeapon(target), target, Bot_SbxPuppetName(target), 0))) &&
+         sithInventory_GetInventory(self,SITHBIN_F_GRIP)>0 &&
+         sithInventory_IsInventoryAvailable(self,SITHBIN_F_GRIP) &&
+         sithInventory_GetInventory(self,SITHBIN_S_DARK)!=1;
+@@ -1885,13 +1891,17 @@
+     int paired = enemy != JKBSBX_WEAP_LONG;
+     if (paired) {
+         if (!(target->jkFlags & JKBSBX_FLAG_DUALSABERS) ||
+-            Bot_Horizontal(Bot_Sub(target->position, self->position)) >= 0.54f ||
++            Bot_Horizontal(Bot_Sub(target->position, self->position)) >= 1.06f ||
+             !Bot_SbxPairedMatch(sithInventory_GetCurrentWeapon(self), Bot_SbxCurrentStance(self),
+                                 enemy, target, Bot_SbxPuppetName(target), 0)) return 0;
+     } else if (!jkBotSbx_LongMatch(sithInventory_GetCurrentWeapon(self),
+                                      Bot_SbxCurrentStance(self), enemy)) return 0;
+ 
+-    if (sbx.holdingGripTarget ||
++    int zone = paired && Bot_SbxCurrentStance(self)==JKBSBX_STANCE_MAUL_STAFF &&
++        sithInventory_GetInventory(self,SITHBIN_F_GRIP)>0 &&
++        (sbx.holdingGripTarget || bot.forceBin==SITHBIN_F_GRIP || 1);
++    if (paired && !zone && Bot_Horizontal(Bot_Sub(target->position, self->position)) >= 0.54f) return 0;
++    if ((sbx.holdingGripTarget && !zone) ||
+         bot.routeAim || bot.followingRoute || bot.keys[INPUT_FUNC_JUMP] ||
+         bot.keys[INPUT_FUNC_DUCK] || bot.nextRecovery > 0 || nav.seekingSurface ||
+         nav.combatJumpUntil > bot.now || Bot_ObjectiveUrgent(self) || Bot_NavigationWaiting(self) ||
+@@ -1916,7 +1926,10 @@
+     /* When the long blade has already crossed the retreat line, step
+        inside its reach instead of staying in front of the point. Use
+        the normal hook key only when the target is close and not leaving. */
+-    if (distance < 0.54f) {
++    if (zone && distance > 0.0f) {
++        step = projected < 0.69f ? -1.0f : (projected > 0.83f ? 1.0f : 0.0f);
++        slide = step < 0.0f ? 0.16f : 0.45f;
++    } else if (distance < 0.54f) {
+         step = distance > 0.145f ? 1.0f : 0.0f;
+         slide = 0.05f;
+         int key = Bot_PowerKey(JKBSBX_BIN_EVASION);

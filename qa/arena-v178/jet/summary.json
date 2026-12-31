@@ -1,0 +1,1184 @@
+{
+  "control2": [
+    {
+      "slot": 0,
+      "launches": 6,
+      "reported_off": 5,
+      "flights": [
+        {
+          "t": 12.86,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.097,
+          "ground_at_off": 1
+        },
+        {
+          "t": 18.78,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.575,
+          "ground_at_off": 1
+        },
+        {
+          "t": 27.96,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.077,
+          "ground_at_off": 1
+        },
+        {
+          "t": 31.61,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.398,
+          "ground_at_off": 1
+        },
+        {
+          "t": 36.78,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": -0.32,
+          "ground_at_off": 1
+        },
+        {
+          "t": 41.53,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": false
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "launches": 3,
+      "reported_off": 3,
+      "flights": [
+        {
+          "t": 8.06,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.51,
+          "ground_at_off": 1
+        },
+        {
+          "t": 16.89,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": -0.015,
+          "ground_at_off": 1
+        },
+        {
+          "t": 37.14,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.051,
+          "ground_at_off": 1
+        }
+      ]
+    }
+  ],
+  "control3": [
+    {
+      "slot": 0,
+      "launches": 4,
+      "reported_off": 4,
+      "flights": [
+        {
+          "t": 1.15,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.617,
+          "ground_at_off": 0
+        },
+        {
+          "t": 10.42,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.765,
+          "ground_at_off": 0
+        },
+        {
+          "t": 17.43,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": -0.057,
+          "ground_at_off": 1
+        },
+        {
+          "t": 19.57,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.56,
+          "ground_at_off": 0
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "launches": 1,
+      "reported_off": 1,
+      "flights": [
+        {
+          "t": 3.31,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": -0.07,
+          "ground_at_off": 1
+        }
+      ]
+    }
+  ],
+  "trace2": [
+    {
+      "slot": 0,
+      "launches": 5,
+      "reported_off": 4,
+      "fuel_end": 500,
+      "confirmed_off": 4,
+      "airborne_trigger": 5,
+      "landed": 4,
+      "lifts": 5,
+      "lifts_landed": 4,
+      "flights": [
+        {
+          "t": 5.14,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.613,
+          "ground_at_off": 1,
+          "motor_off": true,
+          "landed_after": 1.501,
+          "landing_gain": 0.613,
+          "fuel_floor": 64,
+          "fuel_start": 500,
+          "air_trigger": true,
+          "peak_gain": 1.042,
+          "motor_run": 1.4
+        },
+        {
+          "t": 10.74,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": false,
+          "motor_off": false,
+          "fuel_floor": 65,
+          "fuel_start": 105,
+          "air_trigger": true,
+          "peak_gain": 1.324
+        },
+        {
+          "t": 30.47,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": -0.037,
+          "ground_at_off": 1,
+          "motor_off": true,
+          "landed_after": 1.67,
+          "landing_gain": -0.037,
+          "fuel_floor": 483,
+          "fuel_start": 500,
+          "air_trigger": true,
+          "peak_gain": 0.791,
+          "motor_run": 1.6
+        },
+        {
+          "t": 34.84,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": -0.002,
+          "ground_at_off": 1,
+          "motor_off": true,
+          "landed_after": 2.0,
+          "landing_gain": -0.003,
+          "fuel_floor": 472,
+          "fuel_start": 492,
+          "air_trigger": true,
+          "peak_gain": 0.866,
+          "motor_run": 1.9
+        },
+        {
+          "t": 39.26,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 1.514,
+          "ground_at_off": 1,
+          "motor_off": true,
+          "landed_after": 1.78,
+          "landing_gain": 1.514,
+          "fuel_floor": 478,
+          "fuel_start": 496,
+          "air_trigger": true,
+          "peak_gain": 1.76,
+          "motor_run": 1.7
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "launches": 3,
+      "reported_off": 2,
+      "fuel_end": 74,
+      "confirmed_off": 2,
+      "airborne_trigger": 3,
+      "landed": 2,
+      "lifts": 2,
+      "lifts_landed": 2,
+      "flights": [
+        {
+          "t": 2.84,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.065,
+          "ground_at_off": 1,
+          "motor_off": true,
+          "landed_after": 1.901,
+          "landing_gain": 0.065,
+          "fuel_floor": 481,
+          "fuel_start": 500,
+          "air_trigger": true,
+          "peak_gain": 0.857,
+          "motor_run": 1.8
+        },
+        {
+          "t": 9.27,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.693,
+          "ground_at_off": 1,
+          "motor_off": true,
+          "landed_after": 1.171,
+          "landing_gain": 0.692,
+          "fuel_floor": 488,
+          "fuel_start": 500,
+          "air_trigger": true,
+          "peak_gain": 0.837,
+          "motor_run": 1.1
+        },
+        {
+          "t": 40.72,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": false,
+          "motor_off": false,
+          "fuel_floor": 74,
+          "fuel_start": 500,
+          "air_trigger": true,
+          "peak_gain": 0.03
+        }
+      ]
+    }
+  ],
+  "trace3": [
+    {
+      "slot": 0,
+      "launches": 3,
+      "reported_off": 3,
+      "fuel_end": 500,
+      "confirmed_off": 3,
+      "airborne_trigger": 2,
+      "landed": 2,
+      "lifts": 3,
+      "lifts_landed": 2,
+      "flights": [
+        {
+          "t": 11.93,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.856,
+          "ground_at_off": 0,
+          "motor_off": true,
+          "landed_after": 1.665,
+          "landing_gain": -0.047,
+          "fuel_floor": 489,
+          "fuel_start": 499,
+          "air_trigger": true,
+          "peak_gain": 0.861,
+          "motor_run": 1.0
+        },
+        {
+          "t": 14.96,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.757,
+          "ground_at_off": 0,
+          "motor_off": true,
+          "landed_after": 1.802,
+          "landing_gain": -0.047,
+          "fuel_floor": 492,
+          "fuel_start": 500,
+          "air_trigger": false,
+          "peak_gain": 0.909,
+          "motor_run": 0.7
+        },
+        {
+          "t": 35.29,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.868,
+          "ground_at_off": 0,
+          "motor_off": true,
+          "fuel_floor": 71,
+          "fuel_start": 500,
+          "air_trigger": true,
+          "peak_gain": 1.246,
+          "motor_run": 0.6
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "launches": 3,
+      "reported_off": 3,
+      "fuel_end": 500,
+      "confirmed_off": 3,
+      "airborne_trigger": 2,
+      "landed": 2,
+      "lifts": 2,
+      "lifts_landed": 1,
+      "flights": [
+        {
+          "t": 2.73,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.146,
+          "ground_at_off": 0,
+          "motor_off": true,
+          "landed_after": 1.505,
+          "landing_gain": -0.696,
+          "fuel_floor": 491,
+          "fuel_start": 499,
+          "air_trigger": true,
+          "peak_gain": 0.146,
+          "motor_run": 0.8
+        },
+        {
+          "t": 19.47,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.78,
+          "ground_at_off": 0,
+          "motor_off": true,
+          "fuel_floor": 494,
+          "fuel_start": 500,
+          "air_trigger": false,
+          "peak_gain": 0.931,
+          "motor_run": 0.5
+        },
+        {
+          "t": 23.17,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.412,
+          "ground_at_off": 0,
+          "motor_off": true,
+          "landed_after": 1.231,
+          "landing_gain": 0.014,
+          "fuel_floor": 492,
+          "fuel_start": 500,
+          "air_trigger": true,
+          "peak_gain": 0.412,
+          "motor_run": 0.7
+        }
+      ]
+    }
+  ],
+  "final2": [
+    {
+      "slot": 0,
+      "launches": 4,
+      "reported_off": 4,
+      "fuel_end": 500,
+      "confirmed_off": 4,
+      "airborne_trigger": 3,
+      "landed": 4,
+      "lifts": 4,
+      "lifts_landed": 4,
+      "flights": [
+        {
+          "t": 4.29,
+          "why": "jump",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.049,
+          "ground_at_off": 1,
+          "motor_off": true,
+          "landed_after": 2.05,
+          "landing_gain": 0.049,
+          "fuel_floor": 479,
+          "fuel_start": 500,
+          "air_trigger": false,
+          "peak_gain": 0.861,
+          "motor_run": 2.0
+        },
+        {
+          "t": 9.19,
+          "why": "climb",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.012,
+          "ground_at_off": 1,
+          "motor_off": true,
+          "landed_after": 2.95,
+          "landing_gain": 0.012,
+          "fuel_floor": 71,
+          "fuel_start": 490,
+          "air_trigger": true,
+          "peak_gain": 0.902,
+          "motor_run": 2.9
+        },
+        {
+          "t": 17.756,
+          "why": "climb",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.247,
+          "ground_at_off": 1,
+          "motor_off": true,
+          "landed_after": 1.584,
+          "landing_gain": 0.247,
+          "fuel_floor": 69,
+          "fuel_start": 500,
+          "air_trigger": true,
+          "peak_gain": 0.76,
+          "motor_run": 1.5
+        },
+        {
+          "t": 25.39,
+          "why": "combat",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": -0.136,
+          "ground_at_off": 1,
+          "motor_off": true,
+          "landed_after": 2.25,
+          "landing_gain": -0.136,
+          "fuel_floor": 70,
+          "fuel_start": 108,
+          "air_trigger": true,
+          "peak_gain": 0.952,
+          "motor_run": 2.2
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "launches": 3,
+      "reported_off": 3,
+      "fuel_end": 500,
+      "confirmed_off": 3,
+      "airborne_trigger": 3,
+      "landed": 3,
+      "lifts": 3,
+      "lifts_landed": 3,
+      "flights": [
+        {
+          "t": 4.223,
+          "why": "combat",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.135,
+          "ground_at_off": 1,
+          "motor_off": true,
+          "landed_after": 1.917,
+          "landing_gain": 0.135,
+          "fuel_floor": 480,
+          "fuel_start": 500,
+          "air_trigger": true,
+          "peak_gain": 0.669,
+          "motor_run": 1.9
+        },
+        {
+          "t": 14.757,
+          "why": "jump",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": -0.18,
+          "ground_at_off": 1,
+          "motor_off": true,
+          "landed_after": 1.983,
+          "landing_gain": -0.179,
+          "fuel_floor": 65,
+          "fuel_start": 500,
+          "air_trigger": true,
+          "peak_gain": 0.694,
+          "motor_run": 1.9
+        },
+        {
+          "t": 23.023,
+          "why": "combat",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": -0.064,
+          "ground_at_off": 1,
+          "motor_off": true,
+          "landed_after": 1.917,
+          "landing_gain": -0.064,
+          "fuel_floor": 74,
+          "fuel_start": 500,
+          "air_trigger": true,
+          "peak_gain": 0.706,
+          "motor_run": 1.9
+        }
+      ]
+    }
+  ],
+  "final3": [
+    {
+      "slot": 0,
+      "launches": 1,
+      "reported_off": 1,
+      "fuel_end": 485,
+      "confirmed_off": 1,
+      "airborne_trigger": 1,
+      "landed": 1,
+      "lifts": 0,
+      "lifts_landed": 0,
+      "flights": [
+        {
+          "t": 13.554,
+          "why": "fall",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": -15.601,
+          "ground_at_off": 1,
+          "motor_off": true,
+          "landed_after": 18.4,
+          "landing_gain": -15.601,
+          "fuel_floor": 316,
+          "fuel_start": 500,
+          "air_trigger": true,
+          "peak_gain": -0.136,
+          "motor_run": 18.317
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "launches": 1,
+      "reported_off": 1,
+      "fuel_end": 500,
+      "confirmed_off": 1,
+      "airborne_trigger": 1,
+      "landed": 1,
+      "lifts": 1,
+      "lifts_landed": 1,
+      "flights": [
+        {
+          "t": 4.784,
+          "why": "jump",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.694,
+          "ground_at_off": 0,
+          "motor_off": true,
+          "landed_after": 0.9,
+          "landing_gain": 0.451,
+          "fuel_floor": 71,
+          "fuel_start": 500,
+          "air_trigger": true,
+          "peak_gain": 0.694,
+          "motor_run": 0.5
+        }
+      ]
+    }
+  ],
+  "ctrlobelisk": [
+    {
+      "slot": 0,
+      "launches": 3,
+      "reported_off": 3,
+      "flights": [
+        {
+          "t": 7.49,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.291,
+          "ground_at_off": 1
+        },
+        {
+          "t": 13.44,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.293,
+          "ground_at_off": 1
+        },
+        {
+          "t": 17.58,
+          "why": "legacy",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": -0.005,
+          "ground_at_off": 1
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "launches": 0,
+      "reported_off": 0,
+      "flights": []
+    }
+  ],
+  "dm2": [
+    {
+      "slot": 0,
+      "launches": 0,
+      "reported_off": 0,
+      "fuel_end": 500,
+      "confirmed_off": 0,
+      "airborne_trigger": 0,
+      "landed": 0,
+      "lifts": 0,
+      "lifts_landed": 0,
+      "flights": []
+    },
+    {
+      "slot": 1,
+      "launches": 0,
+      "reported_off": 0,
+      "fuel_end": 500,
+      "confirmed_off": 0,
+      "airborne_trigger": 0,
+      "landed": 0,
+      "lifts": 0,
+      "lifts_landed": 0,
+      "flights": []
+    }
+  ],
+  "ctrlgravity": [
+    {
+      "slot": 0,
+      "launches": 0,
+      "reported_off": 0,
+      "flights": []
+    },
+    {
+      "slot": 1,
+      "launches": 0,
+      "reported_off": 0,
+      "flights": []
+    }
+  ],
+  "finalgravity": [
+    {
+      "slot": 0,
+      "launches": 11,
+      "reported_off": 4,
+      "fuel_end": 261,
+      "confirmed_off": 3,
+      "airborne_trigger": 3,
+      "flights": [
+        {
+          "t": 0.004,
+          "why": "drift",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.226,
+          "ground_at_off": 0,
+          "motor_off": true,
+          "fuel_floor": 496,
+          "fuel_start": 500,
+          "air_trigger": false,
+          "motor_run": 0.3
+        },
+        {
+          "t": 2.844,
+          "why": "drift",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.206,
+          "ground_at_off": 0,
+          "motor_off": true,
+          "fuel_floor": 493,
+          "fuel_start": 496,
+          "air_trigger": false,
+          "motor_run": 0.2
+        },
+        {
+          "t": 5.544,
+          "why": "drift",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.201,
+          "ground_at_off": 0,
+          "motor_off": true,
+          "fuel_floor": 490,
+          "fuel_start": 493,
+          "air_trigger": false,
+          "motor_run": 0.2
+        },
+        {
+          "t": 8.244,
+          "why": "drift",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": -4.039,
+          "ground_at_off": 0,
+          "motor_off": false,
+          "fuel_floor": 465,
+          "fuel_start": 490,
+          "air_trigger": false
+        },
+        {
+          "t": 10.81,
+          "why": "drift",
+          "engaged": false,
+          "reported_off": false,
+          "motor_off": false,
+          "fuel_floor": 436,
+          "fuel_start": 465,
+          "air_trigger": false
+        },
+        {
+          "t": 13.71,
+          "why": "drift",
+          "engaged": false,
+          "reported_off": false,
+          "motor_off": false,
+          "fuel_floor": 405,
+          "fuel_start": 436,
+          "air_trigger": true
+        },
+        {
+          "t": 16.793,
+          "why": "drift",
+          "engaged": false,
+          "reported_off": false,
+          "motor_off": false,
+          "fuel_floor": 374,
+          "fuel_start": 405,
+          "air_trigger": true
+        },
+        {
+          "t": 19.91,
+          "why": "drift",
+          "engaged": false,
+          "reported_off": false,
+          "motor_off": false,
+          "fuel_floor": 343,
+          "fuel_start": 374,
+          "air_trigger": true
+        },
+        {
+          "t": 23.01,
+          "why": "drift",
+          "engaged": false,
+          "reported_off": false,
+          "motor_off": false,
+          "fuel_floor": 312,
+          "fuel_start": 343,
+          "air_trigger": false
+        },
+        {
+          "t": 26.11,
+          "why": "drift",
+          "engaged": false,
+          "reported_off": false,
+          "motor_off": false,
+          "fuel_floor": 281,
+          "fuel_start": 312,
+          "air_trigger": false
+        },
+        {
+          "t": 29.21,
+          "why": "drift",
+          "engaged": false,
+          "reported_off": false,
+          "motor_off": false,
+          "fuel_floor": 261,
+          "fuel_start": 281,
+          "air_trigger": false
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "launches": 1,
+      "reported_off": 1,
+      "fuel_end": 497,
+      "confirmed_off": 1,
+      "airborne_trigger": 0,
+      "flights": [
+        {
+          "t": 0.002,
+          "why": "drift",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.115,
+          "ground_at_off": 0,
+          "motor_off": true,
+          "fuel_floor": 497,
+          "fuel_start": 500,
+          "air_trigger": false,
+          "motor_run": 0.2
+        }
+      ]
+    }
+  ],
+  "verifygravity": [
+    {
+      "slot": 0,
+      "launches": 11,
+      "reported_off": 11,
+      "fuel_end": 468,
+      "confirmed_off": 11,
+      "airborne_trigger": 0,
+      "flights": [
+        {
+          "t": 0.005,
+          "why": "drift",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.234,
+          "ground_at_off": 0,
+          "motor_off": true,
+          "fuel_floor": 496,
+          "fuel_start": 500,
+          "air_trigger": false,
+          "motor_run": 0.3
+        },
+        {
+          "t": 2.859,
+          "why": "drift",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.211,
+          "ground_at_off": 0,
+          "motor_off": true,
+          "fuel_floor": 493,
+          "fuel_start": 496,
+          "air_trigger": false,
+          "motor_run": 0.2
+        },
+        {
+          "t": 5.559,
+          "why": "drift",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.206,
+          "ground_at_off": 0,
+          "motor_off": true,
+          "fuel_floor": 490,
+          "fuel_start": 493,
+          "air_trigger": false,
+          "motor_run": 0.2
+        },
+        {
+          "t": 8.258,
+          "why": "drift",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": -4.017,
+          "ground_at_off": 0,
+          "motor_off": true,
+          "fuel_floor": 488,
+          "fuel_start": 490,
+          "air_trigger": false,
+          "motor_run": 0.116
+        },
+        {
+          "t": 10.858,
+          "why": "drift",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.177,
+          "ground_at_off": 0,
+          "motor_off": true,
+          "fuel_floor": 485,
+          "fuel_start": 488,
+          "air_trigger": false,
+          "motor_run": 0.2
+        },
+        {
+          "t": 13.558,
+          "why": "drift",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.197,
+          "ground_at_off": 0,
+          "motor_off": true,
+          "fuel_floor": 482,
+          "fuel_start": 485,
+          "air_trigger": false,
+          "motor_run": 0.2
+        },
+        {
+          "t": 16.258,
+          "why": "drift",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.202,
+          "ground_at_off": 0,
+          "motor_off": true,
+          "fuel_floor": 479,
+          "fuel_start": 482,
+          "air_trigger": false,
+          "motor_run": 0.2
+        },
+        {
+          "t": 18.958,
+          "why": "drift",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.203,
+          "ground_at_off": 0,
+          "motor_off": true,
+          "fuel_floor": 476,
+          "fuel_start": 479,
+          "air_trigger": false,
+          "motor_run": 0.2
+        },
+        {
+          "t": 21.658,
+          "why": "drift",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.204,
+          "ground_at_off": 0,
+          "motor_off": true,
+          "fuel_floor": 473,
+          "fuel_start": 476,
+          "air_trigger": false,
+          "motor_run": 0.2
+        },
+        {
+          "t": 24.358,
+          "why": "drift",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.204,
+          "ground_at_off": 0,
+          "motor_off": true,
+          "fuel_floor": 470,
+          "fuel_start": 473,
+          "air_trigger": false,
+          "motor_run": 0.2
+        },
+        {
+          "t": 27.042,
+          "why": "drift",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.101,
+          "ground_at_off": 0,
+          "motor_off": true,
+          "fuel_floor": 468,
+          "fuel_start": 470,
+          "air_trigger": false,
+          "motor_run": 0.099
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "launches": 0,
+      "reported_off": 0,
+      "fuel_end": 500,
+      "confirmed_off": 0,
+      "airborne_trigger": 0,
+      "flights": []
+    }
+  ],
+  "fixedgravity": [
+    {
+      "slot": 0,
+      "launches": 2,
+      "reported_off": 2,
+      "fuel_end": 490,
+      "confirmed_off": 2,
+      "airborne_trigger": 0,
+      "flights": [
+        {
+          "t": 0.258,
+          "why": "drift",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": -0.092,
+          "ground_at_off": 0,
+          "motor_off": true,
+          "fuel_floor": 495,
+          "fuel_start": 500,
+          "air_trigger": false,
+          "motor_run": 0.4
+        },
+        {
+          "t": 8.391,
+          "why": "drift",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": -0.098,
+          "ground_at_off": 0,
+          "motor_off": true,
+          "fuel_floor": 490,
+          "fuel_start": 495,
+          "air_trigger": false,
+          "motor_run": 0.4
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "launches": 1,
+      "reported_off": 1,
+      "fuel_end": 497,
+      "confirmed_off": 1,
+      "airborne_trigger": 0,
+      "flights": [
+        {
+          "t": 0.002,
+          "why": "drift",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.078,
+          "ground_at_off": 0,
+          "motor_off": true,
+          "fuel_floor": 497,
+          "fuel_start": 500,
+          "air_trigger": false,
+          "motor_run": 0.2
+        }
+      ]
+    }
+  ],
+  "peer2": [
+    {
+      "slot": 0,
+      "launches": 1,
+      "reported_off": 1,
+      "fuel_end": 500,
+      "confirmed_off": 1,
+      "airborne_trigger": 1,
+      "landed": 1,
+      "lifts": 1,
+      "lifts_landed": 1,
+      "flights": [
+        {
+          "t": 5.919,
+          "why": "combat",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.03,
+          "ground_at_off": 1,
+          "motor_off": true,
+          "landed_after": 1.717,
+          "landing_gain": 0.03,
+          "fuel_floor": 58,
+          "fuel_start": 500,
+          "air_trigger": true,
+          "peak_gain": 0.976,
+          "motor_run": 1.7
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "launches": 1,
+      "reported_off": 1,
+      "fuel_end": 110,
+      "confirmed_off": 1,
+      "airborne_trigger": 1,
+      "landed": 1,
+      "lifts": 1,
+      "lifts_landed": 1,
+      "flights": [
+        {
+          "t": 8.44,
+          "why": "combat",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.603,
+          "ground_at_off": 1,
+          "motor_off": true,
+          "landed_after": 1.4,
+          "landing_gain": 0.603,
+          "fuel_floor": 69,
+          "fuel_start": 500,
+          "air_trigger": true,
+          "peak_gain": 0.864,
+          "motor_run": 1.3
+        }
+      ]
+    }
+  ],
+  "peer3": [
+    {
+      "slot": 0,
+      "launches": 2,
+      "reported_off": 1,
+      "fuel_end": 331,
+      "confirmed_off": 1,
+      "airborne_trigger": 0,
+      "landed": 1,
+      "lifts": 1,
+      "lifts_landed": 1,
+      "flights": [
+        {
+          "t": 1.51,
+          "why": "jump",
+          "engaged": true,
+          "reported_off": true,
+          "off_gain": 0.502,
+          "ground_at_off": 0,
+          "motor_off": true,
+          "landed_after": 1.55,
+          "landing_gain": -0.326,
+          "fuel_floor": 490,
+          "fuel_start": 500,
+          "air_trigger": false,
+          "peak_gain": 0.556,
+          "motor_run": 0.9
+        },
+        {
+          "t": 10.11,
+          "why": "fall",
+          "engaged": true,
+          "reported_off": false,
+          "motor_off": false,
+          "fuel_floor": 331,
+          "fuel_start": 500,
+          "air_trigger": false,
+          "peak_gain": -0.054
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "launches": 0,
+      "reported_off": 0,
+      "fuel_end": 500,
+      "confirmed_off": 0,
+      "airborne_trigger": 0,
+      "landed": 0,
+      "lifts": 0,
+      "lifts_landed": 0,
+      "flights": []
+    }
+  ]
+}

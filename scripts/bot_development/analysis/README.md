@@ -332,5 +332,9 @@ It does not execute or score episodes. Public/private archive identities and the
 exact reconstructed inventory are recorded in
 [`qa/lily-memory-preservation.json`](../../../qa/lily-memory-preservation.json).
 The [heading investigation](../../../docs/reviews/2026-11-22-lily-memory-heading-investigation.md)
-sets out the prospective numerical correction and synthetic tests; that
-correction was not applied to this frozen study.
+documents the two historical rejections. For new evaluations the motor verifier
+uses binary32 arithmetic and the sine table from the pinned stock-engine
+archive in `qa/lily-outcome-build-inputs.tar.gz`. It checks the SHA-256 of
+the table header before use. Run the frozen study's auditors at its preserved
+[source checkpoint](https://github.com/CodaLilitari/adjoin-arena/tree/a8e6bdf329f65369d5bdea3ce93e29f029d412d5).
+Its two invalid starts and 286 unrun assignments retain their recorded status.

@@ -1,0 +1,109 @@
+{
+  "candidate": "v173-jkzone-mots-fixes",
+  "repository": "https://github.com/CodaLilitari/OpenJKDF2-MotS-Fixes",
+  "base_commit": "12d43b064e28f1ffd49d8fc50b63420145726b56",
+  "patches": [
+    "native/candidate/bot-jkzone-mots-fixes-v171.patch",
+    "native/candidate/jkzone-v171-to-v172.patch",
+    "native/candidate/jkzone-v172-to-v173.patch"
+  ],
+  "controller_base_revision": "f33896ac52d4481b274461f9bfa6593a47f3a647",
+  "controller_sha256": "9f5c020837a4ce47b1fae0cb44dcac841733edbeda53e2911bfcefa4720773f3",
+  "platform": "Linux x86-64 JKZone",
+  "build": "v171 application objects with jkBot.c rebuilt by Clang at -O2 from the patched source. Ubuntu 24.04 libraries, stripped, $ORIGIN. Original-object relink matched byte for byte. Rebuilt libsmacker relink passed.",
+  "qa": "qa/sbx-v173.csv",
+  "game_assets_included": false,
+  "loopback": [
+    {
+      "case": "duals",
+      "seat": "jan",
+      "cadence": [
+        "BOT_CADENCE name=Bot_JanOrs frames=301 ns=5006552537 fps=60.12 max_ms=16.88 over33=0 over50=0 over100=0",
+        "BOT_CADENCE name=Bot_JanOrs frames=301 ns=5016615860 fps=60.00 max_ms=16.81 over33=0 over50=0 over100=0"
+      ],
+      "loadout": "BOT_SBX_TELE name=Bot_JanOrs t=10.0 weapon=9 stance=0 pup=ky_ext.pup color=4 mesh=2x_sabg-b.3do lit=1 second_hilt=0"
+    },
+    {
+      "case": "duals",
+      "seat": "t800",
+      "cadence": [
+        "BOT_CADENCE name=Bot_T800Hybrid frames=301 ns=5005404370 fps=60.14 max_ms=16.77 over33=0 over50=0 over100=0",
+        "BOT_CADENCE name=Bot_T800Hybrid frames=301 ns=5016698100 fps=60.00 max_ms=16.80 over33=0 over50=0 over100=0"
+      ],
+      "loadout": "BOT_SBX_TELE name=Bot_T800Hybrid t=10.0 weapon=5 stance=2 pup=ky_bo.pup color=6 mesh=sabg-r.3do lit=1 second_hilt=1"
+    },
+    {
+      "case": "staff",
+      "seat": "jan",
+      "cadence": [
+        "BOT_CADENCE name=Bot_JanOrs frames=301 ns=5006167634 fps=60.13 max_ms=16.79 over33=0 over50=0 over100=0"
+      ],
+      "loadout": null
+    },
+    {
+      "case": "staff",
+      "seat": "lily",
+      "cadence": [
+        "BOT_CADENCE name=Bot_Lilitari frames=301 ns=5005590392 fps=60.13 max_ms=16.84 over33=0 over50=0 over100=0",
+        "BOT_CADENCE name=Bot_Lilitari frames=300 ns=5000026662 fps=60.00 max_ms=16.81 over33=0 over50=0 over100=0"
+      ],
+      "loadout": "BOT_SBX_TELE name=Bot_Lilitari t=10.0 weapon=5 stance=0 pup=ky_ls.pup color=6 mesh=ls_sabg-r.3do lit=1 second_hilt=0"
+    }
+  ],
+  "practice_executables": {
+    "base": "d6eee1bc21c9f118a0d8dba95236be59f9e63be4429b71131e19ab7951111863",
+    "range": "8a7494cf2259e8fd6bb95362777e79187d0750853f132634e8c777a269c13f39",
+    "edge": "cc0db6465cdc16dcdcd31024fc6f59bfb5a253400598c8c8db609f1ed097f36d",
+    "spready": "d79fcf1cd5445c0be361a4eba3f249e0f8bae92daefffae7a5f7fe87f750e466"
+  },
+  "files": {
+    "native/candidate/bot-jkzone-mots-fixes-v171.patch": {
+      "bytes": 2232110,
+      "sha256": "65b6a63d8ea6758d141a1b8d61879c6083b4cb5de8e6e1befb874fad616a79b5"
+    },
+    "native/candidate/jkzone-v171-to-v172.patch": {
+      "bytes": 100468,
+      "sha256": "edccc5a90e91619d95da3c88494dc6388e7f91897bdf02091c889764d3509b04"
+    },
+    "native/candidate/jkzone-v172-to-v173.patch": {
+      "bytes": 9655,
+      "sha256": "641abf1b56330d353aecb5b1c45c4924be34a708a69ba8bf573ad4d2006ca53e"
+    },
+    "qa/sbx-v173.csv": {
+      "bytes": 25958,
+      "sha256": "dad6cf03ced8d7989e18502c6afc1977951a26a0809af635966ce0bc953167d3"
+    },
+    "qa/sbx-v173/predict.patch": {
+      "bytes": 6282,
+      "sha256": "2a8c70643324fff5ad4b6e503b6b0edb38e21cb94cb997f5c30fb639d2f5d27e"
+    },
+    "qa/sbx-v173/pressure.patch": {
+      "bytes": 7118,
+      "sha256": "60dc795a8024aa8c78b8ce34bd8db9bb36fbae61fde61c1409f0b4fe3306f95f"
+    },
+    "qa/sbx-v173/test_entry.py": {
+      "bytes": 6465,
+      "sha256": "80923bf3ea839fb5acd4f15ddd34dc1c77bee8c61517aa818cba86979b8aa0c3"
+    },
+    "qa/sbx-v173/test_guard.py": {
+      "bytes": 5155,
+      "sha256": "4bfa25bd13bb7e39f36e631fc062d8e5158b3eb41c3d812eb707697bee2c7c29"
+    },
+    "native/jkzone-relink-linux-x86_64.tar.gz": {
+      "bytes": 7790076,
+      "sha256": "30baf5377e77f2f07c9cd66d744662185770a615712c390af402a98b2562ab15"
+    },
+    "bin/bots-linux-x86_64/jk-bot-jkzone": {
+      "bytes": 10179456,
+      "sha256": "28ddb84d75d898a3e523f4f015283ffa9495e7066f3b182097438db27213b897"
+    },
+    "bin/bots-linux-x86_64/libGameNetworkingSockets.so": {
+      "bytes": 3687248,
+      "sha256": "9c4e8293bca05cb9abd802dc6030ee3f6a4c636450671c48a11d6ff107802a7b"
+    },
+    "bin/bots-linux-x86_64/libdatachannel.so": {
+      "bytes": 4332032,
+      "sha256": "2efb3ee2d1b391eb5edef59cdf41a34127c1cb8ed57c92a8d806456e8d09b6d4"
+    }
+  }
+}

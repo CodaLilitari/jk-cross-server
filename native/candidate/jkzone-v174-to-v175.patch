@@ -1,0 +1,267 @@
+--- a/src/AI/jkBot.c
++++ b/src/AI/jkBot.c
+@@ -77,6 +77,7 @@
+ 
+ static struct {
+     int enabled, joined;
++    int pistolOnlySupply;
+     int sabersOnly, fistsPeace, forceEnabled, competitiveForce, elite, traceForce, fairPerception;
+     flex_t nextForceTrace, nextSpeedProbe, nextFireTrace;
+     int tracedFireMode;
+@@ -749,6 +750,17 @@
+ static int Bot_RequestForce(SithThing *self,int bin,flex_t holdSeconds,int targetSlot);
+ 
+ #include "AI/jkBotCompanion.inc"
++/* Negative jump arcs are walked off without a jump impulse. At low
++ * health leave extra room for an overshoot past the first landing. */
++static int Bot_UnsafeWalkOff(SithThing *self, flex_t dz)
++{
++    if (dz<=1.10f || !self || Main_bMotsCompat || bot.forceEnabled || companion.policy.mode) return 0;
++#ifdef JKBOT_SBX_ACTIVE
++    if (Bot_SbxActive()) return 0;
++#endif
++    return self->actorParams.health<35.0f || !Bot_DropSafeForHealth(self,dz);
++}
++
+ #include "AI/jkBotNavigation.inc"
+ 
+ static int Bot_CtfOpponent(SithThing *self,int slot)
+@@ -928,6 +940,45 @@
+                                          rdVector3 dir, flex_t dist);
+ static int Bot_SafeDirection(SithThing *self, rdVector3 direction, int allowDrop, flex_t remaining, rdVector3 *blockedAt);
+ static int Bot_ActiveCompetitiveGrip(SithThing *self);
++/* Cache the map's supply at world entry. Count placed item types even
++ * while waiting for a pickup to respawn. Never key this off an arena name. */
++static int Bot_PistolOnlySupply(void)
++{
++    int count=Bot_ThingCount(),found=0;
++    if (Main_bMotsCompat || nav.ctf || nav.ktfy) return 0;
++#ifdef JKBOT_SBX_ACTIVE
++    if (Bot_SbxActive()) return 0;
++#endif
++    for (int i=0; i<count; ++i) {
++        SithThing *it=&bot.world->aThings[i];
++        if (it->type!=SITH_THING_ITEM) continue;
++        BotPickupKind item=Bot_PickupType(it);
++        if (item.kind==BOT_ITEM_WEAPON && item.bin>SITHBIN_BRYARPISTOL &&
++            item.bin<SITHBIN_LIGHTSABER) return 0;
++        if (item.kind) found=1;
++    }
++    return found;
++}
++
++static int Bot_StayOnPistol(void)
++{
++    return bot.pistolOnlySupply && bot.elite && !bot.forceEnabled &&
++        !bot.sabersOnly && !companion.policy.mode;
++}
++
++/* The stock saber has a long second-attack windup. Preserve the other
++ * controllers' own attack windows for Force and objective modes. */
++static int Bot_StockSaberDuel(void)
++{
++    if (!bot.elite || bot.forceEnabled || !bot.sabersOnly || Main_bMotsCompat ||
++        companion.policy.mode || nav.ctf || nav.ktfy)
++        return 0;
++#ifdef JKBOT_SBX_ACTIVE
++    if (Bot_SbxActive()) return 0;
++#endif
++    return 1;
++}
++
+ #include "AI/jkBotCombat.inc"
+ 
+ static flex_t Bot_Aim(SithThing *self, rdVector3 at, int combat)
+@@ -2384,6 +2435,16 @@
+             /* Narrow bolts: only evade genuinely close intercepting shots
+                (hitbox 0.065u + margin = 0.18u, eta < 0.35s) so stray bolts
+                never stall diagonal sprint or Force Speed! */
++            /* A leading shot can miss our current position and still cross
++               our path. Compare bolt and player velocities before dismissing it. */
++            if (Bot_StayOnPistol()) {
++                rdVector3 relative=Bot_Sub(w->physicsParams.vel,self->physicsParams.vel);
++                flex_t speed2=Bot_Dot(relative,relative);
++                if (speed2<0.01f) continue;
++                eta=Bot_Dot(toMe,relative)/speed2;
++                if (eta<=0.0f) continue;
++                miss=sqrtf(Bot_Max(0.0f,Bot_Dot(toMe,toMe)-eta*eta*speed2));
++            }
+             if (best.kind==2 || eta>=0.35f || miss>=0.18f || eta>=best.eta) continue;
+             if (!Bot_Clear(self,w->sector,w->position,self->position,0.0f,1)) continue;
+             flex_t vh=Bot_Horizontal(velDir);
+@@ -3443,6 +3504,11 @@
+         bot.saberGuardUntil=0; bot.saberGuardActive=0;
+     } else {
+         int wantGuard=RedV2_HeadLoaded(4) ? (redV2.acts[4] && incoming>0) : teacherSaberBlock;
++        /* With only a pistol to fall back on, repeated defensive draws
++           interrupt every burst. Keep guarding at low health or without ammo. */
++        if (wantGuard && Bot_StayOnPistol() && self->actorParams.health>=15.0f &&
++            Bot_HasWeapon(self,SITHBIN_BRYARPISTOL))
++            wantGuard=0;
+         if (wantGuard) {
+             if (bot.now>=bot.saberGuardUntil) {
+                 bot.tele.saberBlockDraws++;
+@@ -3682,6 +3748,20 @@
+         red.decision.fwd=bot.axes[INPUT_FUNC_FORWARD]; red.decision.slide=bot.axes[INPUT_FUNC_SLIDE];
+     }
+     Bot_TryCombatJump(self,target);
++    /* Clear the counterattack during recovery. Only try this on dry,
++       open ground with no route or objective depending on our footing. */
++    if (isSaber && Bot_StockSaberDuel() && !urgent && !routed &&
++        !bot.routeAim && !carrying && self->attach_flags && distance<0.29f && fabsf(d.z)<0.13f &&
++        bot.now>=bot.nextJump && !bot.previous[INPUT_FUNC_JUMP] && bot.saberSwingAt>0 &&
++        !Bot_SectorNonDryGround(self->sector)) {
++        flex_t elapsed=bot.now-bot.saberSwingAt;
++        if (elapsed>0.94f && elapsed<1.80f &&
++            !Bot_NearLethalDrop(self,self->position,self->sector,0.78f) &&
++            Bot_CeilingHeightAt(self,self->position,self->sector,0.58f)>0.53f) {
++            bot.keys[INPUT_FUNC_JUMP]=1;
++            bot.nextJump=bot.now+1.2f;
++        }
++    }
+     if (!kiteSprintAway) {
+         Bot_FireGunShot(self,target,weapon,&shot,error,distance);
+         if (isSaber) Bot_SaberSwingYawAccel(self,target);
+@@ -3763,13 +3843,17 @@
+     }
+     /* Incoming-projectile evasion while continuously firing:
+        - Explosives (kind==2): ceiling-aware cost-benefit jump + perpendicular escape.
+-       - Narrow bolts (kind==1): never override supply routes; blend perp with
++       - Narrow bolts (kind==1): blend the safe sidestep with
+          forward combat motion so diagonal sprint & Force Speed stay full speed! */
+     int evadeKind=0;
+     if (!urgent) {
+         BotEvadeThreat threat;
+         evadeKind=Bot_EvadeProjectiles(self,&threat);
+-        if (evadeKind==2 || (evadeKind==1 && !routed)) {
++        /* With no gun upgrade available, a supply route can yield to an
++           imminent bolt. Leave required traversal and cliff checks in charge. */
++        int dodgeOnRoute=evadeKind==1 && Bot_StayOnPistol() &&
++            weapon==SITHBIN_BRYARPISTOL && !carrying && !bot.routeAim && self->attach_flags;
++        if (evadeKind==2 || (evadeKind==1 && (!routed || dodgeOnRoute))) {
+             if (threat.wantJump && bot.now>=bot.nextJump && nav.combatJumpUntil<=bot.now &&
+                 !(Main_bMotsCompat && Bot_NearLethalDrop(self,self->position,self->sector,1.25f))) {
+                 int jMode=0; flex_t jHold=0.0f, jCeilDmg=0.0f;
+@@ -4883,6 +4967,7 @@
+         Bot_SbxOnNewWorld();
+ #endif
+         Bot_BuildNodes(self); bot.progressPos=self->position; bot.stuckAt=bot.now;
++        bot.pistolOnlySupply=Bot_PistolOnlySupply();
+         fprintf(stderr,"BOT_WORLD_DEBRIS name=%s map=%s debris=%d spawns=%d\n",
+             bot.name,bot.world->map_jkl_fname,Bot_WorldThrowableDebrisCount(),nav.spawnCount);
+         fflush(stderr);
+--- a/src/AI/jkBotCombat.inc
++++ b/src/AI/jkBotCombat.inc
+@@ -401,7 +401,11 @@
+     flex_t horizon=explosive ? 0.65f : 0.35f;
+     shot.flight=Bot_Min(horizon,Bot_Distance(self->position,target->position)/speed);
+     rdVector3 lead=Bot_PredictedPosition(target,shot.flight);
+-    if (explosive) {
++    /* Recompute grounded Bryar lead from the predicted flight distance,
++       using the existing wall check to reject impossible intercepts. */
++    int trackPistol=weapon==SITHBIN_BRYARPISTOL && target->attach_flags &&
++        Bot_StayOnPistol() && Bot_HasWeapon(self,SITHBIN_LIGHTSABER);
++    if (explosive || trackPistol) {
+         shot.flight=Bot_Min(horizon,Bot_Distance(self->position,lead)/speed);
+         lead=Bot_PredictedPosition(target,shot.flight);
+         if (!Bot_Clear(NULL,target->sector,target->position,lead,target->moveSize,1))
+@@ -1253,6 +1257,15 @@
+     /* Heavy alt-fire (FIRE2, 160 dmg, bladeLen=0.30) has the longest blade reach
+        and executes both grounded and airborne whenever not underwater
+        (stock weap_saber.cog mode 1 only collapses to primary when majorMode==5). */
++    /* Start the windup in a closing pass. The existing fire gate still
++       requires a clear aligned target inside 0.60 and protects nearby allies. */
++    if (Bot_StockSaberDuel() && dryGround && distance>contact+0.06f &&
++        distance<0.53f && fabsf(target->position.z-self->position.z)<body+0.04f &&
++        !Bot_ProtectedNear(self,self->position,1.05f)) {
++        rdVector3 gap=Bot_Sub(target->position,self->position);
++        rdVector3 relativeVelocity=Bot_Sub(target->physicsParams.vel,self->physicsParams.vel);
++        if (Bot_Dot(gap,relativeVelocity)<0.03f) return 1;
++    }
+     if (distance>contact+(underwater ? 0.0f : 0.06f)) return -1;
+     if (underwater) return 0;
+     rdVector3 delta=Bot_Sub(target->position,self->position), relative=Bot_Sub(target->physicsParams.vel,self->physicsParams.vel);
+@@ -1506,6 +1519,9 @@
+            after release instead of sending phantom swings during cooldown. */
+         if (!prevFire && (bot.now<bot.saberReleaseUntil || waitRem>0.08f)) return;
+         if (!prevFire) {
++            /* A discarded press must not start a new tracking sweep. */
++            if (alternate && Bot_StockSaberDuel() &&
++                (sithTime_g_secGameTime<sithWeapon_secMountWait || waitRem>0.0f)) return;
+             int enemyGuard=Bot_EnemySaberGuarding(self,target);
+             int tslot=Bot_PlayerSlot(target);
+             BotPeer *tpeer=tslot>=0 ? Bot_Peer(tslot) : NULL;
+@@ -1514,7 +1530,9 @@
+                     bot.saberGuardWaitSince=bot.now;
+                     bot.tele.saberGuardWaits++;
+                 }
+-                if (bot.now-bot.saberGuardWaitSince<0.28f) return;
++                /* The blade is inactive during windup. Waiting here as well
++                   misses the opening when two unpowered duelists meet. */
++                if (!Bot_StockSaberDuel() && bot.now-bot.saberGuardWaitSince<0.28f) return;
+                 bot.saberGuardWaitSince=0.0f;
+             } else {
+                 /* Guard-bait counter-punish: enemy just dropped 0x2000 to swing! */
+--- a/src/AI/jkBotNavigate.inc
++++ b/src/AI/jkBotNavigate.inc
+@@ -1884,6 +1884,30 @@
+     if (Bot_SbxActive()) { Bot_SbxGuardGround(self); return; }
+ #endif
+ 
++    /* Force Speed can kill a wounded runner on impact with a wall. Test
++       normal velocity as in sithCollision instead of braking on glances. */
++    if (!Main_bMotsCompat && bot.forceEnabled && !companion.policy.mode &&
++        self->actorParams.health<=5.0f && bot.targetSlot<0 && bot.routeMode==BOT_ROUTE_WALK && speed>2.5f &&
++        !bot.keys[INPUT_FUNC_JUMP] && (speed-2.5f)*(speed-2.5f)*45.0f>=self->actorParams.health) {
++        rdVector3 heading={velocity.x/speed,velocity.y/speed,0};
++        sithCollision_SearchForCollisions(self->sector,NULL,&self->position,&heading,
++            speed*0.05f,radius,RAYCAST_200|RAYCAST_2000);
++        SithCollision *hit;
++        int lethal=0;
++        while ((hit=sithCollision_PopStack())!=NULL) {
++            if (!(hit->type&SITHCOLLISION_WORLD)) continue;
++            flex_t excess=-Bot_Dot(velocity,hit->hitNorm)-2.5f;
++            lethal=excess>0.0f && excess*excess*45.0f>=self->actorParams.health;
++            break;
++        }
++        sithCollision_DecreaseStackLevel();
++        if (lethal) {
++            bot.keys[INPUT_FUNC_FAST]=0;
++            rdVector3 brake={-velocity.x,-velocity.y,0};
++            Bot_ThrustAxes(self,brake,0);
++            return;
++        }
++    }
+     if (Main_bMotsCompat && bot.keys[INPUT_FUNC_JUMP] &&
+         !(nav.jumpUntil>bot.now || nav.forceJumpPending ||
+           bot.routeMode==BOT_ROUTE_JUMP || bot.routeMode==BOT_ROUTE_RUNJUMP ||
+@@ -2900,6 +2924,17 @@
+         if (!bot.forceEnabled || sithInventory_GetInventory(self,SITHBIN_FORCEMANA)<20) {
+             bot.goal=-1; bot.nextPlan=0; return;
+         }
++    }
++    /* An injury on approach can invalidate a previously safe descent. */
++    if ((mode==BOT_ROUTE_JUMP || (mode==BOT_ROUTE_DROP && !Bot_IsChuteMouthNode(from))) &&
++        self->attach_flags && Bot_UnsafeWalkOff(self,-d.z) && !Bot_NodeSubmerged(node)) {
++        Bot_AvoidNode(node,1.0f);
++        bot.routeCount=bot.routePos=0; bot.goal=-1; bot.nextPlan=0;
++        bot.keys[INPUT_FUNC_FAST]=bot.keys[INPUT_FUNC_JUMP]=0;
++        bot.axes[INPUT_FUNC_FORWARD]=bot.axes[INPUT_FUNC_SLIDE]=0;
++        if (Bot_Dot(self->physicsParams.vel,d)>0.0f)
++            Bot_ThrustAxes(self,Bot_Sub(self->position,node->pos),0);
++        return;
+     }
+     if (mode==BOT_ROUTE_JUMP && self->attach_flags && d.z < -0.18f && Bot_Horizontal(d)>0.001f) {
+         bot.routeAim=1; Bot_Aim(self,node->pos,0);
+--- a/src/AI/jkBotNavigation.inc
++++ b/src/AI/jkBotNavigation.inc
+@@ -4120,6 +4120,9 @@
+             if (e->drop!=BOT_ROUTE_GATE && Bot_ClosedFallbackField(v,e->to)) continue;
+             if (defer && e->drop==BOT_ROUTE_WATER_ENTRY && Bot_ApproachDeferred(n->sector,bot.nodes[e->to].sector)) continue;
+             if (e->drop==BOT_ROUTE_DROP && bot.nodes[e->to].nEdges==0) continue;
++            if ((e->drop==BOT_ROUTE_JUMP || (e->drop==BOT_ROUTE_DROP && !Bot_IsChuteMouthNode(v))) &&
++                Bot_UnsafeWalkOff(self,n->pos.z-bot.nodes[e->to].pos.z) &&
++                !Bot_NodeSubmerged(&bot.nodes[e->to])) continue;
+             if (e->drop==BOT_ROUTE_DROP && !Bot_IsChuteMouthNode(v) &&
+                 !Bot_DropSafeForHealth(self,n->pos.z-bot.nodes[e->to].pos.z)) continue;
+             if (e->drop==BOT_ROUTE_FORCEJUMP && (!forceJump

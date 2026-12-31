@@ -1,0 +1,241 @@
+run,seat,sequence,event
+20261220-204114-7a7b83,boba,0,version=3 event=detected
+20261220-204114-7a7b83,boba,1,event=class id=3 role=Alliance weapon=123 shields=100 energy=300 power=0 darts=0 seekers=6 pellets=0 bacta=4 jet=-1 scanner=-1 dart=-1 teleporter=-1 hook=65
+20261220-204114-7a7b83,boba,2,event=body id=3 model=kyap.3do
+20261220-204114-7a7b83,boba,3,version=3 event=detected
+20261220-204114-7a7b83,boba,4,event=class id=3 role=Alliance weapon=123 shields=100 energy=300 power=0 darts=0 seekers=6 pellets=0 bacta=4 jet=-1 scanner=-1 dart=-1 teleporter=-1 hook=65
+20261220-204114-7a7b83,boba,5,event=body id=3 model=kyap.3do
+20261220-204114-7a7b83,jan,0,version=3 event=detected
+20261220-204114-7a7b83,jan,1,event=class id=2 role=Mandalorian weapon=122 shields=150 energy=50 power=0 darts=30 seekers=0 pellets=15 bacta=4 jet=62 scanner=64 dart=68 teleporter=-1 hook=65
+20261220-204114-7a7b83,jan,2,event=body id=2 model=bobafett.3do
+20261220-204114-7a7b83,jan,3,event=ignite t=8.56 z=1.153 vz=-0.02
+20261220-204114-7a7b83,jan,4,event=engaged t=8.66 z=1.282
+20261220-204114-7a7b83,jan,5,event=coast t=8.66 dz=0.129 vz=1.46
+20261220-204114-7a7b83,jan,6,event=off t=9.16 dz=0.748 ground=0
+20261220-204114-7a7b83,jan,7,event=scan t=9.190 on=1
+20261220-204114-7a7b83,jan,8,event=dart-input ammo=30 after=29
+20261220-204114-7a7b83,jan,9,event=cannon t=9.506 before=50 after=46
+20261220-204114-7a7b83,jan,10,event=cannon t=10.240 before=46 after=42
+20261220-204114-7a7b83,jan,11,event=dart-input ammo=29 after=28
+20261220-204114-7a7b83,jan,12,event=cannon t=10.740 before=42 after=38
+20261220-204114-7a7b83,jan,13,event=cannon t=11.240 before=38 after=34
+20261220-204114-7a7b83,jan,14,event=scan t=14.856 on=0
+20261220-204114-7a7b83,jan,15,event=scan t=16.873 on=1
+20261220-204114-7a7b83,jan,16,event=cannon t=17.990 before=34 after=30
+20261220-204114-7a7b83,jan,17,event=cannon t=18.606 before=30 after=26
+20261220-204114-7a7b83,jan,18,event=cannon t=19.106 before=26 after=22
+20261220-204114-7a7b83,jan,19,event=cannon t=19.606 before=22 after=18
+20261220-204114-7a7b83,jan,20,event=cannon t=20.673 before=18 after=14
+20261220-204114-7a7b83,jan,21,event=dart-input ammo=28 after=27
+20261220-204114-7a7b83,jan,22,event=cannon t=21.356 before=14 after=10
+20261220-204114-7a7b83,jan,23,event=cannon t=22.190 before=10 after=6
+20261220-204114-7a7b83,jan,24,event=cannon t=22.739 before=6 after=2
+20261220-204114-7a7b83,jan,25,event=dart-input ammo=27 after=26
+20261220-204114-7a7b83,jan,26,event=dart-input ammo=26 after=25
+20261220-204114-7a7b83,lily,0,version=3 event=detected
+20261220-204114-7a7b83,lily,1,event=class id=4 role=VanGuard weapon=132 shields=200 energy=300 power=100 darts=5 seekers=0 pellets=0 bacta=5 jet=-1 scanner=-1 dart=68 teleporter=71 hook=65
+20261220-204114-7a7b83,lily,2,event=mark t=0.004
+20261220-204114-7a7b83,lily,3,event=locked t=0.271
+20261220-204114-7a7b83,lily,4,event=body id=4 model=vanguard.3do
+20261220-204114-7a7b83,lily,5,event=dart-input ammo=5 after=4
+20261220-204114-7a7b83,lily,6,event=dart-input ammo=4 after=3
+20261220-204114-7a7b83,lily,7,event=recall t=19.887 distance=3.791 fall=0
+20261220-204114-7a7b83,lily,8,event=recall-check t=19.904 distance=0.028
+20261220-204114-7a7b83,lily,9,event=dart-input ammo=3 after=2
+20261220-204114-7a7b83,lily,10,version=3 event=detected
+20261220-204114-7a7b83,lily,11,event=class id=4 role=VanGuard weapon=132 shields=200 energy=300 power=100 darts=5 seekers=0 pellets=0 bacta=5 jet=-1 scanner=-1 dart=68 teleporter=71 hook=65
+20261220-204114-7a7b83,lily,12,event=body id=4 model=vanguard.3do
+20261220-204114-7a7b83,lily,13,event=mark t=27.420
+20261220-204114-7a7b83,lily,14,event=locked t=27.670
+20261220-204114-7a7b83,lily,15,event=dart-input ammo=5 after=4
+20261220-204114-7a7b83,lily,16,event=dart-input ammo=4 after=3
+20261220-204114-7a7b83,yun,0,version=3 event=detected
+20261220-204114-7a7b83,yun,1,event=class id=1 role=Jedi weapon=131 shields=150 energy=200 power=0 darts=0 seekers=0 pellets=0 bacta=0 jet=-1 scanner=-1 dart=-1 teleporter=-1 hook=65
+20261220-204114-7a7b83,yun,2,event=body id=1 model=kya18.3do
+20261220-204157-93639f,jan,0,version=3 event=detected
+20261220-204157-93639f,jan,1,event=class id=1 role=Jedi weapon=131 shields=150 energy=200 power=0 darts=0 seekers=0 pellets=0 bacta=0 jet=-1 scanner=-1 dart=-1 teleporter=-1 hook=65
+20261220-204157-93639f,jan,2,event=body id=1 model=kye6.3do
+20261220-204157-93639f,lily,0,version=3 event=detected
+20261220-204157-93639f,lily,1,event=class id=3 role=Alliance weapon=123 shields=100 energy=300 power=0 darts=0 seekers=6 pellets=0 bacta=4 jet=-1 scanner=-1 dart=-1 teleporter=-1 hook=65
+20261220-204157-93639f,lily,2,event=body id=3 model=kyst.3do
+20261220-204440-41b45f,lily,0,event=cast t=0.938 goal_z=0.120 anchor_z=0.388
+20261220-204440-41b45f,lily,1,event=pull t=2.155
+20261220-204440-41b45f,lily,2,event=release t=2.255 dz=0.201
+20261220-204440-41b45f,lily,3,event=off t=2.271 gravity=1
+20261220-204512-b1469a,jan,0,version=2 event=detected
+20261220-204512-b1469a,jan,1,event=ignite t=1.18 z=26.819 vz=-0.02
+20261220-204512-b1469a,jan,2,event=engaged t=1.23 z=26.894
+20261220-204512-b1469a,jan,3,event=coast t=1.23 dz=0.075 vz=1.78
+20261220-204512-b1469a,jan,4,event=off t=2.63 dz=-0.107 ground=1
+20261220-204512-b1469a,jan,5,event=ignite t=4.99 z=26.719 vz=-0.02
+20261220-204512-b1469a,jan,6,event=engaged t=5.03 z=26.751
+20261220-204512-b1469a,jan,7,event=coast t=5.03 dz=0.032 vz=1.94
+20261220-204512-b1469a,jan,8,event=off t=7.73 dz=0.089 ground=1
+20261220-204512-b1469a,jan,9,version=2 event=detected
+20261220-204512-b1469a,lily,0,version=2 event=detected
+20261220-204512-b1469a,lily,1,event=ignite t=11.10 z=26.569 vz=-0.83
+20261220-204512-b1469a,lily,2,event=engaged t=11.15 z=26.557
+20261220-204512-b1469a,lily,3,event=coast t=11.35 dz=0.064 vz=1.41
+20261220-204512-b1469a,lily,4,event=off t=12.35 dz=0.143 ground=1
+20261220-204512-b1469a,lily,5,version=2 event=detected
+20261220-204512-b1469a,lily,6,version=2 event=detected
+20261220-204740-f49a20,boba,0,version=3 event=detected
+20261220-204740-f49a20,boba,1,event=class id=4 role=VanGuard weapon=132 shields=200 energy=300 power=100 darts=5 seekers=0 pellets=0 bacta=5 jet=-1 scanner=-1 dart=68 teleporter=71 hook=65
+20261220-204740-f49a20,boba,2,event=mark t=0.004
+20261220-204740-f49a20,boba,3,event=locked t=0.258
+20261220-204740-f49a20,boba,4,event=body id=4 model=vanguard.3do
+20261220-204740-f49a20,boba,5,event=dart-input ammo=5 after=4
+20261220-204740-f49a20,boba,6,event=dart-input ammo=4 after=3
+20261220-204740-f49a20,boba,7,event=recall t=15.825 distance=1.941 fall=0
+20261220-204740-f49a20,boba,8,event=recall-check t=15.841 distance=0.029
+20261220-204740-f49a20,jan,0,version=3 event=detected
+20261220-204740-f49a20,jan,1,event=class id=3 role=Alliance weapon=123 shields=100 energy=300 power=0 darts=0 seekers=6 pellets=0 bacta=4 jet=-1 scanner=-1 dart=-1 teleporter=-1 hook=65
+20261220-204740-f49a20,jan,2,event=body id=3 model=kya10.3do
+20261220-204740-f49a20,lily,0,version=3 event=detected
+20261220-204740-f49a20,lily,1,event=class id=2 role=Mandalorian weapon=122 shields=150 energy=50 power=0 darts=30 seekers=0 pellets=15 bacta=4 jet=62 scanner=64 dart=68 teleporter=-1 hook=65
+20261220-204740-f49a20,lily,2,event=body id=2 model=bobafett.3do
+20261220-204740-f49a20,lily,3,event=scan t=9.711 on=1
+20261220-204740-f49a20,lily,4,event=cannon t=11.011 before=50 after=46
+20261220-204740-f49a20,lily,5,event=cannon t=11.761 before=46 after=42
+20261220-204740-f49a20,lily,6,event=cannon t=15.027 before=42 after=38
+20261220-204740-f49a20,lily,7,event=dart-input ammo=30 after=29
+20261220-204740-f49a20,lily,8,event=cannon t=15.577 before=38 after=34
+20261220-204740-f49a20,lily,9,event=dart-input ammo=29 after=28
+20261220-204740-f49a20,lily,10,event=scan t=23.210 on=0
+20261220-204740-f49a20,lily,11,event=ignite t=23.21 z=0.777 vz=-1.60
+20261220-204740-f49a20,lily,12,event=engaged t=23.23 z=0.744
+20261220-204740-f49a20,lily,13,event=off t=23.33 dz=-0.137 ground=1
+20261220-204740-f49a20,lily,14,event=ignite t=26.64 z=0.268 vz=-1.58
+20261220-204740-f49a20,lily,15,event=engaged t=26.73 z=0.118
+20261220-204740-f49a20,lily,16,event=coast t=27.18 dz=-0.436 vz=0.29
+20261220-204740-f49a20,lily,17,event=off t=27.43 dz=-0.367 ground=0
+20261220-204740-f49a20,lily,18,event=ignite t=48.46 z=0.736 vz=-1.59
+20261220-204740-f49a20,lily,19,event=engaged t=48.54 z=0.617
+20261220-204740-f49a20,lily,20,event=off t=48.64 dz=-0.104 ground=1
+20261220-204740-f49a20,lily,21,event=scan t=50.977 on=1
+20261220-204740-f49a20,yun,0,version=3 event=detected
+20261220-204740-f49a20,yun,1,event=class id=1 role=Jedi weapon=131 shields=150 energy=200 power=0 darts=0 seekers=0 pellets=0 bacta=0 jet=-1 scanner=-1 dart=-1 teleporter=-1 hook=65
+20261220-204740-f49a20,yun,2,event=body id=1 model=kya18.3do
+20261220-204938-3f8335,boba,0,version=3 event=detected
+20261220-204938-3f8335,boba,1,event=class id=3 role=Alliance weapon=123 shields=100 energy=300 power=0 darts=0 seekers=6 pellets=0 bacta=4 jet=-1 scanner=-1 dart=-1 teleporter=-1 hook=65
+20261220-204938-3f8335,boba,2,event=body id=3 model=kyap.3do
+20261220-204938-3f8335,boba,3,version=3 event=detected
+20261220-204938-3f8335,boba,4,event=class id=3 role=Alliance weapon=123 shields=100 energy=300 power=0 darts=0 seekers=6 pellets=0 bacta=4 jet=-1 scanner=-1 dart=-1 teleporter=-1 hook=65
+20261220-204938-3f8335,boba,5,event=body id=3 model=kyap.3do
+20261220-204938-3f8335,jan,0,version=3 event=detected
+20261220-204938-3f8335,jan,1,event=class id=2 role=Mandalorian weapon=122 shields=150 energy=50 power=0 darts=30 seekers=0 pellets=15 bacta=4 jet=62 scanner=64 dart=68 teleporter=-1 hook=65
+20261220-204938-3f8335,jan,2,event=body id=2 model=bobafett.3do
+20261220-204938-3f8335,jan,3,event=scan t=7.337 on=1
+20261220-204938-3f8335,jan,4,event=ignite t=7.34 z=0.633 vz=-0.02
+20261220-204938-3f8335,jan,5,event=engaged t=7.42 z=0.638
+20261220-204938-3f8335,jan,6,event=coast t=7.65 dz=0.231 vz=1.46
+20261220-204938-3f8335,jan,7,event=off t=8.05 dz=0.759 ground=0
+20261220-204938-3f8335,jan,8,event=ignite t=13.92 z=0.268 vz=-1.58
+20261220-204938-3f8335,jan,9,event=engaged t=13.95 z=0.216
+20261220-204938-3f8335,jan,10,event=coast t=14.45 dz=-0.226 vz=0.83
+20261220-204938-3f8335,jan,11,event=off t=14.75 dz=0.004 ground=0
+20261220-204938-3f8335,jan,12,event=scan t=14.787 on=0
+20261220-204938-3f8335,jan,13,event=scan t=16.437 on=1
+20261220-204938-3f8335,jan,14,event=ignite t=16.77 z=-0.246 vz=-0.02
+20261220-204938-3f8335,jan,15,event=engaged t=16.85 z=-0.247
+20261220-204938-3f8335,jan,16,event=coast t=17.15 dz=0.219 vz=1.47
+20261220-204938-3f8335,jan,17,event=off t=17.55 dz=0.579 ground=0
+20261220-204938-3f8335,jan,18,event=ignite t=19.71 z=-0.247 vz=-0.02
+20261220-204938-3f8335,jan,19,event=engaged t=19.72 z=-0.227
+20261220-204938-3f8335,jan,20,event=coast t=19.99 dz=0.241 vz=1.45
+20261220-204938-3f8335,jan,21,event=off t=20.49 dz=0.319 ground=0
+20261220-204938-3f8335,jan,22,event=scan t=22.722 on=0
+20261220-204938-3f8335,jan,23,event=ignite t=26.29 z=-0.247 vz=-0.02
+20261220-204938-3f8335,jan,24,event=engaged t=26.39 z=-0.118
+20261220-204938-3f8335,jan,25,event=coast t=26.39 dz=0.129 vz=1.46
+20261220-204938-3f8335,jan,26,event=off t=27.09 dz=0.218 ground=0
+20261220-204938-3f8335,jan,27,event=scan t=27.655 on=1
+20261220-204938-3f8335,jan,28,event=dart-input ammo=30 after=29
+20261220-204938-3f8335,jan,29,event=cannon t=27.922 before=50 after=46
+20261220-204938-3f8335,jan,30,event=ignite t=29.22 z=-0.247 vz=-0.02
+20261220-204938-3f8335,jan,31,event=engaged t=29.29 z=-0.154
+20261220-204938-3f8335,jan,32,event=coast t=29.29 dz=0.093 vz=1.62
+20261220-204938-3f8335,jan,33,event=off t=30.09 dz=0.599 ground=0
+20261220-204938-3f8335,jan,34,event=cannon t=37.805 before=370 after=366
+20261220-204938-3f8335,lily,0,version=3 event=detected
+20261220-204938-3f8335,lily,1,event=class id=4 role=VanGuard weapon=132 shields=200 energy=300 power=100 darts=5 seekers=0 pellets=0 bacta=5 jet=-1 scanner=-1 dart=68 teleporter=71 hook=65
+20261220-204938-3f8335,lily,2,event=mark t=0.005
+20261220-204938-3f8335,lily,3,event=locked t=0.255
+20261220-204938-3f8335,lily,4,event=body id=4 model=vanguard.3do
+20261220-204938-3f8335,lily,5,event=recall t=14.289 distance=6.163 fall=0
+20261220-204938-3f8335,lily,6,event=recall-check t=14.305 distance=0.000
+20261220-204938-3f8335,lily,7,version=3 event=detected
+20261220-204938-3f8335,lily,8,event=class id=4 role=VanGuard weapon=132 shields=200 energy=300 power=100 darts=5 seekers=0 pellets=0 bacta=5 jet=-1 scanner=-1 dart=68 teleporter=71 hook=65
+20261220-204938-3f8335,lily,9,event=mark t=26.655
+20261220-204938-3f8335,lily,10,event=locked t=26.907
+20261220-204938-3f8335,lily,11,event=body id=4 model=vanguard.3do
+20261220-204938-3f8335,lily,12,event=dart-input ammo=5 after=4
+20261220-204938-3f8335,lily,13,event=recall t=34.122 distance=3.383 fall=0
+20261220-204938-3f8335,lily,14,event=recall-check t=34.138 distance=0.026
+20261220-204938-3f8335,lily,15,event=dart-input ammo=4 after=3
+20261220-204938-3f8335,yun,0,version=3 event=detected
+20261220-204938-3f8335,yun,1,event=class id=1 role=Jedi weapon=131 shields=150 energy=200 power=0 darts=0 seekers=0 pellets=0 bacta=0 jet=-1 scanner=-1 dart=-1 teleporter=-1 hook=65
+20261220-204938-3f8335,yun,2,event=body id=1 model=kya18.3do
+20261220-205202-da5877,boba,0,version=3 event=detected
+20261220-205202-da5877,boba,1,event=class id=3 role=Alliance weapon=123 shields=100 energy=300 power=0 darts=0 seekers=6 pellets=0 bacta=4 jet=-1 scanner=-1 dart=-1 teleporter=-1 hook=65
+20261220-205202-da5877,boba,2,event=body id=3 model=kyap.3do
+20261220-205202-da5877,jan,0,version=3 event=detected
+20261220-205202-da5877,jan,1,event=class id=2 role=Mandalorian weapon=122 shields=150 energy=50 power=0 darts=30 seekers=0 pellets=15 bacta=4 jet=62 scanner=64 dart=68 teleporter=-1 hook=65
+20261220-205202-da5877,jan,2,event=body id=2 model=bobafett.3do
+20261220-205202-da5877,jan,3,event=ignite t=4.47 z=1.153 vz=-0.02
+20261220-205202-da5877,jan,4,event=engaged t=4.53 z=1.246
+20261220-205202-da5877,jan,5,event=coast t=4.53 dz=0.093 vz=1.62
+20261220-205202-da5877,jan,6,event=off t=4.93 dz=0.677 ground=0
+20261220-205202-da5877,jan,7,event=ignite t=12.70 z=0.278 vz=-1.56
+20261220-205202-da5877,jan,8,event=engaged t=12.73 z=0.230
+20261220-205202-da5877,jan,9,event=coast t=13.23 dz=-0.190 vz=0.86
+20261220-205202-da5877,jan,10,event=off t=13.53 dz=0.047 ground=0
+20261220-205202-da5877,jan,11,event=scan t=14.717 on=1
+20261220-205202-da5877,jan,12,event=scan t=17.734 on=0
+20261220-205202-da5877,jan,13,event=ignite t=23.63 z=-0.247 vz=-0.02
+20261220-205202-da5877,jan,14,event=engaged t=23.73 z=-0.118
+20261220-205202-da5877,jan,15,event=coast t=23.73 dz=0.129 vz=1.46
+20261220-205202-da5877,jan,16,event=cannon t=23.750 before=70 after=66
+20261220-205202-da5877,jan,17,event=off t=24.33 dz=0.697 ground=0
+20261220-205202-da5877,jan,18,event=scan t=24.367 on=1
+20261220-205202-da5877,jan,19,event=cannon t=24.584 before=66 after=62
+20261220-205202-da5877,jan,20,event=cannon t=25.617 before=62 after=58
+20261220-205202-da5877,jan,21,event=cannon t=26.334 before=58 after=54
+20261220-205202-da5877,jan,22,event=ignite t=26.35 z=-0.092 vz=-0.11
+20261220-205202-da5877,jan,23,event=engaged t=26.43 z=-0.095
+20261220-205202-da5877,jan,24,event=coast t=26.73 dz=0.200 vz=1.34
+20261220-205202-da5877,jan,25,event=off t=27.13 dz=0.535 ground=0
+20261220-205202-da5877,jan,26,event=cannon t=27.234 before=54 after=50
+20261220-205202-da5877,jan,27,event=cannon t=27.867 before=50 after=46
+20261220-205202-da5877,jan,28,event=dart-input ammo=30 after=29
+20261220-205202-da5877,jan,29,event=cannon t=28.550 before=46 after=42
+20261220-205202-da5877,jan,30,event=cannon t=29.250 before=42 after=38
+20261220-205202-da5877,jan,31,event=dart-input ammo=29 after=28
+20261220-205202-da5877,jan,32,event=ignite t=29.98 z=-0.085 vz=-0.22
+20261220-205202-da5877,jan,33,event=engaged t=30.03 z=-0.090
+20261220-205202-da5877,jan,34,event=off t=30.13 dz=-0.033 ground=1
+20261220-205202-da5877,jan,35,event=cannon t=30.234 before=38 after=34
+20261220-205202-da5877,jan,36,event=cannon t=31.034 before=34 after=30
+20261220-205202-da5877,jan,37,version=3 event=detected
+20261220-205202-da5877,jan,38,event=class id=2 role=Mandalorian weapon=122 shields=150 energy=50 power=0 darts=30 seekers=0 pellets=15 bacta=4 jet=62 scanner=64 dart=68 teleporter=-1 hook=65
+20261220-205202-da5877,jan,39,event=scan t=42.650 on=1
+20261220-205202-da5877,jan,40,event=ignite t=43.32 z=0.153 vz=-0.02
+20261220-205202-da5877,jan,41,event=engaged t=43.33 z=0.181
+20261220-205202-da5877,jan,42,event=coast t=43.33 dz=0.028 vz=1.78
+20261220-205202-da5877,jan,43,event=body id=2 model=bobafett.3do
+20261220-205202-da5877,jan,44,event=off t=43.83 dz=0.814 ground=0
+20261220-205202-da5877,lily,0,version=3 event=detected
+20261220-205202-da5877,lily,1,event=class id=4 role=VanGuard weapon=132 shields=200 energy=300 power=100 darts=5 seekers=0 pellets=0 bacta=5 jet=-1 scanner=-1 dart=68 teleporter=71 hook=65
+20261220-205202-da5877,lily,2,event=mark t=0.004
+20261220-205202-da5877,lily,3,event=locked t=0.270
+20261220-205202-da5877,lily,4,event=body id=4 model=vanguard.3do
+20261220-205202-da5877,lily,5,event=dart-input ammo=17 after=16
+20261220-205202-da5877,lily,6,event=dart-input ammo=16 after=15
+20261220-205202-da5877,lily,7,event=dart-input ammo=15 after=14
+20261220-205202-da5877,lily,8,event=recall t=36.903 distance=1.740 fall=0
+20261220-205202-da5877,lily,9,event=recall-check t=36.920 distance=0.006
+20261220-205202-da5877,lily,10,event=dart-input ammo=14 after=13
+20261220-205202-da5877,lily,11,event=dart-input ammo=13 after=12
+20261220-205202-da5877,yun,0,version=3 event=detected
+20261220-205202-da5877,yun,1,event=class id=1 role=Jedi weapon=131 shields=150 energy=200 power=0 darts=0 seekers=0 pellets=0 bacta=0 jet=-1 scanner=-1 dart=-1 teleporter=-1 hook=65
+20261220-205202-da5877,yun,2,event=body id=1 model=kya18.3do

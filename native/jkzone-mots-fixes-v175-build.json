@@ -1,0 +1,94 @@
+{
+  "repository": "https://github.com/CodaLilitari/OpenJKDF2-MotS-Fixes",
+  "base_commit": "12d43b064e28f1ffd49d8fc50b63420145726b56",
+  "platform": "Linux x86-64 JKZone",
+  "candidate": "v175-jkzone-mots-fixes",
+  "patches": [
+    "native/candidate/bot-jkzone-mots-fixes-v171.patch",
+    "native/candidate/jkzone-v171-to-v172.patch",
+    "native/candidate/jkzone-v172-to-v173.patch",
+    "native/candidate/jkzone-v173-to-v174.patch",
+    "native/candidate/jkzone-v174-to-v175.patch"
+  ],
+  "game_assets_included": false,
+  "qa": "qa/duel-v175/verify.py",
+  "build": "v171 application objects with jkBot.c rebuilt using the existing Clang compile database and patched controller. Ubuntu 24.04 libraries, stripped, $ORIGIN. Original-object relink reproduced the packaged binary.",
+  "baseline_commit": "123b18ee7aa3c1267ee605dbcdca9d211a8449de",
+  "baseline_client_sha256": "c6f808ff0dc2385f04c701322e8d2ff63c902430f6d35e5bc627e9a55af2b664",
+  "controller_sources": {
+    "jkBot.c": "148a8d0340f49c44c850a353e35689ea958cab05341081f87fb80b6fba447338",
+    "jkBotCombat.inc": "98f6d0a0ecb71b65c344e9ed453e1a41c98459af24311ad3f847407f0d8d7413",
+    "jkBotNavigate.inc": "fcc400168d128a54d60207f7753e6a3dbe5f0cf7f4bcb27ee4524f7c737db16a",
+    "jkBotNavigation.inc": "2d63ab8981c96ba95aed97bca614e13bde0216c81231f644ede438c90a155e11",
+    "jkBotSbx.inc": "8498e5d5ae5ecda04a598c6982338d4e06763cb67d6cc0ab76af7323ea8fbd29"
+  },
+  "opponent": "P78 Elite Arena, build 1, Inhuman Jerec",
+  "opponent_gob_sha256": "5515ba329407c5f4f088cf3265fadf17eeb391a70587b59b5e54532fb557abd3",
+  "previous_duel_delta_sha256": "50f410396be2a5dd4ca5bf6f4e8d7d056921041b3d3aea5a211344e31dbbe3df",
+  "files": {
+    "bin/bots-linux-x86_64/jk-bot-jkzone": {
+      "bytes": 10183552,
+      "sha256": "92ef1141c7901e2cdca573c73ee1dabfcaa57f3e99ffff3fb31537ee872e717e"
+    },
+    "bin/bots-linux-x86_64/libGameNetworkingSockets.so": {
+      "bytes": 3687248,
+      "sha256": "9c4e8293bca05cb9abd802dc6030ee3f6a4c636450671c48a11d6ff107802a7b"
+    },
+    "bin/bots-linux-x86_64/libdatachannel.so": {
+      "bytes": 4332032,
+      "sha256": "2efb3ee2d1b391eb5edef59cdf41a34127c1cb8ed57c92a8d806456e8d09b6d4"
+    },
+    "docs/CANDIDATE_V175.md": {
+      "bytes": 10033,
+      "sha256": "5aaafce95d674ed73165d28702b55edb95831171b9f085bd1f29a249a7441883"
+    },
+    "native/candidate/bot-jkzone-mots-fixes-v171.patch": {
+      "bytes": 2232110,
+      "sha256": "65b6a63d8ea6758d141a1b8d61879c6083b4cb5de8e6e1befb874fad616a79b5"
+    },
+    "native/candidate/jkzone-v171-to-v172.patch": {
+      "bytes": 100468,
+      "sha256": "edccc5a90e91619d95da3c88494dc6388e7f91897bdf02091c889764d3509b04"
+    },
+    "native/candidate/jkzone-v172-to-v173.patch": {
+      "bytes": 9655,
+      "sha256": "641abf1b56330d353aecb5b1c45c4924be34a708a69ba8bf573ad4d2006ca53e"
+    },
+    "native/candidate/jkzone-v173-to-v174.patch": {
+      "bytes": 3591,
+      "sha256": "16298ed1dd84c9dffc36e613fdea6ae1c818862d0a9d53f4e525574778202d1f"
+    },
+    "native/candidate/jkzone-v174-to-v175.patch": {
+      "bytes": 13758,
+      "sha256": "70902be90621930337d6a461355e6615f497be5659afc98bdc2b88d9900837b5"
+    },
+    "native/jkzone-relink-linux-x86_64.tar.gz": {
+      "bytes": 7790756,
+      "sha256": "f17eb65187ae5980200107061c33f80ac8f8228d3fdcea5e0faad0dc81f4114a"
+    },
+    "qa/duel-v175/cadence.csv": {
+      "bytes": 273853,
+      "sha256": "c73532620cc6a32946242f3197780f92aaea06e3316d1aefd231c82877efb740"
+    },
+    "qa/duel-v175/games.csv": {
+      "bytes": 10478,
+      "sha256": "016a59d6a0ebbe2f8f0ab5332b37d17302ac89fe6931a9b4f20e663c72551666"
+    },
+    "qa/duel-v175/jerec.csv": {
+      "bytes": 243317,
+      "sha256": "72986db256a705ea930cc8c80b6b6a6a14cbe1311c5d2cf4c90c16fc937eb200"
+    },
+    "qa/duel-v175/movement.csv": {
+      "bytes": 74455,
+      "sha256": "5c94b7460c2cda6b69941b5c7a72faf471532b26dba47a8de069db69f926c301"
+    },
+    "qa/duel-v175/seats.csv": {
+      "bytes": 62256,
+      "sha256": "84b1bc0fd33a702732f17b5305aedc77e4a93b7af91c98d5e1e2330e7a681bb9"
+    },
+    "qa/duel-v175/verify.py": {
+      "bytes": 6239,
+      "sha256": "2cc981fe73f529c9e7c8853404e80c9f9a0a5d6d5b75d5c2a7c5f450a7b24614"
+    }
+  }
+}

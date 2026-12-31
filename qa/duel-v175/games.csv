@@ -1,0 +1,65 @@
+key,players,id,pair,leg,mode,map,size,seconds,setup_s,begin,end,host,main_kills,main_deaths,main_score,main_game_ms,challenger_kills,challenger_deaths,challenger_score,challenger_game_ms,kill_margin,score_margin,outcome,clock_spread_ms,flags,series
+league-ff-guns-m10-001,t800 / mara / luke / lilivane,1,1,0,ff-guns,m10,2,90,12.828,84511975139170,84601975139170,challenger,2,7,1,90040,6,2,6,89941,4,5,W,214,,league
+league-ff-guns-m10-002,t800 / mara / luke / lilivane,2,1,1,ff-guns,m10,2,90,12.828,84617920723688,84707920723688,main,1,2,1,89990.5,2,1,2,89874.5,1,1,W,183,,league
+league-ff-guns-m10-003,t800 / mara,3,2,0,ff-guns,m10,1,90,4.088,84715124961527,84805124961527,main,2,1,2,89949,1,2,1,89950,-1,-1,L,1,,league
+league-ff-guns-m10-004,t800 / mara,4,2,1,ff-guns,m10,1,90,4.17,84812386136696,84902386136696,challenger,1,1,1,90050,1,1,1,89900,0,0,D,150,,league
+league-ff-guns-m_boss17-001,lily / jan,1,1,0,ff-guns,m_boss17,1,90,3.288,84501072202734,84591072202734,challenger,2,1,2,89982,1,2,1,90034,-1,-1,L,52,,league
+league-ff-guns-m_boss17-002,lily / jan,2,1,1,ff-guns,m_boss17,1,90,3.368,84597497634474,84687497634474,main,2,3,2,89866,3,2,3,89999,1,1,W,133,,league
+league-ff-guns-m_boss17-003,lily / jan / yun / boba,3,2,0,ff-guns,m_boss17,2,90,8.097,84698652848847,84788652848847,main,5,4,5,89916.5,4,5,4,89991.5,-1,-1,L,133,,league
+league-ff-guns-m_boss17-004,lily / jan / yun / boba,4,2,1,ff-guns,m_boss17,2,90,8.098,84799815991087,84889815991087,challenger,2,9,2,89864,9,2,9,89932.5,7,7,W,120,,league
+league-ff-sabers-m10-001,lilivane / luke / mara / t800,1,1,0,ff-sabers,m10,2,90,12.828,84509262904937,84599262904937,challenger,5,8,5,89959,8,5,8,90075,3,3,W,216,,league
+league-ff-sabers-m10-002,lilivane / luke / mara / t800,2,1,1,ff-sabers,m10,2,90,12.827,84615203654633,84705203654633,main,6,7,6,90050,7,6,7,90074,1,1,W,134,,league
+league-ff-sabers-m10-003,lilivane / luke,3,2,0,ff-sabers,m10,1,90,4.09,84712398795150,84802398795150,main,2,1,2,89999,1,2,1,89950,-1,-1,L,49,,league
+league-ff-sabers-m10-004,lilivane / luke,4,2,1,ff-sabers,m10,1,90,4.089,84809541554831,84899541554831,challenger,2,3,2,90000,3,2,3,90034,1,1,W,34,,league
+league-ff-sabers-m_boss17-001,boba / yun,1,1,0,ff-sabers,m_boss17,1,90,3.368,84498465992489,84588465992489,challenger,2,3,2,90083,3,2,3,90150,1,1,W,67,,league
+league-ff-sabers-m_boss17-002,boba / yun,2,1,1,ff-sabers,m_boss17,1,90,3.448,84594963551497,84684963551497,main,1,2,1,89998,2,1,2,90081,1,1,W,83,,league
+league-ff-sabers-m_boss17-003,boba / yun / jan / lily,3,2,0,ff-sabers,m_boss17,2,90,8.098,84696063145478,84786063145478,main,6,6,6,90032.5,6,6,6,90033.5,0,0,D,101,,league
+league-ff-sabers-m_boss17-004,boba / yun / jan / lily,4,2,1,ff-sabers,m_boss17,2,90,8.098,84797216803329,84887216803329,challenger,3,5,3,90058,5,3,5,89975,2,2,W,200,,league
+league-nf-guns-m10-001,lilivane / luke / mara / t800,1,1,0,nf-guns,m10,2,90,12.827,84514675376575,84604675376575,challenger,3,9,3,90016,9,3,9,89941.5,6,6,W,184,,league
+league-nf-guns-m10-002,lilivane / luke / mara / t800,2,1,1,nf-guns,m10,2,90,12.827,84620615285820,84710615285820,main,5,6,5,90042,6,5,6,90083,1,1,W,166,,league
+league-nf-guns-m10-003,lilivane / luke,3,2,0,nf-guns,m10,1,90,4.089,84717818857073,84807818857073,main,3,1,3,90033,1,3,1,90067,-2,-2,L,34,,league
+league-nf-guns-m10-004,lilivane / luke,4,2,1,nf-guns,m10,1,90,4.17,84815080980486,84905080980486,challenger,1,1,1,90133,1,1,1,90016,0,0,D,117,,league
+league-nf-guns-m_boss17-001,boba / yun,1,1,0,nf-guns,m_boss17,1,90,3.368,84503863004638,84593863004638,challenger,1,0,1,90132,0,1,0,90100,-1,-1,L,32,,league
+league-nf-guns-m_boss17-002,boba / yun,2,1,1,nf-guns,m_boss17,1,90,3.368,84600233984827,84690233984827,main,0,2,0,89883,2,0,2,90082,2,2,W,199,,league
+league-nf-guns-m_boss17-003,boba / yun / jan / lily,3,2,0,nf-guns,m_boss17,2,90,8.097,84701384825600,84791384825600,main,2,4,2,90025,4,2,4,89975,2,2,W,100,,league
+league-nf-guns-m_boss17-004,boba / yun / jan / lily,4,2,1,nf-guns,m_boss17,2,90,8.018,84802467006043,84892467006043,challenger,0,7,0,89974.5,7,0,7,89941.5,7,7,W,149,,league
+league-nf-sabers-m10-001,t800 / mara / luke / lilivane,1,1,0,nf-sabers,m10,2,90,12.75,84506480974610,84596480974610,challenger,5,4,5,89891,4,5,4,90092,-1,-1,L,218,,league
+league-nf-sabers-m10-002,t800 / mara / luke / lilivane,2,1,1,nf-sabers,m10,2,90,12.828,84612368763046,84702368763046,main,5,2,5,89991,2,5,2,89999,-3,-3,L,133,,league
+league-nf-sabers-m10-003,t800 / mara,3,2,0,nf-sabers,m10,1,90,4.089,84709561587723,84799561587723,main,0,3,0,90083,3,0,3,89998,3,3,W,85,,league
+league-nf-sabers-m10-004,t800 / mara,4,2,1,nf-sabers,m10,1,90,4.09,84806705380303,84896705380303,challenger,1,1,1,89967,1,1,1,90033,0,0,D,66,,league
+league-nf-sabers-m_boss17-001,lily / jan,1,1,0,nf-sabers,m_boss17,1,90,3.289,84495685968344,84585685968344,challenger,1,2,1,89882,2,1,2,89964,1,1,W,82,,league
+league-nf-sabers-m_boss17-002,lily / jan,2,1,1,nf-sabers,m_boss17,1,90,3.369,84592058336842,84682058336842,main,2,2,2,89917,2,2,2,90050,0,0,D,133,,league
+league-nf-sabers-m_boss17-003,lily / jan / yun / boba,3,2,0,nf-sabers,m_boss17,2,90,8.098,84693209353433,84783209353433,main,3,4,3,89949.5,4,3,4,89992,1,1,W,201,,league
+league-nf-sabers-m_boss17-004,lily / jan / yun / boba,4,2,1,nf-sabers,m_boss17,2,90,8.098,84794363150086,84884363150086,challenger,4,5,4,89941.5,5,4,5,90041,1,1,W,199,,league
+cross-ff-guns-m10-001,lily / jan,1,1,0,ff-guns,m10,1,90,4.17,84971273399223,85061273399223,challenger,0,1,0,89967,1,0,1,89983,1,1,W,16,,cross
+cross-ff-guns-m10-002,lily / jan,2,1,1,ff-guns,m10,1,90,4.088,85068371210102,85158371210102,main,1,3,1,89917,3,1,3,90066,2,2,W,149,,cross
+cross-ff-guns-m10-003,lily / jan / yun / boba,3,2,0,ff-guns,m10,2,90,12.83,85174294911647,85264294911647,main,6,4,6,89991.5,4,6,4,89983,-2,-2,L,185,,cross
+cross-ff-guns-m10-004,lily / jan / yun / boba,4,2,1,ff-guns,m10,2,90,12.828,85280195005071,85370195005071,challenger,3,5,3,90016.5,5,3,5,90025.5,2,2,W,99,,cross
+cross-ff-guns-m_boss17-001,t800 / mara / luke / lilivane,1,1,0,ff-guns,m_boss17,2,90,8.099,84973865759191,85063865759191,challenger,8,5,8,90116.5,5,9,4,90132,-3,-4,L,117,,cross
+cross-ff-guns-m_boss17-002,t800 / mara / luke / lilivane,2,1,1,ff-guns,m_boss17,2,90,8.097,85075034290057,85165034290057,main,5,6,5,90049.5,6,5,6,89974.5,1,1,W,149,,cross
+cross-ff-guns-m_boss17-003,t800 / mara,3,2,0,ff-guns,m_boss17,1,90,3.368,85171518839251,85261518839251,main,1,0,1,90000,0,1,0,89933,-1,-1,L,67,,cross
+cross-ff-guns-m_boss17-004,t800 / mara,4,2,1,ff-guns,m_boss17,1,90,3.368,85267895963337,85357895963337,challenger,3,1,3,89865,1,3,1,90116,-2,-2,L,251,,cross
+cross-ff-sabers-m10-001,boba / yun,1,1,0,ff-sabers,m10,1,90,4.169,84968583324168,85058583324168,challenger,1,2,1,89980,2,1,2,90033,1,1,W,53,,cross
+cross-ff-sabers-m10-002,boba / yun,2,1,1,ff-sabers,m10,1,90,4.089,85065674574513,85155674574513,main,3,1,3,89932,1,3,1,89932,-2,-2,L,0,,cross
+cross-ff-sabers-m10-003,boba / yun / jan / lily,3,2,0,ff-sabers,m10,2,90,12.83,85171555731780,85261555731780,main,5,6,4,90091.5,5,5,5,89991.5,0,1,W,201,score_near_boundary,cross
+cross-ff-sabers-m10-004,boba / yun / jan / lily,4,2,1,ff-sabers,m10,2,90,12.828,85277442167206,85367442167206,challenger,6,5,6,90058,5,6,5,90108,-1,-1,L,133,score_near_boundary,cross
+cross-ff-sabers-m_boss17-001,lilivane / luke / mara / t800,1,1,0,ff-sabers,m_boss17,2,90,8.019,84971067922419,85061067922419,challenger,7,5,7,90007.5,5,7,5,90040.5,-2,-2,L,185,,cross
+cross-ff-sabers-m_boss17-002,lilivane / luke / mara / t800,2,1,1,ff-sabers,m_boss17,2,90,8.098,85072220147293,85162220147293,main,7,7,7,89874.5,7,7,7,90016.5,0,0,D,184,,cross
+cross-ff-sabers-m_boss17-003,lilivane / luke,3,2,0,ff-sabers,m_boss17,1,90,3.449,85168806087753,85258806087753,main,2,1,2,90017,1,3,0,89867,-1,-2,L,150,,cross
+cross-ff-sabers-m_boss17-004,lilivane / luke,4,2,1,ff-sabers,m_boss17,1,90,3.367,85265176891425,85355176891425,challenger,1,3,1,90000,3,1,3,89847,2,2,W,153,,cross
+cross-nf-guns-m10-001,boba / yun,1,1,0,nf-guns,m10,1,90,4.169,84973975756955,85063975756955,challenger,3,2,3,89899,2,3,2,90067,-1,-1,L,168,,cross
+cross-nf-guns-m10-002,boba / yun,2,1,1,nf-guns,m10,1,90,4.089,85071072143934,85161072143934,main,0,3,0,89998,3,0,3,90116,3,3,W,118,,cross
+cross-nf-guns-m10-003,boba / yun / jan / lily,3,2,0,nf-guns,m10,2,90,12.909,85177036476076,85267036476076,main,2,4,2,89915.5,4,2,4,90033.5,2,2,W,269,,cross
+cross-nf-guns-m10-004,boba / yun / jan / lily,4,2,1,nf-guns,m10,2,90,12.826,85282977638847,85372977638847,challenger,3,1,3,90142,1,3,1,89948,-2,-2,L,254,,cross
+cross-nf-guns-m_boss17-001,lilivane / luke / mara / t800,1,1,0,nf-guns,m_boss17,2,90,8.099,84976551429866,85066551429866,challenger,3,5,3,90058,5,3,5,89942,2,2,W,232,,cross
+cross-nf-guns-m_boss17-002,lilivane / luke / mara / t800,2,1,1,nf-guns,m_boss17,2,90,8.018,85077638117012,85167638117012,main,3,3,3,89866.5,3,3,3,90107,0,0,D,400,,cross
+cross-nf-guns-m_boss17-003,lilivane / luke,3,2,0,nf-guns,m_boss17,1,90,3.529,85174282808921,85264282808921,main,1,1,1,89916,1,1,1,90050,0,0,D,134,,cross
+cross-nf-guns-m_boss17-004,lilivane / luke,4,2,1,nf-guns,m_boss17,1,90,3.368,85270653407349,85360653407349,challenger,1,2,1,89982,2,1,2,89850,1,1,W,132,,cross
+cross-nf-sabers-m10-001,lily / jan,1,1,0,nf-sabers,m10,1,90,4.091,84965783980002,85055783980002,challenger,2,2,2,89982,2,2,2,89934,0,0,D,48,,cross
+cross-nf-sabers-m10-002,lily / jan,2,1,1,nf-sabers,m10,1,90,4.089,85062877744243,85152877744243,main,1,2,1,90067,2,1,2,89899,1,1,W,168,,cross
+cross-nf-sabers-m10-003,lily / jan / yun / boba,3,2,0,nf-sabers,m10,2,90,10.665,85166596667200,85256596667200,main,4,6,4,90024,6,4,6,89958,2,2,W,167,join_order,cross
+cross-nf-sabers-m10-004,lily / jan / yun / boba,4,2,1,nf-sabers,m10,2,90,12.828,85272533146124,85362533146124,challenger,1,5,1,89983.5,5,1,5,89983.5,4,4,W,133,,cross
+cross-nf-sabers-m_boss17-001,t800 / mara / luke / lilivane,1,1,0,nf-sabers,m_boss17,2,90,8.019,84968357554205,85058357554205,challenger,4,8,4,89966.5,8,4,8,89966.5,4,4,W,133,,cross
+cross-nf-sabers-m_boss17-002,t800 / mara / luke / lilivane,2,1,1,nf-sabers,m_boss17,2,90,8.018,85069429536212,85159429536212,main,5,9,5,90025,9,5,9,89983,4,4,W,167,,cross
+cross-nf-sabers-m_boss17-003,t800 / mara,3,2,0,nf-sabers,m_boss17,1,90,3.449,85166017542804,85256017542804,main,2,3,2,89999,3,2,3,89966,1,1,W,33,,cross
+cross-nf-sabers-m_boss17-004,t800 / mara,4,2,1,nf-sabers,m_boss17,1,90,3.368,85262389809769,85352389809769,challenger,1,5,1,89984,5,1,5,90049,4,4,W,65,,cross

@@ -271,7 +271,7 @@ async function checkDeadNetGuard(triggerKind) {
   assert.equal(wsClosed, 1);
 }
 
-async function checkMots(mode, personality, prior, withMod=false, saberColor="purple") {
+async function checkMots(mode, personality, prior, withMod=false, saberColor="purple", elite="1") {
   const nodes = new Map();
   const el = id => { if (!nodes.has(id)) nodes.set(id,{}); return nodes.get(id); };
   const dirs = [], files = new Map(), requests = [];
@@ -300,7 +300,7 @@ async function checkMots(mode, personality, prior, withMod=false, saberColor="pu
         behavior:"version=1\nsabers_only=0\nfists_peace=0\nforce_enabled=1\n",
         assets,
         env:{JK_BOT_WEB_NAME:"Bot_EmperorsHnd",JK_BOT_WEB_MODE:mode,JK_BOT_WEB_ROLE:"host",JK_BOT_WEB_GAME:"mots",
-             JK_BOT_PERSONALITY:personality,JK_BOT_WEB_MODEL:withMod ? "dlil.3do" : "kyMJ.3do",
+             JK_BOT_ELITE:elite,JK_BOT_PERSONALITY:personality,JK_BOT_WEB_MODEL:withMod ? "dlil.3do" : "kyMJ.3do",
              JK_BOT_WEB_SOUND:withMod ? "dlil.snd" : "mj.snd",
              JK_BOT_WEB_SABER_COLOR:saberColor,
              ...(withMod ? {JK_BOT_WEB_MOD:"1"} : {}),
@@ -315,6 +315,8 @@ async function checkMots(mode, personality, prior, withMod=false, saberColor="pu
                    withMod ? ["-motsCompat","-path","jkmods/companion"] : ["-motsCompat"]);
   const cfg = ctx.Module.jkBotConfig;
   assert.equal(cfg.game, "mots");
+  assert.equal(cfg.elite, elite === "1");
+  assert.equal(ctx.Module.ENV.JK_BOT_ELITE, elite);
   assert.equal(cfg.personality, personality || "auto");
   assert.equal(cfg.mode, mode);
   assert.equal(cfg.model, withMod ? "dlil.3do" : "kyMJ.3do");
@@ -426,6 +428,7 @@ async function checkModPack(mismatch=false, badPath=false) {
 }
 
 Promise.all([...["ff-guns","ff-sabers","nf-guns","nf-sabers","ctf","nf-ctf"].map((mode,i)=>check(mode,i%2===1)),
+             checkMots("personalities","scout",false,false,"purple","0"),
              checkMots("personalities","bounty",true), checkMots("ktfy","auto",false),
              checkMots("ff-sabers",undefined,false), checkMots("ff-guns","auto",true,true,"dred"),
              check("ff-sabers",false,true),check("nf-sabers",false,false,true),check("nf-sabers",false,true,true),

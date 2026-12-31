@@ -1,0 +1,204 @@
+{
+  "candidate": "v174-jkzone-mots-fixes",
+  "repository": "https://github.com/CodaLilitari/OpenJKDF2-MotS-Fixes",
+  "base_commit": "12d43b064e28f1ffd49d8fc50b63420145726b56",
+  "patches": [
+    "native/candidate/bot-jkzone-mots-fixes-v171.patch",
+    "native/candidate/jkzone-v171-to-v172.patch",
+    "native/candidate/jkzone-v172-to-v173.patch",
+    "native/candidate/jkzone-v173-to-v174.patch"
+  ],
+  "controller_base_revision": "f33896ac52d4481b274461f9bfa6593a47f3a647",
+  "controller_sha256": "8498e5d5ae5ecda04a598c6982338d4e06763cb67d6cc0ab76af7323ea8fbd29",
+  "platform": "Linux x86-64 JKZone",
+  "build": "v171 application objects with jkBot.c rebuilt by Clang at -O2 from the patched source. Ubuntu 24.04 libraries, stripped, $ORIGIN. Original-object relink matched byte for byte. Rebuilt libsmacker relink passed.",
+  "qa": "qa/sbx-v174.csv",
+  "game_assets_included": false,
+  "loopback": [
+    {
+      "case": "staff",
+      "seat": "jan",
+      "requested_style": "long-kyle",
+      "cadence": [
+        "BOT_CADENCE name=Bot_JanOrs frames=301 ns=5006646873 fps=60.12 max_ms=16.90 over33=0 over50=0 over100=0"
+      ],
+      "loadout": null
+    },
+    {
+      "case": "staff",
+      "seat": "lily",
+      "requested_style": "staff-maul",
+      "cadence": [
+        "BOT_CADENCE name=Bot_Lilitari frames=301 ns=5006878513 fps=60.12 max_ms=16.91 over33=0 over50=0 over100=0",
+        "BOT_CADENCE name=Bot_Lilitari frames=301 ns=5016649710 fps=60.00 max_ms=16.91 over33=0 over50=0 over100=0"
+      ],
+      "loadout": "BOT_SBX_TELE name=Bot_Lilitari t=10.0 weapon=5 stance=0 pup=ky_ls.pup color=6 mesh=ls_sabg-r.3do lit=1 second_hilt=0"
+    },
+    {
+      "case": "academy",
+      "seat": "jan",
+      "requested_style": "dual-ja",
+      "cadence": [
+        "BOT_CADENCE name=Bot_JanOrs frames=301 ns=5006671496 fps=60.12 max_ms=18.90 over33=0 over50=0 over100=0",
+        "BOT_CADENCE name=Bot_JanOrs frames=300 ns=5000004359 fps=60.00 max_ms=16.82 over33=0 over50=0 over100=0"
+      ],
+      "loadout": "BOT_SBX_TELE name=Bot_JanOrs t=10.0 weapon=5 stance=4 pup=ky_ja.pup color=4 mesh=sabfan-b1.3do lit=1 second_hilt=1"
+    },
+    {
+      "case": "academy",
+      "seat": "t800",
+      "requested_style": "dual-boc",
+      "cadence": [
+        "BOT_CADENCE name=Bot_T800Hybrid frames=301 ns=5005613760 fps=60.13 max_ms=20.18 over33=0 over50=0 over100=0",
+        "BOT_CADENCE name=Bot_T800Hybrid frames=300 ns=5000027866 fps=60.00 max_ms=16.76 over33=0 over50=0 over100=0"
+      ],
+      "loadout": "BOT_SBX_TELE name=Bot_T800Hybrid t=10.0 weapon=5 stance=2 pup=ky_bo.pup color=6 mesh=sabg-r.3do lit=1 second_hilt=1"
+    },
+    {
+      "case": "maul",
+      "seat": "jan",
+      "requested_style": "staff-maul",
+      "cadence": [
+        "BOT_CADENCE name=Bot_JanOrs frames=301 ns=5007297053 fps=60.11 max_ms=17.81 over33=0 over50=0 over100=0"
+      ],
+      "loadout": null
+    },
+    {
+      "case": "maul",
+      "seat": "lily",
+      "requested_style": "staff-maul",
+      "cadence": [
+        "BOT_CADENCE name=Bot_Lilitari frames=301 ns=5009683687 fps=60.08 max_ms=19.02 over33=0 over50=0 over100=0",
+        "BOT_CADENCE name=Bot_Lilitari frames=300 ns=5000013955 fps=60.00 max_ms=16.74 over33=0 over50=0 over100=0"
+      ],
+      "loadout": "BOT_SBX_TELE name=Bot_Lilitari t=10.0 weapon=5 stance=0 pup=ky_ls.pup color=6 mesh=ls_sabg-r.3do lit=1 second_hilt=0"
+    },
+    {
+      "case": "sariss",
+      "seat": "jan",
+      "requested_style": "staff-sariss",
+      "cadence": [
+        "BOT_CADENCE name=Bot_JanOrs frames=301 ns=5009344098 fps=60.09 max_ms=17.79 over33=0 over50=0 over100=0"
+      ],
+      "loadout": null
+    },
+    {
+      "case": "sariss",
+      "seat": "lily",
+      "requested_style": "staff-maul",
+      "cadence": [
+        "BOT_CADENCE name=Bot_Lilitari frames=301 ns=5007358918 fps=60.11 max_ms=21.59 over33=0 over50=0 over100=0",
+        "BOT_CADENCE name=Bot_Lilitari frames=300 ns=5000040011 fps=60.00 max_ms=16.75 over33=0 over50=0 over100=0"
+      ],
+      "loadout": "BOT_SBX_TELE name=Bot_Lilitari t=10.0 weapon=5 stance=0 pup=ky_ls.pup color=6 mesh=ls_sabg-r.3do lit=1 second_hilt=0"
+    }
+  ],
+  "practice_executables": {
+    "control/revised/openjkdf2": "1b5616ce92a2d6de18aec8f94f31512133acf6a49bd260ae8ec463a25028efbf",
+    "frozen/control/openjkdf2": "bf3caf7ff0a47123aa0ab77a8966953c9cdf19106f7c870afc1486bd04182398",
+    "frozen/revised/openjkdf2": "09b8c6206a5ae8ec6648ebf2b9590d6d1105c3523795b74e2911714e82e7509d",
+    "mroute/revised/openjkdf2": "cb04b2734e791f7eeafd0204c4f7dfa00652f0e1d3d393bbcec24338f443d96e"
+  },
+  "files": {
+    "native/candidate/bot-jkzone-mots-fixes-v171.patch": {
+      "bytes": 2232110,
+      "sha256": "65b6a63d8ea6758d141a1b8d61879c6083b4cb5de8e6e1befb874fad616a79b5"
+    },
+    "native/candidate/jkzone-v171-to-v172.patch": {
+      "bytes": 100468,
+      "sha256": "edccc5a90e91619d95da3c88494dc6388e7f91897bdf02091c889764d3509b04"
+    },
+    "native/candidate/jkzone-v172-to-v173.patch": {
+      "bytes": 9655,
+      "sha256": "641abf1b56330d353aecb5b1c45c4924be34a708a69ba8bf573ad4d2006ca53e"
+    },
+    "native/candidate/jkzone-v173-to-v174.patch": {
+      "bytes": 3591,
+      "sha256": "16298ed1dd84c9dffc36e613fdea6ae1c818862d0a9d53f4e525574778202d1f"
+    },
+    "qa/sbx-v174.csv": {
+      "bytes": 16556,
+      "sha256": "66ab17f30f58a8fe44bb64d8f24c2202c0d50afc0a571a3834959e60fc994a77"
+    },
+    "qa/sbx-v174/test_entry.py": {
+      "bytes": 7108,
+      "sha256": "adf2d1570f2bb944ca4fdd71a6844cfd717d01f943dcd918173a2edc81704973"
+    },
+    "qa/sbx-v174/test_guard.py": {
+      "bytes": 5524,
+      "sha256": "fa7585d7307ff72de060467152edef5b6f8f6be478dcd6aca2c8b6e29a401187"
+    },
+    "qa/sbx-v174/test_long.py": {
+      "bytes": 3884,
+      "sha256": "192054dc8f4606978968068ecc3d2dd6c9c5e68bc91bfff2ad2d2c7d2848b68f"
+    },
+    "qa/sbx-v174/test_staff.py": {
+      "bytes": 4237,
+      "sha256": "956953436b38c7dc52241005b94289c0ad406a9a571544f33434e744b5b8b02e"
+    },
+    "qa/sbx-v174/earlier-comparison.csv": {
+      "bytes": 497,
+      "sha256": "ef37269ecc25e232c6e42892f27dcfe5cf1937b082b37c99d451c98cb33ab5d6"
+    },
+    "qa/sbx-v174/paired.patch": {
+      "bytes": 5047,
+      "sha256": "8ee0394db38474842923cd0c0a48ec7463baff99de694bc3a4e0820973aba424"
+    },
+    "qa/sbx-v174/timing.csv": {
+      "bytes": 388,
+      "sha256": "4818bfc9d90897adc8e8b41e6278faf6fe712f02eb28f51cbf23add86f85c5c0"
+    },
+    "qa/sbx-v174/scores.csv": {
+      "bytes": 366,
+      "sha256": "a1ed5ff18860418c32162e4bc5ac4af9e4b1655653b5eef3182adfb4bd8fc119"
+    },
+    "qa/sbx-v174/probe-scores.csv": {
+      "bytes": 202,
+      "sha256": "eb7b72f6020ff72310e1ef92cd87171fc23265ce798b24bd8f79d4a376ecde85"
+    },
+    "qa/sbx-v174/README.md": {
+      "bytes": 3885,
+      "sha256": "c20901263e99be351c3de6ddeccf43cbfcc3bb37f04d05147ebc7eb037f0c450"
+    },
+    "qa/sbx-v174/verify.py": {
+      "bytes": 2872,
+      "sha256": "d898e3ed9fdd3dbf5e299b54c780b97f5f50658cb952e762c3d0bd79db535270"
+    },
+    "qa/sbx-v174/lab/branch.inc": {
+      "bytes": 2019,
+      "sha256": "85e8ba4a28a3c822123cc2e0586e286a40d2f29e5fabcecc2bb630b35ef0635e"
+    },
+    "qa/sbx-v174/lab/prepare.py": {
+      "bytes": 1831,
+      "sha256": "3a55b025385aaf7895474dad3f4678d5e38b63434be9e5e3256fd93797b15763"
+    },
+    "qa/sbx-v174/lab/route.py": {
+      "bytes": 1936,
+      "sha256": "c8100c06ad4cd20dacb37458d7537ca669393fe07a8711d02875ffd1d877d199"
+    },
+    "qa/sbx-v174/lab/tour.py": {
+      "bytes": 5073,
+      "sha256": "aafcb04cbf1d7dc91cfe53e5cc584123137db4ee7d34030e6582a87359940983"
+    },
+    "qa/sbx-v174/lab/run.sh": {
+      "bytes": 677,
+      "sha256": "1b6a35b7e69960a6c0ea7131c78bd3cbdb47fe68b8a621b0312abe9e9eae31ba"
+    },
+    "native/jkzone-relink-linux-x86_64.tar.gz": {
+      "bytes": 7790108,
+      "sha256": "3c8effa4bfb89bf4505500f3377647caa945a14c37c98850ef86bf05f2152de4"
+    },
+    "bin/bots-linux-x86_64/jk-bot-jkzone": {
+      "bytes": 10179456,
+      "sha256": "c6f808ff0dc2385f04c701322e8d2ff63c902430f6d35e5bc627e9a55af2b664"
+    },
+    "bin/bots-linux-x86_64/libGameNetworkingSockets.so": {
+      "bytes": 3687248,
+      "sha256": "9c4e8293bca05cb9abd802dc6030ee3f6a4c636450671c48a11d6ff107802a7b"
+    },
+    "bin/bots-linux-x86_64/libdatachannel.so": {
+      "bytes": 4332032,
+      "sha256": "2efb3ee2d1b391eb5edef59cdf41a34127c1cb8ed57c92a8d806456e8d09b6d4"
+    }
+  }
+}

@@ -22,7 +22,7 @@ RUN python -m pip install --no-cache-dir -r /tmp/requirements-lock.txt
 WORKDIR /app
 COPY . /app/
 ARG WEB_CLIENT_BASE_URL=""
-RUN chmod 755 /app/bin/linux-x86_64/openjkdf2 /app/bin/bots-linux-x86_64/jk-bot-client /app/bin/bots-linux-x86_64/jk-bot-competitive \
+RUN chmod 755 /app/bin/linux-x86_64/openjkdf2 /app/bin/bots-linux-x86_64/jk-bot-client /app/bin/bots-linux-x86_64/jk-bot-competitive /app/bin/bots-linux-x86_64/jk-bot-jkzone \
     && mkdir -p /opt/jk-web \
     && if [ -n "$WEB_CLIENT_BASE_URL" ]; then \
          python -m web_gateway.fetch_client --destination /opt/jk-web --optional --base-url "$WEB_CLIENT_BASE_URL"; \

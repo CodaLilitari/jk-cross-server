@@ -1,0 +1,99 @@
+{
+  "candidate": "v172-jkzone-mots-fixes",
+  "repository": "https://github.com/CodaLilitari/OpenJKDF2-MotS-Fixes",
+  "base_commit": "12d43b064e28f1ffd49d8fc50b63420145726b56",
+  "patches": [
+    "native/candidate/bot-jkzone-mots-fixes-v171.patch",
+    "native/candidate/jkzone-v171-to-v172.patch"
+  ],
+  "controller_revision": "f33896ac52d4481b274461f9bfa6593a47f3a647",
+  "platform": "Linux x86-64 JKZone",
+  "build": "v171 application objects with jkBot.c rebuilt by Clang at -O2 from the patched source. Ubuntu 24.04 libraries, stripped, $ORIGIN. Original-object relink matched byte for byte. Rebuilt libsmacker relink passed.",
+  "qa": "qa/sbx-v172.csv",
+  "game_assets_included": false,
+  "files": {
+    "native/candidate/bot-jkzone-mots-fixes-v171.patch": {
+      "bytes": 2232110,
+      "sha256": "65b6a63d8ea6758d141a1b8d61879c6083b4cb5de8e6e1befb874fad616a79b5"
+    },
+    "native/candidate/jkzone-v171-to-v172.patch": {
+      "bytes": 100468,
+      "sha256": "edccc5a90e91619d95da3c88494dc6388e7f91897bdf02091c889764d3509b04"
+    },
+    "qa/sbx-v172.csv": {
+      "bytes": 17942,
+      "sha256": "404552508cf72c85f27156cd6898802704f1acecb2b6cf377032193a9ff809f2"
+    },
+    "native/jkzone-relink-linux-x86_64.tar.gz": {
+      "bytes": 7789541,
+      "sha256": "996bd95a9479f30c8055fe1780ae4f45db879933d195317fadd45bd8003a4106"
+    },
+    "bin/bots-linux-x86_64/jk-bot-jkzone": {
+      "bytes": 10175360,
+      "sha256": "efabd6f533dbbcd3b680b56f73653d9a75f6a2e327bcb09421aa528149cd25e6"
+    },
+    "bin/bots-linux-x86_64/libGameNetworkingSockets.so": {
+      "bytes": 3687248,
+      "sha256": "9c4e8293bca05cb9abd802dc6030ee3f6a4c636450671c48a11d6ff107802a7b"
+    },
+    "bin/bots-linux-x86_64/libdatachannel.so": {
+      "bytes": 4332032,
+      "sha256": "2efb3ee2d1b391eb5edef59cdf41a34127c1cb8ed57c92a8d806456e8d09b6d4"
+    }
+  },
+  "loopback": [
+    {
+      "case": "auto",
+      "seat": "jan",
+      "cadence": [
+        "BOT_CADENCE name=Bot_JanOrs frames=301 ns=5006113648 fps=60.13 max_ms=16.83 over33=0 over50=0 over100=0",
+        "BOT_CADENCE name=Bot_JanOrs frames=300 ns=5000018418 fps=60.00 max_ms=16.82 over33=0 over50=0 over100=0"
+      ],
+      "loadout": "BOT_SBX_TELE name=Bot_JanOrs t=10.0 weapon=10 stance=1 pup=ky_ext.pup color=4 mesh=sabg-b.3do lit=1 second_hilt=0"
+    },
+    {
+      "case": "auto",
+      "seat": "t800",
+      "cadence": [
+        "BOT_CADENCE name=Bot_T800Hybrid frames=301 ns=5005425390 fps=60.13 max_ms=16.83 over33=0 over50=0 over100=0",
+        "BOT_CADENCE name=Bot_T800Hybrid frames=301 ns=5016651194 fps=60.00 max_ms=16.93 over33=0 over50=0 over100=0"
+      ],
+      "loadout": "BOT_SBX_TELE name=Bot_T800Hybrid t=10.0 weapon=5 stance=2 pup=ky_bo.pup color=6 mesh=sabg-r.3do lit=1 second_hilt=1"
+    },
+    {
+      "case": "duals",
+      "seat": "jan",
+      "cadence": [
+        "BOT_CADENCE name=Bot_JanOrs frames=301 ns=5005421322 fps=60.13 max_ms=16.87 over33=0 over50=0 over100=0",
+        "BOT_CADENCE name=Bot_JanOrs frames=301 ns=5016659955 fps=60.00 max_ms=16.76 over33=0 over50=0 over100=0"
+      ],
+      "loadout": "BOT_SBX_TELE name=Bot_JanOrs t=10.0 weapon=9 stance=0 pup=ky_ext.pup color=4 mesh=2x_sabfan-b1.3do lit=1 second_hilt=0"
+    },
+    {
+      "case": "duals",
+      "seat": "t800",
+      "cadence": [
+        "BOT_CADENCE name=Bot_T800Hybrid frames=301 ns=5006580447 fps=60.12 max_ms=17.17 over33=0 over50=0 over100=0",
+        "BOT_CADENCE name=Bot_T800Hybrid frames=301 ns=5016684063 fps=60.00 max_ms=16.85 over33=0 over50=0 over100=0"
+      ],
+      "loadout": "BOT_SBX_TELE name=Bot_T800Hybrid t=10.0 weapon=5 stance=2 pup=ky_bo.pup color=6 mesh=sabfan-r1.3do lit=1 second_hilt=1"
+    },
+    {
+      "case": "staff",
+      "seat": "jan",
+      "cadence": [
+        "BOT_CADENCE name=Bot_JanOrs frames=301 ns=5005591431 fps=60.13 max_ms=16.86 over33=0 over50=0 over100=0"
+      ],
+      "loadout": null
+    },
+    {
+      "case": "staff",
+      "seat": "lily",
+      "cadence": [
+        "BOT_CADENCE name=Bot_Lilitari frames=301 ns=5005755690 fps=60.13 max_ms=16.81 over33=0 over50=0 over100=0",
+        "BOT_CADENCE name=Bot_Lilitari frames=300 ns=5000032013 fps=60.00 max_ms=16.88 over33=0 over50=0 over100=0"
+      ],
+      "loadout": "BOT_SBX_TELE name=Bot_Lilitari t=10.0 weapon=5 stance=0 pup=ky_ls.pup color=6 mesh=ls_sabg-r.3do lit=1 second_hilt=0"
+    }
+  ]
+}

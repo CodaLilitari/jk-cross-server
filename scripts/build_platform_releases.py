@@ -78,6 +78,12 @@ def read_payload(source: Path) -> tuple[str, dict[str, tuple[bytes, int]]]:
     competitive = "bin/bots-linux-x86_64/jk-bot-competitive"
     new_native = competitive in files or competitive.encode() in files.get("packaging/container_runtime.py", (b"", 0))[0]
     extra = {competitive} if new_native else set()
+    zone = "bin/bots-linux-x86_64/jk-bot-jkzone"
+    channel = "bin/bots-linux-x86_64/libdatachannel.so"
+    if zone in files or channel in files or zone.encode() in files.get("packaging/Dockerfile", (b"", 0))[0]:
+        extra.add(zone)
+        if channel not in files:
+            raise PlatformReleaseError("Missing JKZone library: " + channel)
     missing = (REQUIRED | extra) - files.keys()
     if missing:
         raise PlatformReleaseError("Required payload files are missing: " + ", ".join(sorted(missing)))

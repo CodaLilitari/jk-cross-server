@@ -3,6 +3,7 @@ import argparse
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import csv
+from functools import lru_cache
 import hashlib
 import json
 import math
@@ -13,6 +14,7 @@ import socket
 import struct
 import subprocess
 import sys
+import tarfile
 import tempfile
 
 from collect_motor import case_environment
@@ -101,6 +103,36 @@ def f32(value):
     return struct.unpack("<f", struct.pack("<f",float(value)))[0]
 
 
+@lru_cache(maxsize=1)
+def stock_sine_table():
+    # Use the same literals as the frozen replay, including its rounded endpoints.
+    with tarfile.open(ROOT / "qa/lily-outcome-build-inputs.tar.gz", "r:gz") as archive:
+        data = archive.extractfile("build/source/src/General/stdMathTables.h").read()
+    check(hashlib.sha256(data).hexdigest() ==
+          "15c0a3695f29ea710277cc834f6c7cf3532db75da1249abb1370fe6b6d748c8d", "incorrect_stock_math_table")
+    values = data.split(b"const flex_t aSinTable[4096] = {", 1)[1].split(b"};", 1)[0]
+    return tuple(f32(value) for value in values.split(b","))
+
+
+def stock_sin_cos(yaw):
+    # stdMath_SinCos uses 4,096 entries per quadrant. At 45 degrees sine
+    # uses entry 2048 while cosine uses entry 2047.
+    table = stock_sine_table()
+    def sine_sample(index):
+        quadrant, offset = divmod(index % 16384, 4096)
+        sample = table[4095 - offset if quadrant % 2 else offset]
+        return -sample if quadrant >= 2 else sample
+
+    phase = f32(f32((yaw % 360) / 90.0) * 4096.0)
+    index = int(phase)
+    fraction = phase - index
+    def interpolate(start):
+        lo, hi = sine_sample(start), sine_sample(start + 1)
+        return f32(lo + f32(f32(hi - lo) * fraction))
+
+    return interpolate(index), interpolate(index + 4096)
+
+
 def verify_start(obs, row, yaw, origin):
     sense = obs["sense"]
     check(obs["sector"] == int(row["start_sector"]) and obs["physics_flags"] == int(row["flags"],16)
@@ -114,12 +146,12 @@ def verify_start(obs, row, yaw, origin):
     # and rotates counterclockwise by the assigned yaw. Check actual orientation.
     check(origin["wet_sector"] == int(row["wet"]) and obs["goal"]["sector"] == int(row["dry"]),
           "incorrect_bank_edge")
-    dx, dy = [d-w for d,w in zip(obs["goal"]["position"][:2],origin["wet_position"][:2])]
-    norm = math.hypot(dx,dy)
+    dx, dy = [f32(f32(d) - f32(w)) for d,w in zip(obs["goal"]["position"][:2],origin["wet_position"][:2])]
+    norm = f32(math.sqrt(f32(f32(dx*dx) + f32(dy*dy))))
     check(norm > 0, "undefined_start_heading")
-    angle = math.radians(yaw)
-    co, si = math.cos(angle), math.sin(angle)
-    expected = ((dx*co-dy*si)/norm, (dx*si+dy*co)/norm, 0)
+    x, y = f32(dx / norm), f32(dy / norm)
+    si, co = stock_sin_cos(yaw)
+    expected = (f32(f32(x*co) - f32(y*si)), f32(f32(x*si) + f32(y*co)), 0)
     check(all(math.isclose(a,b,abs_tol=2e-5) for a,b in zip(sense["facing"],expected))
           and all(math.isclose(a,b,abs_tol=2e-5) for a,b in zip(sense["up"],(0,0,1))),
           "incorrect_initial_heading")

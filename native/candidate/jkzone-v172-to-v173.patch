@@ -1,0 +1,175 @@
+--- a/src/AI/jkBotSbx.inc
++++ b/src/AI/jkBotSbx.inc
+@@ -793,7 +793,7 @@
+ /* Combat has line of sight. Estimate where the visible blade reaches us,
+  * since its tip can be well past the actual contact. Never change the
+  * collision test or turn faster than the normal mouse input would. */
+-static int Bot_SbxLongGuard(SithThing *self, SithThing *target, rdVector3 toT,
++static int Bot_SbxBladeGuard(SithThing *self, SithThing *target, rdVector3 toT,
+                             flex_t dist, flex_t horiz, flex_t maxStep)
+ {
+     const jkPlayerInfo *pi = target->playerInfo;
+@@ -801,30 +801,53 @@
+         !(self->actorParams.flags & BOT_AF_SABER_AUTOBLOCK) ||
+         !pi || pi->actorThing != target || !pi->bHasLastJointMat ||
+         (target->actorParams.flags & SITH_AF_INVISIBLE) ||
+-        Bot_SbxGuessEnemyWeapon(target) != JKBSBX_WEAP_LONG ||
+-        !jkBotSbx_LongGuardEligible(sithInventory_GetCurrentWeapon(self),
+-            Bot_SbxCurrentStance(self), JKBSBX_WEAP_LONG, target->jkFlags) ||
+         bot.now < sbx.saberThrowUntil ||
+         sithInventory_IsInventoryActivated(self, JKBSBX_F_SABERTHROW)) return 0;
+ 
+-    const rdMatrix34 *pose = &pi->lastSaberJointMat;
+-    rdVector3 hilt = Bot_Sub(pose->scale, self->position);
+-    rdVector3 blade = pose->lvec;
++    int enemy = Bot_SbxGuessEnemyWeapon(target);
++    int weapon = sithInventory_GetCurrentWeapon(self);
++    int stance = Bot_SbxCurrentStance(self);
++    int dual = (target->jkFlags & JKBSBX_FLAG_DUALSABERS) && target->pPuppetClass &&
++        target->pPuppetClass->aJoints[JOINTTYPE_SECONDARYWEAP] >= 0;
++    int multi = 0;
++    if (dual && jkBotSbx_IsLit(target->jkFlags) &&
++        (target->jkFlags & JKBSBX_FLAG_SABERDAMAGE)) {
++        int boc = weapon == JKBSBX_WEAP_SITH && stance == JKBSBX_STANCE_BOC_DUAL;
++        int kyle = weapon == JKBSBX_WEAP_LONG && stance == JKBSBX_LONG_KYLE;
++        const char *pup = Bot_SbxPuppetName(target);
++        multi = ((boc || kyle) && enemy == JKBSBX_WEAP_SITH &&
++                 jkBotSbx_PupNameEq(pup, "ky_ls.pup")) ||
++                (kyle && enemy == JKBSBX_WEAP_SINGLE &&
++                 jkBotSbx_PupNameEq(pup, "ky_bo.pup") && Bot_SbxHasSecondHilt(target));
++    }
++    if (!multi && !jkBotSbx_LongGuardEligible(weapon, stance, enemy, target->jkFlags)) return 0;
++
++    /* On a two-blade model the engine updates the shared tip last with
++       the second blade. A staff still has two ends with only one hilt.
++       Validate the tip and both joint poses before picking the closest
++       approach. Keep the single Long blade's existing pose check. */
++    const rdMatrix34 *pose = dual ? &pi->lastSecondarySaberJointMat : &pi->lastSaberJointMat;
+     rdVector3 tip = target->actorParams.saberBladePos;
+     flex_t reach = Bot_Distance(tip, target->position);
+     rdVector3 drawn = pose->scale;
+-    rdVector_ScaleAdd3Acc(&drawn, &blade, pi->polyline.length);
+-    if (!(reach >= 0.10f && reach <= 0.46f) ||
+-        !(Bot_Distance(drawn, tip) < 0.01f) ||
+-        !(fabsf(Bot_Dot(blade,blade) - 1.0f) < 0.02f)) return 0;
+-
+-    /* A little clearance accounts for the frame between pose and input. */
+-    float t = jkBotSbx_LongGuardDistance(-Bot_Dot(hilt, blade), Bot_Dot(hilt, hilt),
+-                                         pi->polyline.length, self->collideSize + 0.020f);
+-    if (t < 0.0f) return 0;
+-    rdVector3 contact = hilt;
+-    rdVector_ScaleAdd3Acc(&contact, &blade, t);
+-    flex_t gap = Bot_Len(contact);
++    rdVector_ScaleAdd3Acc(&drawn, &pose->lvec, pi->polyline.length);
++    if (!(reach >= (multi ? 0.025f : 0.10f) && reach <= 0.46f) ||
++        !(Bot_Distance(drawn, tip) < 0.01f)) return 0;
++    rdVector3 contact = {0};
++    flex_t gap = 1.0f;
++    for (int end = 0; end <= multi; end++) {
++        pose = end ? &pi->lastSecondarySaberJointMat : &pi->lastSaberJointMat;
++        rdVector3 hilt = Bot_Sub(pose->scale, self->position);
++        rdVector3 blade = pose->lvec;
++        if (!(fabsf(Bot_Dot(blade,blade) - 1.0f) < 0.02f) ||
++            (multi && !(Bot_Distance(pose->scale,target->position) < 0.30f))) return 0;
++        float t = jkBotSbx_LongGuardDistance(-Bot_Dot(hilt, blade), Bot_Dot(hilt, hilt),
++                                             pi->polyline.length, self->collideSize + 0.020f);
++        if (t < 0.0f) return 0;
++        rdVector_ScaleAdd3Acc(&hilt, &blade, t);
++        flex_t d = Bot_Len(hilt);
++        if (d < gap) { contact = hilt; gap = d; }
++    }
+     if (gap > 0.24f || gap >= dist * 1.1f) return 0;
+ 
+     /* Keep the opponent in view for our next strike. */
+@@ -908,7 +931,7 @@
+     }
+ 
+ #ifdef JKM_SABER
+-    if (BT(TURN_RATE) > 0.0f && Bot_SbxLongGuard(self, target, toT, dist, horiz, maxStep)) return;
++    if (BT(TURN_RATE) > 0.0f && Bot_SbxBladeGuard(self, target, toT, dist, horiz, maxStep)) return;
+ #endif
+ 
+     /* 3. Offensive active-frame micro-drag (-8 deg right on +X sweeps t in [0.08, 0.34]). */
+@@ -1816,6 +1839,22 @@
+     return 1;
+ }
+ 
++/* A standing hook commits us in place. Use the same third-party
++ * clearance as jkBotSbx_EvalHookKick, only after the cheap checks. */
++static int Bot_SbxClearLongKick(SithThing *self, SithThing *target)
++{
++    int slot = Bot_PlayerSlot(target);
++    /* Bot_EnemyAllowed checks death flags, team and perception. A remote
++     * player can report zero actor health while still fighting. */
++    if (slot < 0 || slot != bot.targetSlot || !Bot_EnemyAllowed(self, slot)) return 0;
++    for (unsigned i = 0; i < jkPlayer_maxPlayers && i < JKPLAYER_NUM_INFOS; ++i) {
++        if ((int)i == slot || !Bot_EnemyAllowed(self, (int)i)) continue;
++        SithThing *other = jkPlayer_playerInfos[i].pLocalPlayer;
++        if (other && Bot_Distance(self->position, other->position) <= 0.60f) return 0;
++    }
++    return 1;
++}
++
+ /* Work around a long blade at Grip range. Approach when it withdraws.
+  * Preserve action locks, pursuit routes, emergency movement and grips. */
+ static int Bot_SbxCircleLong(SithThing *self, SithThing *target)
+@@ -1834,12 +1873,58 @@
+     if (!jkBotSbx_LongSpacing(Bot_Horizontal(delta), delta.z, Bot_Dot(delta,self->orient.lvec), &step) ||
+         Bot_NearLethalDrop(self,self->position,self->sector,0.38f)) return 0;
+ 
++    /* Project the separation at the next Grip targeting pulse. The
++       spacing check above excludes overlaps, poor footing and bad angles.
++       Keep the first retreat nearly straight to hold the lock. */
++    flex_t distance = Bot_Horizontal(delta);
++    rdVector3 relative = Bot_Sub(self->physicsParams.vel, target->physicsParams.vel);
++    flex_t approach = (relative.x * delta.x + relative.y * delta.y) / distance;
++    flex_t projected = distance - 0.10f * Bot_Clamp(approach, -1.5f, 1.5f);
++    step = projected < 0.83f ? -1.0f : (projected > 0.90f ? 1.0f : 0.0f);
++    flex_t slide = step < 0.0f ? 0.08f : 0.56f;
++    /* When the long blade has already crossed the retreat line, step
++       inside its reach instead of staying in front of the point. Use
++       the normal hook key only when the target is close and not leaving. */
++    if (distance < 0.54f) {
++        step = distance > 0.145f ? 1.0f : 0.0f;
++        slide = 0.05f;
++        int key = Bot_PowerKey(JKBSBX_BIN_EVASION);
++        /* Do not discard point-blank contact. The hook COG requires
++         * zero thrust, with no minimum separation for its five traces. */
++        if (distance <= 0.30f && approach > -0.20f &&
++            fabsf(delta.z) < 0.105f && Bot_Dot(delta, delta) <= 0.30f * 0.30f &&
++            Bot_Dot(delta, self->orient.lvec) > 0.85f * distance &&
++            !bot.keys[INPUT_FUNC_FIRE1] && !bot.keys[INPUT_FUNC_FIRE2] &&
++            key >= 0 && !bot.previous[key] && !sbx.inFormalDuel && bot.forceBin < 0 &&
++            bot.now >= sbx.nextHookKickAt && bot.now >= sbx.nextEvadeAt &&
++            bot.now >= sbx.saberThrowUntil && self->actorParams.pPlayer &&
++            self->actorParams.pPlayer->aItems[JKBSBX_BIN_EVASION].binWait <= sithTime_g_secGameTime &&
++            !(self->physicsParams.flags & SITH_PF_CROUCHING) && !Bot_SbxIsMawSkin(self) &&
++            !sithInventory_IsInventoryActivated(self, JKBSBX_F_SABERTHROW) &&
++            !Bot_SaberAllyHazard(self, NULL) && Bot_SbxClearLongKick(self, target)) {
++            bot.axes[INPUT_FUNC_FORWARD] = bot.axes[INPUT_FUNC_SLIDE] = 0.0f;
++            bot.keys[key] = 1;
++            sbx.hookKickAt = bot.now;
++            /* The COG holds the evasion bin for 0.65 seconds. */
++            sbx.nextHookKickAt = sbx.nextEvadeAt = bot.now + 0.68f;
++            sbx.stalemateSince = bot.now;
++            sbx.recentlyBlockedUntil = 0.0f;
++            sbx.lastKnockbackSlot = bot.targetSlot;
++            sbx.lastKnockbackUntil = bot.now + 0.85f;
++            sbx.teleHookKicks++;
++            fprintf(stderr, "BOT_SBX_HKICK name=%s reason=%d dist=%.2f hp=%.0f\n",
++                    bot.name, 7, (double)Bot_Distance(self->position, target->position),
++                    (double)target->actorParams.health);
++            fflush(stderr);
++            return 1;
++        }
++    }
+     /* Try the chosen diagonal, steeper diagonals, then either side. */
+     flex_t side = bot.strafeSide < 0 ? -1.0f : 1.0f;
+     for (int i = 0; i < 5; ++i) {
+         if (!step && i >= 3) break;
+         flex_t x = i < 3 ? step : 0.0f;
+-        flex_t y = i == 0 ? 0.56f * side : (i % 2 ? side : -side);
++        flex_t y = i == 0 ? slide * side : (i % 2 ? side : -side);
+         rdVector3 dir = {x*self->orient.lvec.x + y*self->orient.rvec.x,
+                          x*self->orient.lvec.y + y*self->orient.rvec.y,0};
+         if (!Bot_SbxDirSafe(self,dir,0.50f,0)) continue;

@@ -190,8 +190,9 @@ baseline to measure, not a claim about a champion's exact build. See the
 
 Custom profiles retain `balanced` and `master`. At rank 8, a master spends 16 stars on the four side
 powers and leaves eight unspent so the stock editor rules derive Protection or Deadly Sight. Its lower
-ranks use balanced allocation. An omitted custom style remains balanced. The
-[loadout tests](../native/tests/test_bot_loadout.c) cover all 54 rank/side/style combinations.
+ranks use balanced allocation. The launcher tested here used `balanced` for an omitted
+`force_style`. [Current launchers](../bots/README.md#bot-difficulty) default to `competitive`
+and set combat difficulty separately. The [loadout tests](../native/tests/test_bot_loadout.c) cover all 54 rank/side/style combinations.
 
 In range formulas, `L` means stars in that power (1–4), not the session rank.
 

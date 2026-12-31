@@ -117,6 +117,12 @@ class SharedTables(unittest.TestCase):
 
 
 class Profiles(unittest.TestCase):
+    def test_only_scout_trooper_defaults_to_standard_combat(self):
+        profiles = run.load_profiles(mots=True)
+        self.assertEqual({p["force_style"] for p in profiles.values()}, {"competitive"})
+        for roster in (profiles, serve.ROOM_PLAYERS):
+            self.assertEqual({key for key in roster if not settings.default_elite(key)}, {"scout_trooper"})
+
     def test_jk_roster_unchanged_and_specialists_opt_in(self):
         jk = run.load_profiles()
         self.assertEqual(tuple(jk), settings.PROFILE_IDS)
@@ -334,6 +340,18 @@ class HostedMots(unittest.IsolatedAsyncioTestCase):
         run_json = json.loads((host.runtime / "run.json").read_text())
         self.assertEqual(run_json["game"], "mots")
         self.assertEqual(set(run_json["personalities"].values()), set(settings.PERSONALITIES))
+
+    async def test_elite_exception_is_by_seat_not_personality_or_skin(self):
+        for ident, cls, flag in (("scout_trooper", "jedi", "0"), ("cyborg_scout", "scout", "1"),
+                                 ("jan", "scout", "1"), ("lily", "scout", "1")):
+            with self.subTest(ident=ident):
+                room = H.HostedRoom(LOCAL, ident, 8, "mdm02_freezer.jkl", "Practice", "JKM_MP", None, game="mots")
+                host = self.host(self.data, self.engine, self.root / ident, "Practice", None, False,
+                                 "personalities", hosted=room, personalities={ident: cls})
+                env = (await self.boot(await self.start(host), host, ident))["env"]
+                self.assertEqual(env["JK_BOT_PERSONALITY"], cls)
+                self.assertEqual(env["JK_BOT_FORCE_STYLE"], "competitive")
+                self.assertEqual(env["JK_BOT_ELITE"], flag)
 
     async def test_hosted_ktfy_and_ranked_sabers(self):
         hosted = H.HostedRoom(LOCAL, "mara", 8, "k1.jkl", "Fool_Room", "JKM_KFY", None, game="mots")
@@ -757,7 +775,8 @@ class NavigationMemoryMots(unittest.IsolatedAsyncioTestCase):
             "if k.startswith(('ADJOIN_', 'JK_BOT_', 'OPENJK'))}))\n"
             "print('BOT_JOINED slot=1 net=' + str(os.getpid()), flush=True)\n"
             f"print({edge_mara!r} if name == 'Bot_MaraJade' else {edge_boba!r}, flush=True)\n"
-            "time.sleep(0.35)\n",
+            # Stay alive until the launcher stops this fixture, even on a slow CI worker.
+            "time.sleep(8)\n",
             encoding="utf-8",
         )
         script.chmod(0o700)
@@ -767,12 +786,12 @@ class NavigationMemoryMots(unittest.IsolatedAsyncioTestCase):
                              "map": "mdm02_freezer.jkl", "max_players": 8})
         with patch.dict(os.environ, {"DISPLAY": ":99"}), patch("sys.stdout"), patch("sys.stderr"):
             code1, run1 = run.launch(cfg, profiles, engine=script, connect="127.0.0.1:3500",
-                                     runtime=self.root / "native1", seconds=0.12, taunts=False)
+                                     runtime=self.root / "native1", seconds=0.75, taunts=False)
             code2, run2 = run.launch(cfg, profiles, engine=script, connect="127.0.0.1:3500",
-                                     runtime=self.root / "native2", seconds=0.12, taunts=False)
-        self.assertEqual((code1, code2), (0, 0))
+                                     runtime=self.root / "native2", seconds=0.75, taunts=False)
         s1 = json.loads((run1 / "session.json").read_text())
         s2 = json.loads((run2 / "session.json").read_text())
+        self.assertEqual((code1, code2), (0, 0), (s1.get("errors"), s2.get("errors")))
         self.assertEqual({b["id"]: b["navigation_rules"] for b in s1["bots"]},
                          {"mara": "personalities-jedi", "boba_fett": "personalities-bounty"})
         for bot in s2["bots"]:

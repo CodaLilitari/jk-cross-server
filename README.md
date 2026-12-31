@@ -1,8 +1,20 @@
 # JK Cross Server
 
-A dedicated Jedi Knight / Mysteries of the Sith host with a small browser control panel and server-side adapters for original DirectPlay, native OpenJKDF2 and the published JKDF2Web client. It comes with competitive player bots: Adjoin Arena's Candidate v170, for native clients, JKWeb rooms and, through OpenJKDF2-MotS-Fixes, JK Zone rooms.
+A dedicated Jedi Knight / Mysteries of the Sith host with a small browser control panel and server-side adapters for original DirectPlay, native OpenJKDF2 and the published JKDF2Web client. It comes with competitive player bots from [Adjoin Arena](https://github.com/CodaLilitari/adjoin-arena), for native clients, JKWeb rooms and JK Zone rooms.
 
 **Development build.** [Server qualification](docs/QUALIFICATION.md) lists the clients and connection paths tested. An actual OpenJKDF2 game simulation drives the session. Clients do not install an engine patch. JK and MotS are distinct session modes.
+
+## On `main` since 0.5.0-dev
+
+The downloads below don't include these changes yet.
+
+- **JK Zone bots need no compiling on Linux.** The client `bin/bots-linux-x86_64/jk-bot-jkzone` is included. It is [Candidate v180](docs/CANDIDATE_V180.md), built on [OpenJedaii](https://github.com/CodaLilitari/OpenJedaii) as of 30 December 2026. OpenJedaii is the new name of the OpenJKDF2-MotS-Fixes fork. [Native JK Zone bots](#native-jk-zone-bots)
+- **Those bots play more kinds of rooms.** ManoWar 2 and 3 with jetpacks, teams and objectives, better duels with staffs and dual sabers in Saber Battle X, hunting an opponent who has respawned, and a CTF defence that lets attackers leave the base. [Candidates v171 to v180](docs/README.md#candidate-records)
+- **The other two bot engines are at Candidate v171.** That covers the bots of this server and the ones in JKWeb rooms. [Candidate v171](docs/CANDIDATE_V171.md)
+- **Bots default to Elite difficulty.** Only Scout Trooper plays at Standard. [Bot difficulty](bots/README.md#bot-difficulty)
+- **Public lobbies need `--public-room`** however the lobby's address is written, and the bot launchers no longer depend on Linux-only calls. A Windows bot engine is not included.
+
+[Handoff note for this update](docs/HANDOFF_2026-12-31.md)
 
 ## What's new in 0.5.0-dev
 
@@ -21,11 +33,11 @@ Since 0.4.0-dev ([Downloads](#downloads-for-windows-linux-and-macos)):
 | Component | File | Built from | Receipt |
 | --- | --- | --- | --- |
 | Dedicated server | `bin/linux-x86_64/openjkdf2` | Upstream OpenJKDF2 `b724b7f5` with `native/crossplay-dedicated.patch` | [Build guide](native/README.md) · [`native/BUILD.json`](native/BUILD.json) |
-| Native competitive bots | `bin/bots-linux-x86_64/jk-bot-competitive` | Upstream OpenJKDF2 `b724b7f5` with `native/candidate/bot-competitive-v170.patch` | [`native/v170-stock-build.json`](native/v170-stock-build.json) |
-| JKWeb bots | `bin/bots-jkweb/openjkdf2.{js,wasm}` | Tristamus's `web-mp` at `2bc6a33b`, JediKnight.Zone kit 265, with `web_bots/candidate/unified-v170.patch` | [`unified-v170-wasm.json`](web_bots/candidate/unified-v170-wasm.json) |
-| Native JK Zone bots | Not packaged; [build it](#native-jk-zone-bots) | [OpenJKDF2-MotS-Fixes](https://github.com/CodaLilitari/OpenJKDF2-MotS-Fixes) `e14bd394` (`feat/jkzone-demo-playlist-watch`) with `native/candidate/bot-jkzone-mots-fixes-v170.patch` | [`jkzone-mots-fixes-v170-build.json`](native/jkzone-mots-fixes-v170-build.json) |
+| Native competitive bots | `bin/bots-linux-x86_64/jk-bot-competitive` | Upstream OpenJKDF2 `b724b7f5` with `native/candidate/bot-competitive-v171.patch` | [`native/v171-stock-build.json`](native/v171-stock-build.json) |
+| JKWeb bots | `bin/bots-jkweb/openjkdf2.{js,wasm}` | Tristamus's `web-mp` at `2bc6a33b`, JediKnight.Zone kit 265, with `web_bots/candidate/unified-v171.patch` | [`unified-v171-wasm.json`](web_bots/candidate/unified-v171-wasm.json) |
+| Native JK Zone bots | `bin/bots-linux-x86_64/jk-bot-jkzone` | [OpenJedaii](https://github.com/CodaLilitari/OpenJedaii) `afab1e7c` with `native/candidate/bot-openjedaii-v180.patch` | [`jkzone-openjedaii-v180-build.json`](native/jkzone-openjedaii-v180-build.json) |
 
-The two packaged bot engines match their v170 receipts byte for byte. Desktop players can join JK Zone rooms with an [OpenJKDF2-MotS-Fixes release](https://github.com/CodaLilitari/OpenJKDF2-MotS-Fixes/releases); its [JK Zone guide](https://github.com/CodaLilitari/OpenJKDF2-MotS-Fixes/blob/main/docs/JKZONE_JOINING.md) shows how.
+The packaged engines match their receipts byte for byte. Desktop players can join JK Zone rooms with an [OpenJedaii release](https://github.com/CodaLilitari/OpenJedaii/releases). Its [JK Zone guide](https://github.com/CodaLilitari/OpenJedaii/blob/main/docs/JKZONE_JOINING.md) shows how.
 
 ## What is included
 
@@ -33,7 +45,7 @@ The two packaged bot engines match their v170 receipts byte for byte. Desktop pl
 - Persistent admin credentials for ordinary player chat commands, with explicit key issuance/revocation, an offline proof helper, and server-executed kick/next-level actions. See [Chat administration](docs/CHAT_ADMIN.md).
 - GitLab release checks on startup and every six hours, verified package installation, optional automatic installation between sessions, and rollback recovery.
 - A compiled Linux x86-64 dedicated engine, built from pinned upstream OpenJKDF2 (`b724b7f5`) with server-side transport changes. JK Cross Server 0.4.0-dev and Adjoin Arena up to 0.7.4 built it from the OpenJKDF2-MotS-Fixes fork.
-- Competitive player bots: a native Linux client and a JKWeb engine, both Candidate v170, with their patches, relink inputs and build receipts, plus the launcher and patch for native JK Zone bots.
+- Competitive player bots: a native Linux client for this server, a JKWeb engine and a native Linux client for JK Zone, with their launchers, patches, relink inputs and build receipts.
 - A compiled Windows 32-bit DirectPlay bridge and its C source. On Linux it runs through Wine with a compatible original DirectPlay runtime.
 - A Python WebSocket/WebRTC gateway with custom episode and active-mod downloads, plus a hash-verifying fetcher for the unchanged published browser client.
 - Source patches, build instructions, tests, and qualification receipts.
@@ -139,9 +151,9 @@ and the [candidate records](docs/README.md#candidate-records).
 
 ## Native JK Zone bots
 
-`bots/jkzone.py` hosts or joins [jediknight.zone](https://jediknight.zone) rooms with native bots that run headless, with no browser, X server or GPU. Each seat is its own OpenJKDF2-MotS-Fixes client with Candidate v170's AI (plus the promoted `9c2eff30` CTF objective cognizance, spawn-slot cap, multi-round timer reset, and Stage-4 late-join look fixes) and the fork's JK Zone connection: the lobby, direct WebRTC links, and the Classic or Hit what you see hit rules. The launcher hosts and joins JK and MotS rooms, the Free Demo Room, custom episodes, mods including Saber Battle X, and cross-episode playlists. In the build receipt, four bots on Demo Bespin used 26.7% CPU in total at 60 frames a second. [Build receipt and benchmarks](native/jkzone-mots-fixes-v170-build.json) · [Candidates v169 and v170](docs/CANDIDATES_V169_V170.md)
+`bots/jkzone.py` hosts or joins [jediknight.zone](https://jediknight.zone) rooms with native bots that run headless, with no browser, X server or GPU. Each seat is its own OpenJedaii client with the bots' controller and the fork's JK Zone connection: the lobby, direct WebRTC links, and the Classic or Hit what you see hit rules. The launcher hosts and joins JK and MotS rooms, the Free Demo Room, custom episodes, mods including Saber Battle X and ManoWar, and cross-episode playlists. [Launcher guide](bots/README.md#native-headless-jkzone-launcher-botsjkzone) · [Candidate v180](docs/CANDIDATE_V180.md)
 
-The bot executable is not packaged yet. Check out [OpenJKDF2-MotS-Fixes](https://github.com/CodaLilitari/OpenJKDF2-MotS-Fixes) at `e14bd394` (branch `feat/jkzone-demo-playlist-watch`), apply `native/candidate/bot-jkzone-mots-fixes-v170.patch`, and build it for Linux as the fork's `BUILDING.md` describes. The patch applies cleanly at that commit; it does not apply to the fork's `main` until that branch is merged. Put the executable at `bin/bots-linux-x86_64/jk-bot-jkzone`, or name it with `--engine` or `OPENJKDF2_ENGINE`.
+The client for Linux x86-64 is included. [Build it yourself](native/README.md#native-headless-jkzone-build-openjedaii) with one command, or name another engine with `--engine` or `OPENJKDF2_ENGINE`.
 
 ```sh
 python3 -m bots.jkzone host --data /path/to/game-data --seats boba,jan --mode ff-guns --public-room

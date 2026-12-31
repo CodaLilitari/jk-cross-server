@@ -1,0 +1,111 @@
+{
+  "frozen": "v176/r24",
+  "changes": {
+    "Bot_SbxForceCombat": [
+      "d0bb83ded3bc48aebafa6160f2dbebfecfff6e038268bd74fb36bcbc1c1e25a7",
+      "f21dc9c2ddd825e29a5b92731a20d9830c23f1c8941d6c7e83231ee8d1bbd973"
+    ],
+    "Bot_SbxCircleLong": [
+      "9ca59f2be2f93b2fbead5880ec1c62a4d99d157229b51590353851a40fa7f233",
+      "5627faec4edf1313849d16e975800def4ec96a9651ece87d4348d7579d7d1067"
+    ]
+  },
+  "added_helpers": [],
+  "frozen_inputs": {
+    "jkBot.c": "1b0ecd8ff96c6040af5a59569d27ff22a821d784da63ddd6079530aa85b68cbf",
+    "jkBot.h": "49d0478d709b532ef10fd0bc6721d0474a3df45c674f45d244f0c5c907c00bf4",
+    "jkBotBehavior.h": "b6c5cd3d9c75a4397fa66fbb1a27896be451568a3b2d56aeaf71b876a3d76f2d",
+    "jkBotBehavior.inc": "26bbddc5fc0c55c000f8f74f7f42260ea8d65f2d3223c008a9c9e5f280f3edd4",
+    "jkBotBrain.inc": "46fa1ba396f5f7952cf44faa2d697afbeb24cfe7102a84886b572ef042414ea9",
+    "jkBotBrainModel.h": "bcdde813d1c7c4dafce0ead106b269d30fe767cc3ea5cdd3ccc56772769281ec",
+    "jkBotC3Door.h": "7ea2203107941d713883da63c047e85b7dc32ebb273e48cb4eaa702f8c56ffd6",
+    "jkBotCombat.inc": "83cfe28a70b8973d4c149d4a5ba4f9ad8b6283f1aadac6e2b88cc939440a67ac",
+    "jkBotCompanion.inc": "786289a538c311daec06844771ee2b9bc43e776badc03185de13fa10d1516c79",
+    "jkBotForce.inc": "fb353409ab7415e2f5bdb471c88ab5ae23bae7e50cca2b39c89cac7add3b622b",
+    "jkBotHearing.inc": "8b4ff4d06d053d110e3b1ebf9cc119f92124699b28d7e7084218eb91cfb185ac",
+    "jkBotLoadout.h": "8851fbea5129a9d850b172d50526d04b570cc1cc26a6cd3d293e47110719bf46",
+    "jkBotManowar.inc": "7963dc9b912faa4c2a33e65a36bd32e215100b055b655a8a731dfb6bd0ed23e7",
+    "jkBotMots.h": "d37971cd0079901a0851eaed7c3076626c7de86d3f035ebaff52cfadbeb9cd03",
+    "jkBotMots.inc": "5ba0c61dc4f802788e62d2eb61dcd24ebf711566c8889fd223354ca586002f03",
+    "jkBotNavigate.inc": "fcc400168d128a54d60207f7753e6a3dbe5f0cf7f4bcb27ee4524f7c737db16a",
+    "jkBotNavigation.inc": "1d9bf7c4a480169babd27d1ad68cc7adea5fa678b91e9458f5470ecdd0bd2c1d",
+    "jkBotNinja.inc": "cdb66cfd8b771ee27616e08c1f540afc0373b68ed8e12b111269c607c40d38da",
+    "jkBotOrdnance.inc": "7ab5f94e95127970d8dc058e71bde4fe55d6a9d48cb11fbc3956e32a1f851365",
+    "jkBotPersona.h": "e193097d937ed22400fe84d86a1e9e7f18884cc2be876fb1540627bee96e0bfb",
+    "jkBotRouteHints.inc": "d19cce349ce58158cbc70e51729c1ed20af246a4013842837ffc79fddc281c60",
+    "jkBotRunJump.inc": "6fb3f88a2ab00e2e738ea6113e7dd4feaea386ba1ffe4d63567d4a47459e0a4d",
+    "jkBotSbx.h": "bd922af84a99c6af638f547e403cfd8710bb7a7ee3d07e252d57aebac5d66e66",
+    "jkBotSbx.inc": "8498e5d5ae5ecda04a598c6982338d4e06763cb67d6cc0ab76af7323ea8fbd29",
+    "jkBotSbxLoco.inc": "152f235a1254fbfc1c559cbc31e006443934c8c8d8d2700f34a9a0ff29c60d31",
+    "jkBotTactics.inc": "098db05445f7ad85489035b6850faac86cb89e6cb15fd7e038976bb039228a90",
+    "jkBotTraps.inc": "7e1e62c2de05e507a27c053fe46f28c768957616977f8635c2556079db53c850",
+    "jkBotWaterExit.inc": "a49b9f685e10cb71228d722638140b1a54d32fe04c1220d76d0e5ef075478941",
+    "red_custom.h": "4640ec1d805b191200bbfef21038f8fda2d20c297644c7334aa56d66f2bc8430",
+    "red_nav_recall.h": "fa4cfd06343249e059991926ece8edcbb87b1d6eac7410f94a2b6bbc01f509bf",
+    "red_policy.inc": "11c41305119f4bde5d2e67a8aa00e01a6afa24290c454156b9dffae5a65d87af",
+    "red_tactics_v2.inc": "f88ae5c824d79e86fcb449b1d86e503f68c9b949fc5a3eb6e8149b42bd162465",
+    "red_transfer.inc": "8740665f390f57f28710084e9d9ddf22f7b8ad2fd8ef5cc109894396cbe46658",
+    "sithAI.h": "f2ff94dfc5741982e6557422e81ca1d00a4e05cffc2a9506c393680674de60fa",
+    "sithAIAwareness.h": "66464deaef0b0b56ea832ecb3fa7e4139fa7554d61d28725967f2aefa1732a54",
+    "sithAIClass.h": "cccb66bb2e8a3922e0d3ba8ffe0500e232a234f4dd811e901ffe3bbe8d46f979",
+    "sithAICmd.h": "34e8111727f7eb88d796fe3b8b813b1eb8a3a3d2621821d347cc8b8e99db80a9"
+  },
+  "challenger_sbx": "50eb97ab9aa0a36291be6bb4fdf026c50b7716f56d1fddf75e3736039c9c60a0",
+  "paired_sbx": "4ab438c9a922e8f6fc95847867d26e40e6e437a334b1c73a7203a5d977ec574b",
+  "simulation": "fixed 150Hz physics, 60Hz decisions; local JKZone twin",
+  "lab_only_hashes": {
+    "memtour.py": "a177e11dc52d4e197a8d71ee09994d1bbf627bb80144f7f5cbc87b7e9fc40e14",
+    "twin/staff.py": "faf36a1dfecac099987df0b67e3197150f0814b09d63f360f92bf6cf8e8300bd",
+    "twin/back.py": "5513ded41e7494fd429c4541dbb3a85a44b34e8fd8de37c6210bbabb8b0b412d",
+    "twin/pace.c": "a1906e48699f31d484b602ac7d4bff1ee0207d015cc368664492eb08e7c787b8",
+    "twin/branch.inc": "85e8ba4a28a3c822123cc2e0586e286a40d2f29e5fabcecc2bb630b35ef0635e",
+    "training/practice.py": "5cdae6f0fc581e147420835e74cfb3307993bf0cd4cee82c1e41d7bc5cf1fe4a",
+    "route.py": "f5e4371cddd8b05a6121c43be5bc006fe76d0ad9c49f693a726c0c5aa764323f",
+    "audit.py": "e4ce6c800a78e8bb74ce8e17772da0621ad9d1c767029c2c20bd7f4da7790218"
+  },
+  "batches": {
+    "aa": {
+      "pair_count": 8,
+      "stream": 17761,
+      "seconds_per_continuation": 60,
+      "jobs": 3,
+      "wall_seconds": 29.945427155995276,
+      "elapsed_game_seconds": 960
+    },
+    "maul": {
+      "pair_count": 24,
+      "stream": 17763,
+      "seconds_per_continuation": 180,
+      "jobs": 3,
+      "wall_seconds": 125.40429527498782,
+      "elapsed_game_seconds": 8640
+    },
+    "guard": {
+      "pair_count": 8,
+      "stream": 17762,
+      "seconds_per_continuation": 120,
+      "jobs": 3,
+      "wall_seconds": 70.67010169400601,
+      "elapsed_game_seconds": 1920
+    }
+  },
+  "lily_paired_binary": "4189156737f53372415a1fc5a5ddfd964a6b5dc33893526a214b9aa3cf83801d",
+  "jan_binary": "4ff13c9a709c7d8fc5e555eacf64476eabec91bf146d07209d671a48487dc3de",
+  "csv": "a824afc19ab7f691a6959f1b241a6d0fdd7b3605fa7316a9fd2293fbafb48141",
+  "verifier": "033f4bc556b7e651a160718258006abed49bacff891d502c5b4336a8090622a2",
+  "pilot": "p12",
+  "selection": "26b9994ccda28349eb4b5beafe37729a94d7f85e1a1300213a94a3b296111e7c",
+  "patch": "5f9fb704274cfd192b6c05eac246a95058faee1f317d09b3c05c701b0fc439fe",
+  "pilot_joins": 96,
+  "expansion_joins": 16,
+  "previous_checks": {
+    "unmodified_aa_pairs": 8,
+    "probe_on_off_pairs": 8
+  },
+  "pilot_timeout": "p18 first start retried after a peer timeout before the first continuation finished. The replacement used the same planned seed, arms, map and host in a new join.",
+  "retried": {
+    "aa": [],
+    "maul": [],
+    "guard": []
+  }
+}

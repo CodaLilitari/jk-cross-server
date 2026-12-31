@@ -1,0 +1,232 @@
+{
+  "repository": "https://github.com/CodaLilitari/OpenJKDF2-MotS-Fixes",
+  "base_commit": "12d43b064e28f1ffd49d8fc50b63420145726b56",
+  "platform": "Linux x86-64 JKZone",
+  "candidate": "v176-jkzone-mots-fixes",
+  "patches": [
+    "native/candidate/bot-jkzone-mots-fixes-v171.patch",
+    "native/candidate/jkzone-v171-to-v172.patch",
+    "native/candidate/jkzone-v172-to-v173.patch",
+    "native/candidate/jkzone-v173-to-v174.patch",
+    "native/candidate/jkzone-v174-to-v175.patch",
+    "native/candidate/jkzone-v175-to-v176.patch"
+  ],
+  "game_assets_included": false,
+  "qa": "qa/arena-v176/verify.py",
+  "build": "v175 relink kit with jkBot.c and its included controller files recompiled with Clang. Ubuntu 24.04 libraries, stripped, $ORIGIN. Repacked original objects reproduced the client byte for byte.",
+  "baseline_checkout": "123b18ee7aa3c1267ee605dbcdca9d211a8449de",
+  "baseline_receipt": "native/jkzone-mots-fixes-v175-build.json",
+  "baseline_client_sha256": "92ef1141c7901e2cdca573c73ee1dabfcaa57f3e99ffff3fb31537ee872e717e",
+  "controller_sources": {
+    "jkBot.c": "1b0ecd8ff96c6040af5a59569d27ff22a821d784da63ddd6079530aa85b68cbf",
+    "jkBot.h": "49d0478d709b532ef10fd0bc6721d0474a3df45c674f45d244f0c5c907c00bf4",
+    "jkBotBehavior.h": "b6c5cd3d9c75a4397fa66fbb1a27896be451568a3b2d56aeaf71b876a3d76f2d",
+    "jkBotBehavior.inc": "26bbddc5fc0c55c000f8f74f7f42260ea8d65f2d3223c008a9c9e5f280f3edd4",
+    "jkBotBrain.inc": "46fa1ba396f5f7952cf44faa2d697afbeb24cfe7102a84886b572ef042414ea9",
+    "jkBotBrainModel.h": "bcdde813d1c7c4dafce0ead106b269d30fe767cc3ea5cdd3ccc56772769281ec",
+    "jkBotC3Door.h": "7ea2203107941d713883da63c047e85b7dc32ebb273e48cb4eaa702f8c56ffd6",
+    "jkBotCombat.inc": "83cfe28a70b8973d4c149d4a5ba4f9ad8b6283f1aadac6e2b88cc939440a67ac",
+    "jkBotCompanion.inc": "786289a538c311daec06844771ee2b9bc43e776badc03185de13fa10d1516c79",
+    "jkBotForce.inc": "fb353409ab7415e2f5bdb471c88ab5ae23bae7e50cca2b39c89cac7add3b622b",
+    "jkBotHearing.inc": "8b4ff4d06d053d110e3b1ebf9cc119f92124699b28d7e7084218eb91cfb185ac",
+    "jkBotLoadout.h": "8851fbea5129a9d850b172d50526d04b570cc1cc26a6cd3d293e47110719bf46",
+    "jkBotManowar.inc": "7963dc9b912faa4c2a33e65a36bd32e215100b055b655a8a731dfb6bd0ed23e7",
+    "jkBotMots.h": "d37971cd0079901a0851eaed7c3076626c7de86d3f035ebaff52cfadbeb9cd03",
+    "jkBotMots.inc": "5ba0c61dc4f802788e62d2eb61dcd24ebf711566c8889fd223354ca586002f03",
+    "jkBotNavigate.inc": "fcc400168d128a54d60207f7753e6a3dbe5f0cf7f4bcb27ee4524f7c737db16a",
+    "jkBotNavigation.inc": "1d9bf7c4a480169babd27d1ad68cc7adea5fa678b91e9458f5470ecdd0bd2c1d",
+    "jkBotNinja.inc": "cdb66cfd8b771ee27616e08c1f540afc0373b68ed8e12b111269c607c40d38da",
+    "jkBotOrdnance.inc": "7ab5f94e95127970d8dc058e71bde4fe55d6a9d48cb11fbc3956e32a1f851365",
+    "jkBotPersona.c": "75fa40ab2139fb495f63dfdc6b4bfc5115c26ca81befffb7906bbd6ab8c60788",
+    "jkBotPersona.h": "e193097d937ed22400fe84d86a1e9e7f18884cc2be876fb1540627bee96e0bfb",
+    "jkBotRouteHints.inc": "d19cce349ce58158cbc70e51729c1ed20af246a4013842837ffc79fddc281c60",
+    "jkBotRunJump.inc": "6fb3f88a2ab00e2e738ea6113e7dd4feaea386ba1ffe4d63567d4a47459e0a4d",
+    "jkBotSbx.h": "bd922af84a99c6af638f547e403cfd8710bb7a7ee3d07e252d57aebac5d66e66",
+    "jkBotSbx.inc": "8498e5d5ae5ecda04a598c6982338d4e06763cb67d6cc0ab76af7323ea8fbd29",
+    "jkBotSbxLoco.inc": "152f235a1254fbfc1c559cbc31e006443934c8c8d8d2700f34a9a0ff29c60d31",
+    "jkBotTactics.inc": "098db05445f7ad85489035b6850faac86cb89e6cb15fd7e038976bb039228a90",
+    "jkBotTraps.inc": "7e1e62c2de05e507a27c053fe46f28c768957616977f8635c2556079db53c850",
+    "jkBotWaterExit.inc": "a49b9f685e10cb71228d722638140b1a54d32fe04c1220d76d0e5ef075478941"
+  },
+  "stock_comparator_client": "ca7e0bd96f9ed03bb2da2ccccb7e0b67564d68507bca32a1cb2798945c283b9d",
+  "sbx_spacing_default": false,
+  "optional_spacing_client": "cd1c33d9cee7df54fbf09545511dc1ac503fe62e4a091d9b68b491f0c7bbc180",
+  "optional_spacing_kit": "08e044bf15614ee3849e17fe9bf2293d6558f8dcfc48896c3409ba391d9f67a9",
+  "optional_spacing_source": "6e13620a05a7bad8d32a5ed17a094c2b6761f9eefbce639728bed53674642769",
+  "controller_revision": "r24",
+  "classic_comparator_revision": "r21",
+  "sbx_comparator_revision": "r21",
+  "classic_and_sbx_default_source": "9ea4b10241d02b898bed12c1b258c816406ff9f33a614de04c1b59858ec3e862",
+  "k1_fixed_slots_client": "006536a746e7854f156a956b25326693e72797290be49a2ad23bc1b7722c4ebc",
+  "k1_engine_selected_client": "5c4457ce38e5d9a9e881a5a79d54e98510ca64738a4b6daa1ca1d4e8f171787b",
+  "k1_engine_selected_sbx_source_inactive": "4eb3f53f35a851ba1e3c36c6c4543ea7d695b70522de5e9d30987a394ce3aa8d",
+  "recovery_instrumented_client": "c7fb47906e80adafa1d8ac095e1780cac6a5638d17ebcfc27d3d549e9cd33ab0",
+  "force_jump_cog": "64496fc781ff294650f741d21f71c75474ab71c9ce38172c6dc38d9be3df6a5b",
+  "nav_instrumented_client": "bde7848d616d69a47f6319d68b079b3868743571492f2020c912049fd8f2589b",
+  "nav_baseline_clients": {
+    "initial": "f8d8ca368aeb3e413c2cc04c63afb52ffb1dfb6abae4d6f8c85b627d3926ce70",
+    "alternate": "ed154f9840d69a6ad69a18b0f5dc5a13a436b1d8d835d0588347511d0d4901ad"
+  },
+  "files": {
+    "bin/bots-linux-x86_64/jk-bot-jkzone": {
+      "bytes": 10195840,
+      "sha256": "07f20523dec04762ed92dbbdf2414d7ffc9000ce377fbcb3ad7db1297be747c7"
+    },
+    "bin/bots-linux-x86_64/libGameNetworkingSockets.so": {
+      "bytes": 3687248,
+      "sha256": "9c4e8293bca05cb9abd802dc6030ee3f6a4c636450671c48a11d6ff107802a7b"
+    },
+    "bin/bots-linux-x86_64/libdatachannel.so": {
+      "bytes": 4332032,
+      "sha256": "2efb3ee2d1b391eb5edef59cdf41a34127c1cb8ed57c92a8d806456e8d09b6d4"
+    },
+    "bots/jkzone.py": {
+      "bytes": 71343,
+      "sha256": "b000dc8e9ce0a5813ec14006ffb2618037980d76d73ba8d832a3b172fdf21b1f"
+    },
+    "docs/CANDIDATE_V176.md": {
+      "bytes": 14320,
+      "sha256": "0279ab6a42e7adddf28c3f8ebd02ef11fa8889fae636e5d0e448cb5c61197998"
+    },
+    "native/candidate/bot-jkzone-mots-fixes-v171.patch": {
+      "bytes": 2232110,
+      "sha256": "65b6a63d8ea6758d141a1b8d61879c6083b4cb5de8e6e1befb874fad616a79b5"
+    },
+    "native/candidate/jkzone-v171-to-v172.patch": {
+      "bytes": 100468,
+      "sha256": "edccc5a90e91619d95da3c88494dc6388e7f91897bdf02091c889764d3509b04"
+    },
+    "native/candidate/jkzone-v172-to-v173.patch": {
+      "bytes": 9655,
+      "sha256": "641abf1b56330d353aecb5b1c45c4924be34a708a69ba8bf573ad4d2006ca53e"
+    },
+    "native/candidate/jkzone-v173-to-v174.patch": {
+      "bytes": 3591,
+      "sha256": "16298ed1dd84c9dffc36e613fdea6ae1c818862d0a9d53f4e525574778202d1f"
+    },
+    "native/candidate/jkzone-v174-to-v175.patch": {
+      "bytes": 13758,
+      "sha256": "70902be90621930337d6a461355e6615f497be5659afc98bdc2b88d9900837b5"
+    },
+    "native/candidate/jkzone-v175-to-v176.patch": {
+      "bytes": 33096,
+      "sha256": "c69a291bce90b742dbff7e1cf8c4c361aaf6aafc733ae43babcef4b6d039671e"
+    },
+    "native/jkzone-mots-fixes-v175-build.json": {
+      "bytes": 4191,
+      "sha256": "f309cebf190d054244a9c64d69ac2caf636542fa99cf95d5c9fc62b59310d0ac"
+    },
+    "native/jkzone-relink-linux-x86_64.tar.gz": {
+      "bytes": 7803423,
+      "sha256": "7ba825b8c7b51b44ce33825fb591ffaa0ec8a99cfeb794c288c6eb32ffe5c645"
+    },
+    "qa/arena-v176/cadence.csv": {
+      "bytes": 7324,
+      "sha256": "021cd6cc347d89627db4aa04171312f00630ceb998e6e19b7325b21097ef3001"
+    },
+    "qa/arena-v176/classic/README.md": {
+      "bytes": 5507,
+      "sha256": "eb7550bf64e8f28f0c8e76176f89a3b084caa3a49444e0d684555ac7098de4e6"
+    },
+    "qa/arena-v176/classic/SHA256SUMS": {
+      "bytes": 540,
+      "sha256": "c8077cf5ca30c202a132ddc34e7cf27d165141cc427cdf74d657dcf3db6248cb"
+    },
+    "qa/arena-v176/classic/cadence.csv": {
+      "bytes": 210,
+      "sha256": "a850e576f8e1820ffbae9c44b9be2807e53eb1a877aa7ec3b282747aead05fd1"
+    },
+    "qa/arena-v176/classic/matches.csv": {
+      "bytes": 1214,
+      "sha256": "ab5905ae0d742b6bb110be6cc293cbdec139c0879b624c7cccb3e0702bd556aa"
+    },
+    "qa/arena-v176/classic/pairs.csv": {
+      "bytes": 685,
+      "sha256": "ca697588c857d1ef42b531366d49ac5192db285c8f1f253b5845071c49b6f81e"
+    },
+    "qa/arena-v176/classic/seats.json": {
+      "bytes": 110050,
+      "sha256": "b7182ca945c5dadd762a7437a8107806f383f6174923c1ef9e26f06127efea91"
+    },
+    "qa/arena-v176/classic/summary.json": {
+      "bytes": 3139,
+      "sha256": "fe7c1e4a59a18bb00b466f6a04ac6f7a5701868a96cccc64300ccbdba9d73234"
+    },
+    "qa/arena-v176/classic/verify.py": {
+      "bytes": 8071,
+      "sha256": "ca492d9c6338ad885826a193b6f81acaeb624bbaee31357f316d5598b151eab1"
+    },
+    "qa/arena-v176/events.csv": {
+      "bytes": 11486,
+      "sha256": "4e550b26331e4283f13a033b5af57eb8b264efb9a010fdff98d2d42ea5cb09d3"
+    },
+    "qa/arena-v176/k1.csv": {
+      "bytes": 7518,
+      "sha256": "58f4731bbcb985891b2ad7b0c74979623d33104befc79dcea428788ece66450e"
+    },
+    "qa/arena-v176/mod-inputs.json": {
+      "bytes": 1083,
+      "sha256": "ac70557736d6867ef73db8e80be74ac5cbc24016e54e17d54408da463502360a"
+    },
+    "qa/arena-v176/mots/mots-v176-v175.csv": {
+      "bytes": 15940,
+      "sha256": "2880886b394a1300f133bb7481c650f9b811b4cb5661222eda3834a8940c742a"
+    },
+    "qa/arena-v176/mots/verify_mots.py": {
+      "bytes": 7819,
+      "sha256": "aee7edb48560c792324b1caea310019512a115f450fa2d571b96f1d7f431878d"
+    },
+    "qa/arena-v176/navigation.csv": {
+      "bytes": 42942,
+      "sha256": "4cf7cce45e9462a77870cd58b695e0fef50ddb45fee41361311e95ff77f0f428"
+    },
+    "qa/arena-v176/practice.csv": {
+      "bytes": 4476,
+      "sha256": "ddb59f2321fa53d14b12ecd244c00e65cd4ec01505e8ace4b53c630ea3af2ccc"
+    },
+    "qa/arena-v176/recovery.csv": {
+      "bytes": 29569,
+      "sha256": "599023dd52917579af24c265a8e7c59ef337b5d7f686f494b4fa4d1fbb925b41"
+    },
+    "qa/arena-v176/sbx/README.md": {
+      "bytes": 3843,
+      "sha256": "13228c7dfdf741ae1abef70be5300a1e1586434ea742261d6a594c50dd68ef89"
+    },
+    "qa/arena-v176/sbx/inputs.json": {
+      "bytes": 1229,
+      "sha256": "3f3f4d5bdc8edcaeb3112bad1659c8ccd287bca6f8e3d9e66dd13b26f1be9d5a"
+    },
+    "qa/arena-v176/sbx/pairs.csv": {
+      "bytes": 85438,
+      "sha256": "af409afc0597eae81ffd7ba3fa9bd9fb151cb57de66e7dd277d2aea7bdfc0e54"
+    },
+    "qa/arena-v176/sbx/scores.csv": {
+      "bytes": 2833,
+      "sha256": "c6ba56883bce49990928957a0e1f4e0de49e6f1e88330f37f80f8ca765f0200b"
+    },
+    "qa/arena-v176/sbx/spacing.patch": {
+      "bytes": 619,
+      "sha256": "b667c7366bbb980af12d899339884145714ed2ea9fa43753d51a7e4eb32b0874"
+    },
+    "qa/arena-v176/sbx/test_spacing.py": {
+      "bytes": 4568,
+      "sha256": "40a628e1dc7c6c5e167d6393ebc43c52b63d9264de7453acd3265181db85e2fc"
+    },
+    "qa/arena-v176/sbx/verify.py": {
+      "bytes": 3651,
+      "sha256": "223c982e65291ecc86eec307298a2e2297aae168432d8275d8513e456a5ba409"
+    },
+    "qa/arena-v176/test_recovery.py": {
+      "bytes": 2095,
+      "sha256": "3a1c97c3e362d4c4845b5f395ef74e8933d97175190f13493877d8d604fbebbb"
+    },
+    "qa/arena-v176/verify.py": {
+      "bytes": 8681,
+      "sha256": "a8f43ffc12ebb1a999557326070db83cd7260fa62db6058ce71e9eada31714f0"
+    },
+    "tests/test_gameplay_mods.py": {
+      "bytes": 7314,
+      "sha256": "5954c60f89ba77796dd1d20189e8c4c13f074ca1e0760df4f0462c7779316764"
+    }
+  }
+}

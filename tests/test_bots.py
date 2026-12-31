@@ -250,6 +250,20 @@ time.sleep(30)
             self.assertIn(row["model"], observed["argv"])
         self.assertEqual(len(pids), 2)
 
+    def test_elite_default_follows_profile_even_after_a_class_override(self):
+        everyone = run.load_profiles(mots=True)
+        self.profiles = [dict(everyone["scout_trooper"], mots_personality="jedi", force_style="master"),
+                         dict(everyone["cyborg_scout"], force_style="balanced")]
+        self.config.update(game="mots", episode="JKM_MP", map="mdm02_freezer.jkl")
+        code, directory = self.launch()
+        self.assertEqual(code, 0)
+        bots = json.loads((directory / "session.json").read_text())["bots"]
+        self.assertEqual([b["elite"] for b in bots], [False, True])
+        for row, style, flag in zip(bots, ("master", "balanced"), ("0", "1")):
+            env = json.loads((Path(row["directory"]) / "observed.json").read_text())["env"]
+            self.assertEqual(env["JK_BOT_ELITE"], flag)
+            self.assertEqual(env["JK_BOT_FORCE_STYLE"], style)
+
     def test_team_force_metadata_and_external_behavior_file_are_passed_without_mutation(self):
         custom = json.loads(run.PROFILE_FILE.read_text())
         custom["profiles"][0]["force_style"] = "competitive"
@@ -273,7 +287,8 @@ time.sleep(30)
             self.assertEqual(row["requested_team"], 1 + index % 2)
             self.assertNotIn("team", row)  # A request is not an observed CTF assignment.
             self.assertEqual(env["JK_BOT_FORCE_SIDE"], self.profiles[index].get("force_side", "light"))
-            self.assertEqual(env["JK_BOT_FORCE_STYLE"], ("competitive", "balanced")[index])
+            self.assertEqual(env["JK_BOT_FORCE_STYLE"], "competitive")
+            self.assertEqual(env["JK_BOT_ELITE"], "1")
             self.assertEqual(row["force_style"], env["JK_BOT_FORCE_STYLE"])
             self.assertEqual(env["JK_BOT_BEHAVIOR_FILE"], str(behavior))
 

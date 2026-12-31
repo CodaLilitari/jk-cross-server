@@ -1,0 +1,2365 @@
+{
+  "candidate": "v171",
+  "mode": "Private classic loopback, JK1MP m_boss15 and m_boss17, SBX Special Edition, full Force sabers. No online opponents.",
+  "roster": {
+    "expected": 26,
+    "completed": 26,
+    "valid": true,
+    "covered": 25,
+    "missing": [],
+    "coverage": {
+      "lily": {
+        "name": "Bot_Lilitari",
+        "trials": 2,
+        "samples": 23,
+        "equipped": 21,
+        "dual_trials": 0,
+        "second_hilt": 0
+      },
+      "boba": {
+        "name": "Bot_BobaFett",
+        "trials": 2,
+        "samples": 23,
+        "equipped": 23,
+        "dual_trials": 0,
+        "second_hilt": 0
+      },
+      "jan": {
+        "name": "Bot_JanOrs",
+        "trials": 4,
+        "samples": 46,
+        "equipped": 39,
+        "dual_trials": 0,
+        "second_hilt": 0
+      },
+      "yun": {
+        "name": "Bot_Yun",
+        "trials": 2,
+        "samples": 23,
+        "equipped": 20,
+        "dual_trials": 0,
+        "second_hilt": 0
+      },
+      "red": {
+        "name": "Bot_Red",
+        "trials": 2,
+        "samples": 23,
+        "equipped": 20,
+        "dual_trials": 2,
+        "second_hilt": 20
+      },
+      "lilivane": {
+        "name": "Bot_Lilivane",
+        "trials": 2,
+        "samples": 23,
+        "equipped": 23,
+        "dual_trials": 2,
+        "second_hilt": 23
+      },
+      "biddy": {
+        "name": "Bot_BiddyBlas",
+        "trials": 2,
+        "samples": 23,
+        "equipped": 22,
+        "dual_trials": 0,
+        "second_hilt": 0
+      },
+      "t800": {
+        "name": "Bot_T800Hybrid",
+        "trials": 2,
+        "samples": 23,
+        "equipped": 22,
+        "dual_trials": 2,
+        "second_hilt": 22
+      },
+      "crownbraid": {
+        "name": "Bot_CrownBraid",
+        "trials": 2,
+        "samples": 23,
+        "equipped": 21,
+        "dual_trials": 0,
+        "second_hilt": 0
+      },
+      "mara": {
+        "name": "Bot_MaraJade",
+        "trials": 2,
+        "samples": 23,
+        "equipped": 22,
+        "dual_trials": 0,
+        "second_hilt": 0
+      },
+      "dark_mara": {
+        "name": "Bot_DarkMara",
+        "trials": 2,
+        "samples": 23,
+        "equipped": 22,
+        "dual_trials": 0,
+        "second_hilt": 0
+      },
+      "luke": {
+        "name": "Bot_Luke",
+        "trials": 2,
+        "samples": 23,
+        "equipped": 22,
+        "dual_trials": 0,
+        "second_hilt": 0
+      },
+      "vader": {
+        "name": "Bot_Vader",
+        "trials": 2,
+        "samples": 23,
+        "equipped": 22,
+        "dual_trials": 0,
+        "second_hilt": 0
+      },
+      "bossk": {
+        "name": "Bot_Bossk",
+        "trials": 2,
+        "samples": 23,
+        "equipped": 23,
+        "dual_trials": 2,
+        "second_hilt": 23
+      },
+      "ig88": {
+        "name": "Bot_IG88",
+        "trials": 2,
+        "samples": 23,
+        "equipped": 21,
+        "dual_trials": 2,
+        "second_hilt": 21
+      },
+      "greedo": {
+        "name": "Bot_Greedo",
+        "trials": 2,
+        "samples": 23,
+        "equipped": 19,
+        "dual_trials": 2,
+        "second_hilt": 19
+      },
+      "scout_trooper": {
+        "name": "Bot_ScoutTrp",
+        "trials": 2,
+        "samples": 23,
+        "equipped": 21,
+        "dual_trials": 2,
+        "second_hilt": 21
+      },
+      "tie_pilot": {
+        "name": "Bot_TIEPilot",
+        "trials": 2,
+        "samples": 23,
+        "equipped": 21,
+        "dual_trials": 2,
+        "second_hilt": 21
+      },
+      "cyborg_scout": {
+        "name": "Bot_Cyborg",
+        "trials": 2,
+        "samples": 23,
+        "equipped": 22,
+        "dual_trials": 2,
+        "second_hilt": 22
+      },
+      "imp_commando": {
+        "name": "Bot_Commando",
+        "trials": 2,
+        "samples": 23,
+        "equipped": 20,
+        "dual_trials": 2,
+        "second_hilt": 20
+      },
+      "stormtrooper": {
+        "name": "Bot_Trooper",
+        "trials": 2,
+        "samples": 23,
+        "equipped": 21,
+        "dual_trials": 2,
+        "second_hilt": 21
+      },
+      "rebel_cmdr": {
+        "name": "Bot_RebelCmdr",
+        "trials": 2,
+        "samples": 23,
+        "equipped": 21,
+        "dual_trials": 2,
+        "second_hilt": 21
+      },
+      "imp_admiral": {
+        "name": "Bot_Admiral",
+        "trials": 2,
+        "samples": 23,
+        "equipped": 21,
+        "dual_trials": 2,
+        "second_hilt": 21
+      },
+      "emperors_hand": {
+        "name": "Bot_EmperorsHnd",
+        "trials": 2,
+        "samples": 23,
+        "equipped": 20,
+        "dual_trials": 0,
+        "second_hilt": 0
+      },
+      "lord_vader": {
+        "name": "Bot_LordVader",
+        "trials": 2,
+        "samples": 23,
+        "equipped": 22,
+        "dual_trials": 0,
+        "second_hilt": 0
+      }
+    },
+    "jobs": 2,
+    "repeat": 2,
+    "seconds": 120,
+    "wall": 123.6,
+    "aggregate_speed": 25.24
+  },
+  "roster_seconds": 120,
+  "roster_matches": [
+    {
+      "level": "m_boss17",
+      "host": "lily",
+      "seats": {
+        "lily": {
+          "want_wep": 5,
+          "want_stance": 0,
+          "want_color": 6,
+          "equipped": 10,
+          "second_hilt": 0,
+          "kills": 2,
+          "deaths": 3,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        },
+        "boba": {
+          "want_wep": 9,
+          "want_stance": 0,
+          "want_color": 2,
+          "equipped": 11,
+          "second_hilt": 0,
+          "kills": 3,
+          "deaths": 2,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        }
+      }
+    },
+    {
+      "level": "m_boss15",
+      "host": "jan",
+      "seats": {
+        "jan": {
+          "want_wep": 10,
+          "want_stance": 1,
+          "want_color": 4,
+          "equipped": 10,
+          "second_hilt": 0,
+          "kills": 1,
+          "deaths": 4,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        },
+        "yun": {
+          "want_wep": 9,
+          "want_stance": 1,
+          "want_color": 1,
+          "equipped": 11,
+          "second_hilt": 0,
+          "kills": 4,
+          "deaths": 1,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        }
+      }
+    },
+    {
+      "level": "m_boss17",
+      "host": "lilivane",
+      "seats": {
+        "red": {
+          "want_wep": 5,
+          "want_stance": 2,
+          "want_color": 6,
+          "equipped": 10,
+          "second_hilt": 10,
+          "kills": 1,
+          "deaths": 1,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        },
+        "lilivane": {
+          "want_wep": 5,
+          "want_stance": 3,
+          "want_color": 8,
+          "equipped": 12,
+          "second_hilt": 12,
+          "kills": 1,
+          "deaths": 1,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        }
+      }
+    },
+    {
+      "level": "m_boss15",
+      "host": "t800",
+      "seats": {
+        "biddy": {
+          "want_wep": 5,
+          "want_stance": 0,
+          "want_color": 0,
+          "equipped": 10,
+          "second_hilt": 0,
+          "kills": 2,
+          "deaths": 4,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        },
+        "t800": {
+          "want_wep": 5,
+          "want_stance": 2,
+          "want_color": 6,
+          "equipped": 11,
+          "second_hilt": 11,
+          "kills": 3,
+          "deaths": 2,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        }
+      }
+    },
+    {
+      "level": "m_boss17",
+      "host": "crownbraid",
+      "seats": {
+        "crownbraid": {
+          "want_wep": 10,
+          "want_stance": 4,
+          "want_color": 9,
+          "equipped": 12,
+          "second_hilt": 0,
+          "kills": 2,
+          "deaths": 3,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        },
+        "mara": {
+          "want_wep": 10,
+          "want_stance": 2,
+          "want_color": 8,
+          "equipped": 10,
+          "second_hilt": 0,
+          "kills": 3,
+          "deaths": 2,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        }
+      }
+    },
+    {
+      "level": "m_boss15",
+      "host": "dark_mara",
+      "seats": {
+        "dark_mara": {
+          "want_wep": 5,
+          "want_stance": 1,
+          "want_color": 5,
+          "equipped": 12,
+          "second_hilt": 0,
+          "kills": 3,
+          "deaths": 1,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        },
+        "luke": {
+          "want_wep": 10,
+          "want_stance": 0,
+          "want_color": 0,
+          "equipped": 11,
+          "second_hilt": 0,
+          "kills": 1,
+          "deaths": 4,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        }
+      }
+    },
+    {
+      "level": "m_boss17",
+      "host": "bossk",
+      "seats": {
+        "vader": {
+          "want_wep": 10,
+          "want_stance": 3,
+          "want_color": 3,
+          "equipped": 11,
+          "second_hilt": 0,
+          "kills": 1,
+          "deaths": 2,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        },
+        "bossk": {
+          "want_wep": 5,
+          "want_stance": 3,
+          "want_color": 0,
+          "equipped": 12,
+          "second_hilt": 12,
+          "kills": 2,
+          "deaths": 1,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        }
+      }
+    },
+    {
+      "level": "m_boss15",
+      "host": "greedo",
+      "seats": {
+        "ig88": {
+          "want_wep": 5,
+          "want_stance": 3,
+          "want_color": 0,
+          "equipped": 10,
+          "second_hilt": 10,
+          "kills": 4,
+          "deaths": 2,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        },
+        "greedo": {
+          "want_wep": 5,
+          "want_stance": 3,
+          "want_color": 0,
+          "equipped": 8,
+          "second_hilt": 8,
+          "kills": 2,
+          "deaths": 4,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        }
+      }
+    },
+    {
+      "level": "m_boss17",
+      "host": "scout_trooper",
+      "seats": {
+        "scout_trooper": {
+          "want_wep": 5,
+          "want_stance": 3,
+          "want_color": 0,
+          "equipped": 11,
+          "second_hilt": 11,
+          "kills": 2,
+          "deaths": 2,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        },
+        "tie_pilot": {
+          "want_wep": 5,
+          "want_stance": 3,
+          "want_color": 0,
+          "equipped": 10,
+          "second_hilt": 10,
+          "kills": 2,
+          "deaths": 2,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        }
+      }
+    },
+    {
+      "level": "m_boss15",
+      "host": "cyborg_scout",
+      "seats": {
+        "cyborg_scout": {
+          "want_wep": 5,
+          "want_stance": 3,
+          "want_color": 0,
+          "equipped": 12,
+          "second_hilt": 12,
+          "kills": 3,
+          "deaths": 2,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        },
+        "imp_commando": {
+          "want_wep": 5,
+          "want_stance": 3,
+          "want_color": 0,
+          "equipped": 10,
+          "second_hilt": 10,
+          "kills": 2,
+          "deaths": 4,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        }
+      }
+    },
+    {
+      "level": "m_boss17",
+      "host": "rebel_cmdr",
+      "seats": {
+        "stormtrooper": {
+          "want_wep": 5,
+          "want_stance": 3,
+          "want_color": 0,
+          "equipped": 10,
+          "second_hilt": 10,
+          "kills": 3,
+          "deaths": 1,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        },
+        "rebel_cmdr": {
+          "want_wep": 5,
+          "want_stance": 3,
+          "want_color": 0,
+          "equipped": 11,
+          "second_hilt": 11,
+          "kills": 1,
+          "deaths": 3,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        }
+      }
+    },
+    {
+      "level": "m_boss15",
+      "host": "emperors_hand",
+      "seats": {
+        "imp_admiral": {
+          "want_wep": 5,
+          "want_stance": 3,
+          "want_color": 0,
+          "equipped": 10,
+          "second_hilt": 10,
+          "kills": 1,
+          "deaths": 2,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        },
+        "emperors_hand": {
+          "want_wep": 10,
+          "want_stance": 2,
+          "want_color": 8,
+          "equipped": 11,
+          "second_hilt": 0,
+          "kills": 1,
+          "deaths": 1,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        }
+      }
+    },
+    {
+      "level": "m_boss17",
+      "host": "lord_vader",
+      "seats": {
+        "lord_vader": {
+          "want_wep": 10,
+          "want_stance": 3,
+          "want_color": 3,
+          "equipped": 12,
+          "second_hilt": 0,
+          "kills": 4,
+          "deaths": 1,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        },
+        "jan": {
+          "want_wep": 10,
+          "want_stance": 1,
+          "want_color": 4,
+          "equipped": 8,
+          "second_hilt": 0,
+          "kills": 1,
+          "deaths": 4,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        }
+      }
+    },
+    {
+      "level": "m_boss15",
+      "host": "boba",
+      "seats": {
+        "lily": {
+          "want_wep": 5,
+          "want_stance": 0,
+          "want_color": 6,
+          "equipped": 11,
+          "second_hilt": 0,
+          "kills": 1,
+          "deaths": 1,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        },
+        "boba": {
+          "want_wep": 9,
+          "want_stance": 0,
+          "want_color": 2,
+          "equipped": 12,
+          "second_hilt": 0,
+          "kills": 1,
+          "deaths": 1,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        }
+      }
+    },
+    {
+      "level": "m_boss17",
+      "host": "yun",
+      "seats": {
+        "jan": {
+          "want_wep": 10,
+          "want_stance": 1,
+          "want_color": 4,
+          "equipped": 9,
+          "second_hilt": 0,
+          "kills": 3,
+          "deaths": 3,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        },
+        "yun": {
+          "want_wep": 9,
+          "want_stance": 1,
+          "want_color": 1,
+          "equipped": 9,
+          "second_hilt": 0,
+          "kills": 3,
+          "deaths": 3,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        }
+      }
+    },
+    {
+      "level": "m_boss15",
+      "host": "red",
+      "seats": {
+        "red": {
+          "want_wep": 5,
+          "want_stance": 2,
+          "want_color": 6,
+          "equipped": 10,
+          "second_hilt": 10,
+          "kills": 1,
+          "deaths": 3,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        },
+        "lilivane": {
+          "want_wep": 5,
+          "want_stance": 3,
+          "want_color": 8,
+          "equipped": 11,
+          "second_hilt": 11,
+          "kills": 3,
+          "deaths": 1,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        }
+      }
+    },
+    {
+      "level": "m_boss17",
+      "host": "biddy",
+      "seats": {
+        "biddy": {
+          "want_wep": 5,
+          "want_stance": 0,
+          "want_color": 0,
+          "equipped": 12,
+          "second_hilt": 0,
+          "kills": 1,
+          "deaths": 1,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        },
+        "t800": {
+          "want_wep": 5,
+          "want_stance": 2,
+          "want_color": 6,
+          "equipped": 11,
+          "second_hilt": 11,
+          "kills": 1,
+          "deaths": 1,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        }
+      }
+    },
+    {
+      "level": "m_boss15",
+      "host": "mara",
+      "seats": {
+        "crownbraid": {
+          "want_wep": 10,
+          "want_stance": 4,
+          "want_color": 9,
+          "equipped": 9,
+          "second_hilt": 0,
+          "kills": 2,
+          "deaths": 3,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        },
+        "mara": {
+          "want_wep": 10,
+          "want_stance": 2,
+          "want_color": 8,
+          "equipped": 12,
+          "second_hilt": 0,
+          "kills": 3,
+          "deaths": 2,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        }
+      }
+    },
+    {
+      "level": "m_boss17",
+      "host": "luke",
+      "seats": {
+        "dark_mara": {
+          "want_wep": 5,
+          "want_stance": 1,
+          "want_color": 5,
+          "equipped": 10,
+          "second_hilt": 0,
+          "kills": 2,
+          "deaths": 1,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        },
+        "luke": {
+          "want_wep": 10,
+          "want_stance": 0,
+          "want_color": 0,
+          "equipped": 11,
+          "second_hilt": 0,
+          "kills": 1,
+          "deaths": 2,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        }
+      }
+    },
+    {
+      "level": "m_boss15",
+      "host": "vader",
+      "seats": {
+        "vader": {
+          "want_wep": 10,
+          "want_stance": 3,
+          "want_color": 3,
+          "equipped": 11,
+          "second_hilt": 0,
+          "kills": 1,
+          "deaths": 2,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        },
+        "bossk": {
+          "want_wep": 5,
+          "want_stance": 3,
+          "want_color": 0,
+          "equipped": 11,
+          "second_hilt": 11,
+          "kills": 2,
+          "deaths": 2,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        }
+      }
+    },
+    {
+      "level": "m_boss17",
+      "host": "ig88",
+      "seats": {
+        "ig88": {
+          "want_wep": 5,
+          "want_stance": 3,
+          "want_color": 0,
+          "equipped": 11,
+          "second_hilt": 11,
+          "kills": 1,
+          "deaths": 1,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        },
+        "greedo": {
+          "want_wep": 5,
+          "want_stance": 3,
+          "want_color": 0,
+          "equipped": 11,
+          "second_hilt": 11,
+          "kills": 1,
+          "deaths": 1,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        }
+      }
+    },
+    {
+      "level": "m_boss15",
+      "host": "tie_pilot",
+      "seats": {
+        "scout_trooper": {
+          "want_wep": 5,
+          "want_stance": 3,
+          "want_color": 0,
+          "equipped": 10,
+          "second_hilt": 10,
+          "kills": 3,
+          "deaths": 2,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        },
+        "tie_pilot": {
+          "want_wep": 5,
+          "want_stance": 3,
+          "want_color": 0,
+          "equipped": 11,
+          "second_hilt": 11,
+          "kills": 2,
+          "deaths": 3,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        }
+      }
+    },
+    {
+      "level": "m_boss17",
+      "host": "imp_commando",
+      "seats": {
+        "cyborg_scout": {
+          "want_wep": 5,
+          "want_stance": 3,
+          "want_color": 0,
+          "equipped": 10,
+          "second_hilt": 10,
+          "kills": 3,
+          "deaths": 1,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        },
+        "imp_commando": {
+          "want_wep": 5,
+          "want_stance": 3,
+          "want_color": 0,
+          "equipped": 10,
+          "second_hilt": 10,
+          "kills": 1,
+          "deaths": 3,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        }
+      }
+    },
+    {
+      "level": "m_boss15",
+      "host": "stormtrooper",
+      "seats": {
+        "stormtrooper": {
+          "want_wep": 5,
+          "want_stance": 3,
+          "want_color": 0,
+          "equipped": 11,
+          "second_hilt": 11,
+          "kills": 1,
+          "deaths": 3,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        },
+        "rebel_cmdr": {
+          "want_wep": 5,
+          "want_stance": 3,
+          "want_color": 0,
+          "equipped": 10,
+          "second_hilt": 10,
+          "kills": 3,
+          "deaths": 1,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        }
+      }
+    },
+    {
+      "level": "m_boss17",
+      "host": "imp_admiral",
+      "seats": {
+        "imp_admiral": {
+          "want_wep": 5,
+          "want_stance": 3,
+          "want_color": 0,
+          "equipped": 11,
+          "second_hilt": 11,
+          "kills": 2,
+          "deaths": 2,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        },
+        "emperors_hand": {
+          "want_wep": 10,
+          "want_stance": 2,
+          "want_color": 8,
+          "equipped": 9,
+          "second_hilt": 0,
+          "kills": 2,
+          "deaths": 2,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        }
+      }
+    },
+    {
+      "level": "m_boss15",
+      "host": "jan",
+      "seats": {
+        "lord_vader": {
+          "want_wep": 10,
+          "want_stance": 3,
+          "want_color": 3,
+          "equipped": 10,
+          "second_hilt": 0,
+          "kills": 1,
+          "deaths": 5,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        },
+        "jan": {
+          "want_wep": 10,
+          "want_stance": 1,
+          "want_color": 4,
+          "equipped": 12,
+          "second_hilt": 0,
+          "kills": 5,
+          "deaths": 1,
+          "stale": 0,
+          "early": 0,
+          "mount": 0
+        }
+      }
+    }
+  ],
+  "comparisons": {
+    "auto_vs_single": {
+      "seconds": 240,
+      "median_speed": 49.45,
+      "runs": [
+        {
+          "variant": "control",
+          "map": "m_boss17",
+          "host": "t800",
+          "kills": 3,
+          "deaths": 4,
+          "saber_hp": 288.0,
+          "force_hp": 152.0,
+          "saber_hits": 9,
+          "jan_kills": 4,
+          "jan_deaths": 3,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss17",
+          "host": "jan",
+          "kills": 2,
+          "deaths": 2,
+          "saber_hp": 192.0,
+          "force_hp": 88.0,
+          "saber_hits": 6,
+          "jan_kills": 2,
+          "jan_deaths": 2,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss15",
+          "host": "t800",
+          "kills": 4,
+          "deaths": 4,
+          "saber_hp": 330.0,
+          "force_hp": 104.0,
+          "saber_hits": 12,
+          "jan_kills": 3,
+          "jan_deaths": 4,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss15",
+          "host": "jan",
+          "kills": 4,
+          "deaths": 5,
+          "saber_hp": 371.48,
+          "force_hp": 161.17,
+          "saber_hits": 14,
+          "jan_kills": 5,
+          "jan_deaths": 4,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss17",
+          "host": "t800",
+          "kills": 4,
+          "deaths": 4,
+          "saber_hp": 452.0,
+          "force_hp": 182.63,
+          "saber_hits": 13,
+          "jan_kills": 4,
+          "jan_deaths": 4,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss17",
+          "host": "jan",
+          "kills": 2,
+          "deaths": 2,
+          "saber_hp": 184.0,
+          "force_hp": 102.0,
+          "saber_hits": 5,
+          "jan_kills": 2,
+          "jan_deaths": 2,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss15",
+          "host": "t800",
+          "kills": 5,
+          "deaths": 3,
+          "saber_hp": 547.07,
+          "force_hp": 80.0,
+          "saber_hits": 20,
+          "jan_kills": 3,
+          "jan_deaths": 5,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss15",
+          "host": "jan",
+          "kills": 3,
+          "deaths": 7,
+          "saber_hp": 368.68,
+          "force_hp": 112.0,
+          "saber_hits": 13,
+          "jan_kills": 7,
+          "jan_deaths": 3,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss17",
+          "host": "t800",
+          "kills": 5,
+          "deaths": 3,
+          "saber_hp": 528.72,
+          "force_hp": 128.0,
+          "saber_hits": 20,
+          "jan_kills": 3,
+          "jan_deaths": 5,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss17",
+          "host": "jan",
+          "kills": 3,
+          "deaths": 3,
+          "saber_hp": 431.96,
+          "force_hp": 88.0,
+          "saber_hits": 15,
+          "jan_kills": 3,
+          "jan_deaths": 3,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss15",
+          "host": "t800",
+          "kills": 7,
+          "deaths": 2,
+          "saber_hp": 563.21,
+          "force_hp": 120.2,
+          "saber_hits": 25,
+          "jan_kills": 2,
+          "jan_deaths": 7,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss15",
+          "host": "jan",
+          "kills": 5,
+          "deaths": 4,
+          "saber_hp": 638.04,
+          "force_hp": 104.0,
+          "saber_hits": 25,
+          "jan_kills": 4,
+          "jan_deaths": 5,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss17",
+          "host": "t800",
+          "kills": 5,
+          "deaths": 5,
+          "saber_hp": 451.32,
+          "force_hp": 68.5,
+          "saber_hits": 18,
+          "jan_kills": 5,
+          "jan_deaths": 5,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss17",
+          "host": "jan",
+          "kills": 6,
+          "deaths": 2,
+          "saber_hp": 469.32,
+          "force_hp": 145.0,
+          "saber_hits": 18,
+          "jan_kills": 2,
+          "jan_deaths": 6,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss15",
+          "host": "t800",
+          "kills": 6,
+          "deaths": 5,
+          "saber_hp": 638.42,
+          "force_hp": 140.5,
+          "saber_hits": 25,
+          "jan_kills": 5,
+          "jan_deaths": 6,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss15",
+          "host": "jan",
+          "kills": 4,
+          "deaths": 5,
+          "saber_hp": 495.8,
+          "force_hp": 85.58,
+          "saber_hits": 21,
+          "jan_kills": 5,
+          "jan_deaths": 4,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        }
+      ],
+      "control": {
+        "games": 8,
+        "kills": 27,
+        "deaths": 31,
+        "saber_hp": 2733.23,
+        "force_hp": 981.8,
+        "saber_hits": 92,
+        "jan_kills": 30,
+        "jan_deaths": 27,
+        "early": 0,
+        "mount": 0,
+        "stale": 0
+      },
+      "revised": {
+        "games": 8,
+        "kills": 41,
+        "deaths": 29,
+        "saber_hp": 4216.79,
+        "force_hp": 879.78,
+        "saber_hits": 167,
+        "jan_kills": 29,
+        "jan_deaths": 41,
+        "early": 0,
+        "mount": 0,
+        "stale": 0
+      }
+    },
+    "auto_vs_long": {
+      "seconds": 240,
+      "median_speed": 47.0,
+      "runs": [
+        {
+          "variant": "control",
+          "map": "m_boss17",
+          "host": "t800",
+          "kills": 2,
+          "deaths": 2,
+          "saber_hp": 274.0,
+          "force_hp": 24.0,
+          "saber_hits": 7,
+          "jan_kills": 2,
+          "jan_deaths": 2,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss17",
+          "host": "jan",
+          "kills": 3,
+          "deaths": 3,
+          "saber_hp": 360.0,
+          "force_hp": 74.0,
+          "saber_hits": 10,
+          "jan_kills": 3,
+          "jan_deaths": 3,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss15",
+          "host": "t800",
+          "kills": 3,
+          "deaths": 5,
+          "saber_hp": 252.0,
+          "force_hp": 132.13,
+          "saber_hits": 9,
+          "jan_kills": 5,
+          "jan_deaths": 3,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss15",
+          "host": "jan",
+          "kills": 1,
+          "deaths": 3,
+          "saber_hp": 30.0,
+          "force_hp": 24.0,
+          "saber_hits": 1,
+          "jan_kills": 3,
+          "jan_deaths": 1,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss17",
+          "host": "t800",
+          "kills": 2,
+          "deaths": 5,
+          "saber_hp": 213.96,
+          "force_hp": 151.0,
+          "saber_hits": 7,
+          "jan_kills": 5,
+          "jan_deaths": 2,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss17",
+          "host": "jan",
+          "kills": 2,
+          "deaths": 5,
+          "saber_hp": 324.0,
+          "force_hp": 43.12,
+          "saber_hits": 8,
+          "jan_kills": 5,
+          "jan_deaths": 2,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss15",
+          "host": "t800",
+          "kills": 1,
+          "deaths": 4,
+          "saber_hp": 60.0,
+          "force_hp": 192.0,
+          "saber_hits": 2,
+          "jan_kills": 4,
+          "jan_deaths": 1,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss15",
+          "host": "jan",
+          "kills": 1,
+          "deaths": 5,
+          "saber_hp": 182.0,
+          "force_hp": 128.0,
+          "saber_hits": 6,
+          "jan_kills": 4,
+          "jan_deaths": 1,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss17",
+          "host": "t800",
+          "kills": 2,
+          "deaths": 2,
+          "saber_hp": 160.0,
+          "force_hp": 56.0,
+          "saber_hits": 5,
+          "jan_kills": 2,
+          "jan_deaths": 2,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss17",
+          "host": "jan",
+          "kills": 2,
+          "deaths": 5,
+          "saber_hp": 144.0,
+          "force_hp": 120.0,
+          "saber_hits": 4,
+          "jan_kills": 5,
+          "jan_deaths": 2,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss15",
+          "host": "t800",
+          "kills": 2,
+          "deaths": 3,
+          "saber_hp": 138.0,
+          "force_hp": 40.0,
+          "saber_hits": 6,
+          "jan_kills": 3,
+          "jan_deaths": 2,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss15",
+          "host": "jan",
+          "kills": 1,
+          "deaths": 5,
+          "saber_hp": 30.0,
+          "force_hp": 120.0,
+          "saber_hits": 1,
+          "jan_kills": 5,
+          "jan_deaths": 1,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss17",
+          "host": "t800",
+          "kills": 3,
+          "deaths": 4,
+          "saber_hp": 100.0,
+          "force_hp": 224.0,
+          "saber_hits": 4,
+          "jan_kills": 4,
+          "jan_deaths": 3,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss17",
+          "host": "jan",
+          "kills": 3,
+          "deaths": 3,
+          "saber_hp": 206.0,
+          "force_hp": 138.0,
+          "saber_hits": 7,
+          "jan_kills": 3,
+          "jan_deaths": 3,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss15",
+          "host": "t800",
+          "kills": 1,
+          "deaths": 4,
+          "saber_hp": 168.0,
+          "force_hp": 104.0,
+          "saber_hits": 6,
+          "jan_kills": 4,
+          "jan_deaths": 1,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss15",
+          "host": "jan",
+          "kills": 4,
+          "deaths": 7,
+          "saber_hp": 340.0,
+          "force_hp": 239.04,
+          "saber_hits": 12,
+          "jan_kills": 7,
+          "jan_deaths": 4,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss17",
+          "host": "t800",
+          "kills": 2,
+          "deaths": 4,
+          "saber_hp": 182.0,
+          "force_hp": 128.0,
+          "saber_hits": 7,
+          "jan_kills": 4,
+          "jan_deaths": 2,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss17",
+          "host": "jan",
+          "kills": 1,
+          "deaths": 4,
+          "saber_hp": 92.0,
+          "force_hp": 92.0,
+          "saber_hits": 3,
+          "jan_kills": 4,
+          "jan_deaths": 1,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss15",
+          "host": "t800",
+          "kills": 2,
+          "deaths": 5,
+          "saber_hp": 125.52,
+          "force_hp": 176.0,
+          "saber_hits": 5,
+          "jan_kills": 5,
+          "jan_deaths": 2,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss15",
+          "host": "jan",
+          "kills": 1,
+          "deaths": 3,
+          "saber_hp": 60.0,
+          "force_hp": 68.0,
+          "saber_hits": 2,
+          "jan_kills": 3,
+          "jan_deaths": 1,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss17",
+          "host": "t800",
+          "kills": 3,
+          "deaths": 4,
+          "saber_hp": 232.0,
+          "force_hp": 128.68,
+          "saber_hits": 7,
+          "jan_kills": 4,
+          "jan_deaths": 3,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss17",
+          "host": "jan",
+          "kills": 3,
+          "deaths": 4,
+          "saber_hp": 230.0,
+          "force_hp": 150.0,
+          "saber_hits": 7,
+          "jan_kills": 4,
+          "jan_deaths": 3,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss15",
+          "host": "t800",
+          "kills": 1,
+          "deaths": 7,
+          "saber_hp": 146.0,
+          "force_hp": 72.0,
+          "saber_hits": 4,
+          "jan_kills": 7,
+          "jan_deaths": 1,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss15",
+          "host": "jan",
+          "kills": 2,
+          "deaths": 6,
+          "saber_hp": 90.0,
+          "force_hp": 246.8,
+          "saber_hits": 3,
+          "jan_kills": 6,
+          "jan_deaths": 2,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss17",
+          "host": "t800",
+          "kills": 1,
+          "deaths": 4,
+          "saber_hp": 91.0,
+          "force_hp": 168.0,
+          "saber_hits": 4,
+          "jan_kills": 4,
+          "jan_deaths": 1,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss17",
+          "host": "jan",
+          "kills": 1,
+          "deaths": 5,
+          "saber_hp": 187.5,
+          "force_hp": 98.0,
+          "saber_hits": 6,
+          "jan_kills": 5,
+          "jan_deaths": 1,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss15",
+          "host": "t800",
+          "kills": 1,
+          "deaths": 4,
+          "saber_hp": 75.0,
+          "force_hp": 56.0,
+          "saber_hits": 3,
+          "jan_kills": 4,
+          "jan_deaths": 1,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss15",
+          "host": "jan",
+          "kills": 1,
+          "deaths": 7,
+          "saber_hp": 162.5,
+          "force_hp": 99.0,
+          "saber_hits": 5,
+          "jan_kills": 7,
+          "jan_deaths": 1,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss17",
+          "host": "t800",
+          "kills": 2,
+          "deaths": 5,
+          "saber_hp": 166.0,
+          "force_hp": 172.0,
+          "saber_hits": 6,
+          "jan_kills": 5,
+          "jan_deaths": 2,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss17",
+          "host": "jan",
+          "kills": 1,
+          "deaths": 4,
+          "saber_hp": 91.0,
+          "force_hp": 104.0,
+          "saber_hits": 4,
+          "jan_kills": 4,
+          "jan_deaths": 1,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss15",
+          "host": "t800",
+          "kills": 1,
+          "deaths": 4,
+          "saber_hp": 125.0,
+          "force_hp": 104.0,
+          "saber_hits": 5,
+          "jan_kills": 4,
+          "jan_deaths": 1,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss15",
+          "host": "jan",
+          "kills": 2,
+          "deaths": 6,
+          "saber_hp": 300.5,
+          "force_hp": 120.0,
+          "saber_hits": 11,
+          "jan_kills": 6,
+          "jan_deaths": 2,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss17",
+          "host": "t800",
+          "kills": 3,
+          "deaths": 4,
+          "saber_hp": 220.54,
+          "force_hp": 244.0,
+          "saber_hits": 9,
+          "jan_kills": 4,
+          "jan_deaths": 3,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss17",
+          "host": "jan",
+          "kills": 4,
+          "deaths": 7,
+          "saber_hp": 161.75,
+          "force_hp": 298.0,
+          "saber_hits": 8,
+          "jan_kills": 7,
+          "jan_deaths": 4,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss15",
+          "host": "t800",
+          "kills": 3,
+          "deaths": 9,
+          "saber_hp": 77.0,
+          "force_hp": 211.0,
+          "saber_hits": 4,
+          "jan_kills": 8,
+          "jan_deaths": 3,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss15",
+          "host": "jan",
+          "kills": 1,
+          "deaths": 4,
+          "saber_hp": 100.0,
+          "force_hp": 71.51,
+          "saber_hits": 4,
+          "jan_kills": 4,
+          "jan_deaths": 1,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss17",
+          "host": "t800",
+          "kills": 2,
+          "deaths": 4,
+          "saber_hp": 223.0,
+          "force_hp": 72.0,
+          "saber_hits": 8,
+          "jan_kills": 4,
+          "jan_deaths": 2,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss17",
+          "host": "jan",
+          "kills": 2,
+          "deaths": 3,
+          "saber_hp": 112.5,
+          "force_hp": 203.5,
+          "saber_hits": 4,
+          "jan_kills": 3,
+          "jan_deaths": 2,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss15",
+          "host": "t800",
+          "kills": 1,
+          "deaths": 6,
+          "saber_hp": 75.0,
+          "force_hp": 80.0,
+          "saber_hits": 3,
+          "jan_kills": 6,
+          "jan_deaths": 1,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss15",
+          "host": "jan",
+          "kills": 2,
+          "deaths": 6,
+          "saber_hp": 242.64,
+          "force_hp": 167.07,
+          "saber_hits": 9,
+          "jan_kills": 6,
+          "jan_deaths": 2,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss17",
+          "host": "t800",
+          "kills": 1,
+          "deaths": 5,
+          "saber_hp": 25.0,
+          "force_hp": 160.0,
+          "saber_hits": 1,
+          "jan_kills": 5,
+          "jan_deaths": 1,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss17",
+          "host": "jan",
+          "kills": 1,
+          "deaths": 3,
+          "saber_hp": 94.0,
+          "force_hp": 92.17,
+          "saber_hits": 4,
+          "jan_kills": 3,
+          "jan_deaths": 1,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss15",
+          "host": "t800",
+          "kills": 2,
+          "deaths": 6,
+          "saber_hp": 200.0,
+          "force_hp": 96.0,
+          "saber_hits": 8,
+          "jan_kills": 5,
+          "jan_deaths": 2,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss15",
+          "host": "jan",
+          "kills": 2,
+          "deaths": 5,
+          "saber_hp": 150.0,
+          "force_hp": 174.0,
+          "saber_hits": 6,
+          "jan_kills": 4,
+          "jan_deaths": 2,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss17",
+          "host": "t800",
+          "kills": 1,
+          "deaths": 4,
+          "saber_hp": 225.0,
+          "force_hp": 104.0,
+          "saber_hits": 7,
+          "jan_kills": 4,
+          "jan_deaths": 2,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss17",
+          "host": "jan",
+          "kills": 2,
+          "deaths": 5,
+          "saber_hp": 75.0,
+          "force_hp": 234.0,
+          "saber_hits": 3,
+          "jan_kills": 5,
+          "jan_deaths": 2,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss15",
+          "host": "t800",
+          "kills": 2,
+          "deaths": 3,
+          "saber_hp": 187.5,
+          "force_hp": 41.0,
+          "saber_hits": 7,
+          "jan_kills": 3,
+          "jan_deaths": 2,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss15",
+          "host": "jan",
+          "kills": 4,
+          "deaths": 4,
+          "saber_hp": 278.0,
+          "force_hp": 93.13,
+          "saber_hits": 11,
+          "jan_kills": 4,
+          "jan_deaths": 4,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        }
+      ],
+      "control": {
+        "games": 24,
+        "kills": 48,
+        "deaths": 102,
+        "saber_hp": 4139.48,
+        "force_hp": 2870.77,
+        "saber_hits": 133,
+        "jan_kills": 101,
+        "jan_deaths": 48,
+        "early": 0,
+        "mount": 0,
+        "stale": 0
+      },
+      "revised": {
+        "games": 24,
+        "kills": 43,
+        "deaths": 117,
+        "saber_hp": 3645.43,
+        "force_hp": 3262.38,
+        "saber_hits": 140,
+        "jan_kills": 114,
+        "jan_deaths": 44,
+        "early": 0,
+        "mount": 0,
+        "stale": 0
+      }
+    },
+    "boc_vs_long": {
+      "seconds": 240,
+      "median_speed": 42.09,
+      "runs": [
+        {
+          "variant": "control",
+          "map": "m_boss17",
+          "host": "t800",
+          "kills": 1,
+          "deaths": 6,
+          "saber_hp": 75.0,
+          "force_hp": 129.56,
+          "saber_hits": 3,
+          "jan_kills": 6,
+          "jan_deaths": 1,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss17",
+          "host": "jan",
+          "kills": 3,
+          "deaths": 6,
+          "saber_hp": 213.5,
+          "force_hp": 105.17,
+          "saber_hits": 8,
+          "jan_kills": 6,
+          "jan_deaths": 3,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss15",
+          "host": "t800",
+          "kills": 2,
+          "deaths": 3,
+          "saber_hp": 213.5,
+          "force_hp": 88.0,
+          "saber_hits": 8,
+          "jan_kills": 3,
+          "jan_deaths": 2,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss15",
+          "host": "jan",
+          "kills": 2,
+          "deaths": 8,
+          "saber_hp": 146.0,
+          "force_hp": 143.0,
+          "saber_hits": 6,
+          "jan_kills": 7,
+          "jan_deaths": 2,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss17",
+          "host": "t800",
+          "kills": 2,
+          "deaths": 4,
+          "saber_hp": 180.0,
+          "force_hp": 104.0,
+          "saber_hits": 7,
+          "jan_kills": 4,
+          "jan_deaths": 2,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss17",
+          "host": "jan",
+          "kills": 1,
+          "deaths": 3,
+          "saber_hp": 105.5,
+          "force_hp": 112.0,
+          "saber_hits": 4,
+          "jan_kills": 3,
+          "jan_deaths": 1,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss15",
+          "host": "t800",
+          "kills": 1,
+          "deaths": 4,
+          "saber_hp": 68.0,
+          "force_hp": 72.0,
+          "saber_hits": 3,
+          "jan_kills": 4,
+          "jan_deaths": 1,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "control",
+          "map": "m_boss15",
+          "host": "jan",
+          "kills": 2,
+          "deaths": 5,
+          "saber_hp": 217.5,
+          "force_hp": 184.0,
+          "saber_hits": 8,
+          "jan_kills": 5,
+          "jan_deaths": 2,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss17",
+          "host": "t800",
+          "kills": 2,
+          "deaths": 3,
+          "saber_hp": 142.12,
+          "force_hp": 112.0,
+          "saber_hits": 6,
+          "jan_kills": 3,
+          "jan_deaths": 2,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss17",
+          "host": "jan",
+          "kills": 3,
+          "deaths": 7,
+          "saber_hp": 168.25,
+          "force_hp": 181.59,
+          "saber_hits": 8,
+          "jan_kills": 7,
+          "jan_deaths": 3,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss15",
+          "host": "t800",
+          "kills": 2,
+          "deaths": 8,
+          "saber_hp": 145.0,
+          "force_hp": 138.0,
+          "saber_hits": 6,
+          "jan_kills": 8,
+          "jan_deaths": 2,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss15",
+          "host": "jan",
+          "kills": 3,
+          "deaths": 4,
+          "saber_hp": 159.0,
+          "force_hp": 174.47,
+          "saber_hits": 7,
+          "jan_kills": 4,
+          "jan_deaths": 3,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss17",
+          "host": "t800",
+          "kills": 2,
+          "deaths": 7,
+          "saber_hp": 137.5,
+          "force_hp": 105.5,
+          "saber_hits": 5,
+          "jan_kills": 7,
+          "jan_deaths": 2,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss17",
+          "host": "jan",
+          "kills": 2,
+          "deaths": 2,
+          "saber_hp": 132.7,
+          "force_hp": 167.26,
+          "saber_hits": 5,
+          "jan_kills": 2,
+          "jan_deaths": 2,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss15",
+          "host": "t800",
+          "kills": 1,
+          "deaths": 4,
+          "saber_hp": 112.5,
+          "force_hp": 32.0,
+          "saber_hits": 4,
+          "jan_kills": 4,
+          "jan_deaths": 1,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        },
+        {
+          "variant": "revised",
+          "map": "m_boss15",
+          "host": "jan",
+          "kills": 1,
+          "deaths": 5,
+          "saber_hp": 99.0,
+          "force_hp": 72.0,
+          "saber_hits": 4,
+          "jan_kills": 5,
+          "jan_deaths": 1,
+          "early": 0,
+          "mount": 0,
+          "stale": 0
+        }
+      ],
+      "control": {
+        "games": 8,
+        "kills": 14,
+        "deaths": 39,
+        "saber_hp": 1219.0,
+        "force_hp": 937.73,
+        "saber_hits": 47,
+        "jan_kills": 38,
+        "jan_deaths": 14,
+        "early": 0,
+        "mount": 0,
+        "stale": 0
+      },
+      "revised": {
+        "games": 8,
+        "kills": 16,
+        "deaths": 40,
+        "saber_hp": 1096.07,
+        "force_hp": 982.82,
+        "saber_hits": 45,
+        "jan_kills": 40,
+        "jan_deaths": 16,
+        "early": 0,
+        "mount": 0,
+        "stale": 0
+      }
+    }
+  },
+  "packaged_cadence": [
+    {
+      "name": "Bot_JanOrs",
+      "frames": 301.0,
+      "fps": 60.12,
+      "max_ms": 16.84,
+      "over33": 0.0
+    },
+    {
+      "name": "Bot_JanOrs",
+      "frames": 300.0,
+      "fps": 60.0,
+      "max_ms": 16.82,
+      "over33": 0.0
+    },
+    {
+      "name": "Bot_T800Hybrid",
+      "frames": 301.0,
+      "fps": 60.14,
+      "max_ms": 16.81,
+      "over33": 0.0
+    },
+    {
+      "name": "Bot_T800Hybrid",
+      "frames": 301.0,
+      "fps": 60.0,
+      "max_ms": 16.81,
+      "over33": 0.0
+    },
+    {
+      "name": "Bot_JanOrs",
+      "frames": 301.0,
+      "fps": 60.13,
+      "max_ms": 16.79,
+      "over33": 0.0
+    },
+    {
+      "name": "Bot_JanOrs",
+      "frames": 301.0,
+      "fps": 60.0,
+      "max_ms": 16.79,
+      "over33": 0.0
+    },
+    {
+      "name": "Bot_Lilitari",
+      "frames": 301.0,
+      "fps": 60.13,
+      "max_ms": 16.92,
+      "over33": 0.0
+    },
+    {
+      "name": "Bot_Lilitari",
+      "frames": 301.0,
+      "fps": 60.0,
+      "max_ms": 16.84,
+      "over33": 0.0
+    },
+    {
+      "name": "Bot_Lilitari",
+      "frames": 301.0,
+      "fps": 60.0,
+      "max_ms": 16.94,
+      "over33": 0.0
+    }
+  ],
+  "setup_failures": "The initial roster run had 16 startup failures. All 26 fixtures were rerun together on the same filesystem, two pairs at a time. Only the complete rerun is included."
+}

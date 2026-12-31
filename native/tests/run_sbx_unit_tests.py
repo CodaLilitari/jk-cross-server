@@ -190,7 +190,7 @@ static void test_stances_and_combat_planner(void)
         assert(lp.weapon == 5 && lp.stance == 1 && lp.color == 6);
 
         const struct { const char *name; int wep, stance, color; } roster[] = {
-            {"Bot_T800Hybrid",  10, JKBSBX_SINGLE_JEREC,        JKBSBX_COLOR_RED},
+            {"Bot_T800Hybrid",   5, JKBSBX_STANCE_BOC_DUAL,     JKBSBX_COLOR_RED},
             {"Bot_JanOrs",      10, JKBSBX_SINGLE_KYLE,         JKBSBX_COLOR_BLUE},
             {"Bot_Yun",          9, JKBSBX_LONG_NINJA,          JKBSBX_COLOR_YELLOW},
             {"Bot_BobaFett",     9, JKBSBX_LONG_KYLE,           JKBSBX_COLOR_ORANGE},
@@ -209,6 +209,14 @@ static void test_stances_and_combat_planner(void)
             jkBotSbx_ResolveLoadout(JKBSBX_STYLE_AUTO, roster[i].name, NULL, 1, 1, 1, 1, 1, 0, 0, &lp);
             assert(lp.weapon == roster[i].wep && lp.stance == roster[i].stance && lp.color == roster[i].color);
         }
+
+        /* T800's red single fallback and explicit overrides. */
+        jkBotSbx_ResolveLoadout(0, "Bot_T800Hybrid", NULL, 1,1,1,1,0,0,0, &lp);
+        assert(lp.weapon == 10 && lp.stance == JKBSBX_SINGLE_JEREC && lp.color == 6);
+        jkBotSbx_ResolveLoadout(JKBSBX_STYLE_SINGLE_JEREC, "t800", NULL, 1,1,1,1,1,0,0, &lp);
+        assert(lp.weapon == 10 && lp.stance == JKBSBX_SINGLE_JEREC && lp.color == 6);
+        jkBotSbx_ResolveLoadout(JKBSBX_STYLE_ACADEMY_DUAL, "t800", "blue", 1,1,1,1,1,1,0, &lp);
+        assert(lp.weapon == 5 && lp.stance == JKBSBX_STANCE_ACADEMY_DUAL && lp.color == JKBSBX_COLOR_BLUE);
 
         /* Explicit JK_BOT_SBX_STYLE tokens (all 15 new + legacy tokens) */
         const struct { const char *tok; int wep, stance; } styles[] = {
@@ -1633,9 +1641,22 @@ int main(void)
     assert(Bot_SbxActive() == 1);
     assert(Bot_SbxSectorHazard(&sec2) == 1);
 
-    /* 9. Multi-weapon runtime maintenance: Bot_T800Hybrid (Wep 10 Jerec RED) & Bot_Yun (Wep 9 Ninja Yellow) */
+    /* 9. Automatic two-hilt T800, classic Jerec fallback, and long Yun. */
     reset_mocks();
     register_sbx_bins(1);
+    strcpy(bot.name, "Bot_T800Hybrid");
+    Bot_SbxConfigure();
+    assert(Bot_SbxDetect() == 1);
+    assert(sbx.targetWeapon == JKBSBX_WEAP_SITH && sbx.targetStance == JKBSBX_STANCE_BOC_DUAL);
+    assert(sbx.wantColor == JKBSBX_COLOR_RED);
+    for (int b=1; b<=10; b++) { mockAvail[b]=1; mockInv[b]=1.0f; }
+    pinfo.curWeaponID = 10;
+    self.jkFlags = 0;
+    Bot_SbxMaintainLoadout(&self);
+    assert(bot.keys[Bot_PowerKey(147)] == 1);
+
+    reset_mocks();
+    register_sbx_bins(0);
     strcpy(bot.name, "Bot_T800Hybrid");
     Bot_SbxConfigure();
     assert(Bot_SbxDetect() == 1);

@@ -1,5 +1,10 @@
 # JKWeb multiplayer bots
 
+**Bot difficulty.** JKWeb hosts and joiners default to **Elite**, the highest
+setting. Only Scout Trooper (`scout_trooper`) uses **Standard** to temper his
+sniping. Assigning another bot the `scout` class keeps that bot on Elite.
+[Difficulty and Force settings](../bots/README.md#bot-difficulty)
+
 ## Join an existing JediKnight.Zone game
 
 Use Python 3.11 or newer, a WebGL 2 browser, and a local installation of Jedi Knight: Dark Forces II. From the repository root, install the browser launcher's dependency and list currently advertised games.
@@ -430,20 +435,59 @@ The engine pin is `tristamus/OpenJKDF2` `web-mp` commit
 `2bc6a33b09a26da2d73bfbe3bde3cb8bf7b5ea36` (netcode 2), the revision
 JediKnight.Zone was serving as kit 265 when the engines were synchronised for
 0.7.5. Releases up to 0.7.4 used `6f6d376063954f86b8d01561aad03c26fec2e4ed`.
-Activate Emscripten **6.0.12**, then run `bash web_bots/build.sh`. The script
-checks out the exact pin, applies the [ordered source overlays](engine_patches.py) and compiles the engine using the upstream WASM toolchain.
-[BUILD.json](BUILD.json) records changed-source and artifact hashes for that
-base build. Original game assets are not included.
+Original game assets are not included.
 
-The engine packaged in `bin/bots-jkweb` is the current candidate, one step
-beyond the base build. `web_bots/candidate/build_unified_v170.py` checks
-`engine-relink.tar.gz` against `BUILD.json`, applies
-`candidate/unified-v170.patch`, recompiles the changed objects and relinks.
-Its receipt, [unified-v170-wasm.json](candidate/unified-v170-wasm.json),
-carries the hashes of the packaged `openjkdf2.js` and `openjkdf2.wasm`. The
-artifact hashes in `BUILD.json` are those of the base build and differ from
-the packaged files for that reason. Earlier candidates keep their own
-`build_unified_vNNN.py`, patch and receipt beside it.
+### Reproduce the packaged v171 client
+
+The files in `bin/bots-jkweb` come from
+[candidate v171](candidate/unified-v171-wasm.json). This build updates SBX
+saber timing, Force use and patrol recovery, plus CTF interception, defence
+and flag contact. It preserves the web client's Lily controls and WSRelay
+join limits.
+
+Activate **Emscripten 6.0.12** and use Python 3.12 or newer, Git, CMake,
+Make and GNU patch. Run the following in Bash from the repository root.
+Choose a temporary directory outside any checkout. Setting both build
+variables keeps the base build from overwriting the packaged client.
+
+```sh
+set -e
+work=$(mktemp -d)
+export JK_WEB_BUILD_ROOT="$work/engine"
+export JK_WEB_OUTPUT_ROOT="$work/base"
+bash web_bots/build.sh
+
+python3 -B web_bots/candidate/build_unified_v171.py \
+  --source "$JK_WEB_BUILD_ROOT/source" \
+  --generated "$JK_WEB_BUILD_ROOT/build/generated" \
+  --output "$work/v171"
+
+cmp "$work/v171/unified-v171-wasm.json" web_bots/candidate/unified-v171-wasm.json
+cmp "$work/v171/openjkdf2.js" bin/bots-jkweb/openjkdf2.js
+cmp "$work/v171/openjkdf2.wasm" bin/bots-jkweb/openjkdf2.wasm
+```
+
+`build.sh` checks out the engine pin, applies the
+[ordered base overlays](engine_patches.py) and generates `globals.h` during
+the CMake build. If you already have that source tree and its generated
+headers, you can run the candidate step directly with a fresh output path.
+The candidate builder checks the bundled `engine-relink.tar.gz` against
+[BUILD.json](BUILD.json), verifies the v171 patch hash and applies
+[c3-door-access.patch](candidate/c3-door-access.patch) followed by
+[unified-v171.patch](candidate/unified-v171.patch) in a temporary copy.
+It recompiles five objects and links the JS and WASM pair. The three `cmp`
+commands exit silently on a byte-for-byte match.
+
+### Build records and relinking
+
+[BUILD.json](BUILD.json) records the **base build** hashes. Use the
+[v171 receipt](candidate/unified-v171-wasm.json) to check the packaged files.
+The [v170 receipt](candidate/unified-v170-wasm.json),
+[builder](candidate/build_unified_v170.py) and
+[patch](candidate/unified-v170.patch) remain available for historical
+comparison. The v170 patch also references two temporary `.orig` backups.
+The v171 patch applies to the clean base tree after the C3 patch without
+those backups.
 
 `engine-relink.tar.gz` contains the application object files, exact link arguments
 and libsmacker source/license. Packaging recompiles libsmacker and verifies both

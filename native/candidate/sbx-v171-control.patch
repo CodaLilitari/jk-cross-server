@@ -1,0 +1,108 @@
+diff --git a/src/AI/jkBotSbx.h b/src/AI/jkBotSbx.h
+index a921f827..bf5ed043 100644
+--- a/src/AI/jkBotSbx.h
++++ b/src/AI/jkBotSbx.h
+@@ -255,10 +255,8 @@ static inline void jkBotSbx_DefaultBotProfile(const char *botName,
+             stance = jkBotSbx_LilitariSithStance(canDual, lifeIndex);
+             color = JKBSBX_COLOR_RED;
+         } else if (jkBotSbx_IsT800(botName)) {
+-            /* T800 starts with two red blades. Preserve Jerec in base SBX
+-               and if the installed dual extension cannot switch stances. */
+-            wep = canDual ? JKBSBX_WEAP_SITH : JKBSBX_WEAP_SINGLE;
+-            stance = canDual ? JKBSBX_STANCE_BOC_DUAL : JKBSBX_SINGLE_JEREC;
++            wep = JKBSBX_WEAP_SINGLE;
++            stance = JKBSBX_SINGLE_JEREC;
+             color = JKBSBX_COLOR_RED;
+         } else if (jkBotSbx_StrIEq(botName, "Bot_JanOrs") || jkBotSbx_StrIEq(botName, "jan") ||
+                    jkBotSbx_StrIEq(botName, "jan_ors") || jkBotSbx_ContainsI(botName, "janors")) {
+@@ -797,13 +795,6 @@ static inline int jkBotSbx_IsStaff(int weapon, int stance)
+         (stance == JKBSBX_STANCE_MAUL_STAFF || stance == JKBSBX_STANCE_SARISS_STAFF);
+ }
+ 
+-/* Academy uses its own flurry timing. */
+-static inline int jkBotSbx_QuickDual(int weapon, int stance)
+-{
+-    return weapon == JKBSBX_WEAP_SITH &&
+-        (stance == JKBSBX_STANCE_BOC_DUAL || stance == JKBSBX_STANCE_REVERSE_DUAL);
+-}
+-
+ /* A falling staff can start the sweep one tenth of a second early.
+    Do not spend the attack on the way up or when the landing is unsafe. */
+ static inline int jkBotSbx_StaffLanding(float dist, float body, float dz, float vz,
+@@ -1220,13 +1211,9 @@ static inline void jkBotSbx_PlanSaberAttackEx(int weapon, int stance, float dist
+     int staffEntry = isStaff && enemyWeapon == JKBSBX_WEAP_LONG && grounded &&
+         !nearLedgeOrWater && !underwater && fabsf(dz) <= 0.12f && facingDot >= 0.90f;
+ 
+-    int quickDual = jkBotSbx_QuickDual(weapon, stance);
+-    int dualEntry = quickDual && grounded && !underwater && !nearLedgeOrWater &&
+-        nearbyEnemies == 1 && !enemyImmobile && facingDot >= 0.90f && fabsf(dz) <= 0.12f;
+-
+     /* P0-B: If nkfrontflip/nkbackflip emitted Marker 5 (disarming JKFLAG_SABERDAMAGE), immediately
+      * pulse a fast FIRE1 tap within 0.75 JKU so Marker 4 re-arms blade collision before contact! */
+-    if (flipDisarmed && !quickDual && !underwater && dist <= 0.75f) {
++    if (flipDisarmed && !underwater && dist <= 0.75f) {
+         out->fire = 1;
+         out->alternate = 0;
+         out->overrideAxes = 1;
+@@ -1247,7 +1234,7 @@ static inline void jkBotSbx_PlanSaberAttackEx(int weapon, int stance, float dist
+     float maxSwing = contact + (underwater ? 0.0f : 0.06f);
+     if (!underwater) {
+         /* Lead the trigger on a fast approach. Blade reach stays unchanged. */
+-        if ((staffEntry || dualEntry) && closingSpeed > 0.40f)
++        if (staffEntry && closingSpeed > 0.40f)
+             maxSwing = fmaxf(maxSwing, fminf(0.47f, contact + 0.14f * closingSpeed));
+         if (weapon == JKBSBX_WEAP_LONG && maxSwing < 0.47f) maxSwing = 0.47f;
+         else if (weapon == JKBSBX_WEAP_SINGLE && maxSwing < 0.35f) maxSwing = 0.35f;
+@@ -1270,17 +1257,6 @@ static inline void jkBotSbx_PlanSaberAttackEx(int weapon, int stance, float dist
+     }
+ 
+     if (weapon == JKBSBX_WEAP_SITH) {
+-        /* Dual FIRE1 selects lateral before forward thrust. Step diagonally
+-           into a quick sweep instead of winding up stationary on approach.
+-           Release on the next tick so movement may track the opponent. */
+-        if (quickDual) out->pulseSingleTick = 1;
+-        if (dualEntry && dist >= 0.25f && closingSpeed >= 0.10f &&
+-            (stance != JKBSBX_STANCE_REVERSE_DUAL || dist > 0.38f)) {
+-            out->overrideAxes = 1;
+-            out->wantSlide = (swingCount & 1) ? 1.0f : -1.0f;
+-            out->wantForward = 1.0f;
+-            return;
+-        }
+         if (stance == JKBSBX_STANCE_REVERSE_DUAL) {
+             /* Reverse-Grip Dual (ky_rg.pup): full rotation across rg_highlow/rg_slash2,
+              * rg_advance, rg_twinl/rg_twinr, rg_catch, rg_hopspin (~18% FIRE2), and rg_spinl/r! */
+diff --git a/src/AI/jkBotSbx.inc b/src/AI/jkBotSbx.inc
+index d5d5fe23..4a8579b8 100644
+--- a/src/AI/jkBotSbx.inc
++++ b/src/AI/jkBotSbx.inc
+@@ -901,8 +901,7 @@ static int Bot_SbxFireSaber(SithThing *self, SithThing *target, int weapon,
+     int grounded = (self->attach_flags & (SITH_ATTACH_SURFACE | SITH_ATTACH_THINGFACE)) != 0;
+     int stance = Bot_SbxCurrentStance(self);
+     int staffFlip = sbx.saberDisarmedByFlip && jkBotSbx_IsStaff(weapon,stance);
+-    if (error >= 18.0f && (!sbx.saberDisarmedByFlip || staffFlip ||
+-                            jkBotSbx_QuickDual(weapon, stance))) return 1;
++    if (error >= 18.0f && (!sbx.saberDisarmedByFlip || staffFlip)) return 1;
+ 
+     int slot = Bot_PlayerSlot(target);
+     int enemyGuarding = Bot_EnemySaberGuarding(self, target);
+@@ -1045,8 +1044,8 @@ static int Bot_SbxFireSaber(SithThing *self, SithThing *target, int weapon,
+         }
+         bot.keys[key] = 1;
+     } else if (plan.pulseSingleTick) {
+-        /* Release the directional input. Staff re-arms on deactivation.
+-           Dual swings keep their original markers and duration. */
++        /* Staff 1-tick press + immediate release on tick 2 triggers weap_sithsaber.cog:340
++         * deactivated: jkEnableSaber reset for 2-3 hits (100-150 dmg) + Blade-2 block bypass! */
+         bot.keys[key] = 0;
+         bot.saberTapTicks = 0;
+     } else if (bot.saberTapTicks < 2) {
+@@ -1770,7 +1769,8 @@ static void Bot_SbxPostMoveTick(SithThing *self, SithThing *target)
+     if (target && bot.targetSlot >= 0 && !bot.followingRoute && !bot.routeAim &&
+         !bot.keys[INPUT_FUNC_JUMP] && !bot.keys[INPUT_FUNC_DUCK] &&
+         (self->attach_flags & (SITH_ATTACH_SURFACE | SITH_ATTACH_THINGFACE)) &&
+-        sbx.holdingGripTarget && sithInventory_GetCurrentWeapon(self) == JKBSBX_WEAP_SITH &&
++        sbx.holdingGripTarget &&
++        jkBotSbx_IsStaff(sithInventory_GetCurrentWeapon(self), Bot_SbxCurrentStance(self)) &&
+         self->sector && !(self->sector->flags & SITH_SECTOR_UNDERWATER) &&
+         !Bot_ActuallyOnWaterSurface(self)) {
+         rdVector3 delta = Bot_Sub(target->position, self->position);

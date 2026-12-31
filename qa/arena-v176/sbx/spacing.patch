@@ -1,0 +1,16 @@
+--- a/src/AI/jkBotSbx.inc
++++ b/src/AI/jkBotSbx.inc
+@@ -1949,6 +1949,13 @@
+             fflush(stderr);
+             return 1;
+         }
++        /* In a staff mirror, give the next hook room to miss. Keep
++         * circling instead of walking back into point-blank range. */
++        if (paired && distance < 0.35f &&
++            Bot_SbxCurrentStance(self) == JKBSBX_STANCE_MAUL_STAFF) {
++            step = distance < 0.29f ? -1.0f : 0.0f;
++            slide = 0.56f;
++        }
+     }
+     /* Try the chosen diagonal, steeper diagonals, then either side. */
+     flex_t side = bot.strafeSide < 0 ? -1.0f : 1.0f;

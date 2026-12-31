@@ -46,7 +46,7 @@ from typing import Any
 
 from aiohttp import WSMsgType, web
 
-DEFAULT_DEMO_DIR = Path("/root/adjoin-mega-runs/jkzone-live-demo-bespin/demo-data")
+DEFAULT_DEMO_DIR = Path(__file__).resolve().parent / "fixtures" / "demo-data"
 
 DEMO_EPISODE_FILENAME = "jk1mpdem.b7bab76a6552.gob"
 DEMO_EPISODE_SHA256 = "b7bab76a6552fed1f5e7fe120625dafb037f21b4645f05914326974fa966bc92"

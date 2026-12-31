@@ -1,0 +1,17 @@
+game,pair,mode,size,host,seconds,v175_score,v176_score,v175_kills,v176_kills,v175_deaths,v176_deaths,v175_stalls,v176_stalls,v175_arrivals,v176_arrivals,v175_kills_minus_score,v176_kills_minus_score,winner,flags
+1,1,nf-guns,1v1,v176,35,0,0,0,0,0,0,0,0,61,31,0,0,draw,
+2,1,nf-guns,1v1,v175,35,0,1,0,1,1,0,0,0,34,31,0,0,v176,
+3,2,nf-guns,2v2,v175,35,3,4,3,4,4,3,0,0,43,53,0,0,v176,
+4,2,nf-guns,2v2,v176,35,2,4,2,4,4,2,0,0,16,49,0,0,v176,score_near_boundary
+5,3,ff-guns,1v1,v176,35,0,1,0,1,1,0,1,0,26,54,0,0,v176,
+6,3,ff-guns,1v1,v175,35,0,2,0,2,2,0,0,0,12,25,0,0,v176,
+7,4,ff-guns,2v2,v175,35,2,1,2,1,1,2,0,1,105,106,0,0,v175,
+8,4,ff-guns,2v2,v176,35,3,3,3,3,3,3,0,2,57,34,0,0,draw,
+9,5,nf-sabers,1v1,v176,35,1,1,1,1,1,1,0,0,26,23,0,0,draw,
+10,5,nf-sabers,1v1,v175,35,0,3,0,3,3,0,0,0,8,18,0,0,v176,
+11,6,nf-sabers,2v2,v175,35,2,2,2,2,2,2,1,0,19,49,0,0,draw,
+12,6,nf-sabers,2v2,v176,35,4,4,4,4,4,4,0,0,17,52,0,0,draw,score_near_boundary
+13,7,ff-sabers,1v1,v176,35,0,2,0,2,2,0,0,1,6,18,0,0,v176,
+14,7,ff-sabers,1v1,v175,35,1,2,1,2,2,1,0,0,19,38,0,0,v176,
+15,8,ff-sabers,2v2,v175,35,2,3,2,3,3,2,0,0,54,23,0,0,v176,"score_near_boundary,team_score_disagreement"
+16,8,ff-sabers,2v2,v176,35,1,2,1,2,2,1,0,0,22,56,0,0,v176,

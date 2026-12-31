@@ -1,0 +1,214 @@
+run,seat,sequence,event
+nk1,jan,0,event=cast t=17.570 goal_z=0.119 anchor_z=0.888
+nk1,jan,1,event=cast t=26.037 goal_z=0.120 anchor_z=0.888
+nk1,jan,2,event=pull t=27.253
+nk1,jan,3,event=release t=27.753 dz=0.908
+nk1,jan,4,event=off t=27.770 gravity=1
+nk1,jan,5,event=cast t=37.586 goal_z=0.001 anchor_z=2.188
+nk1,jan,6,event=pull t=38.903
+nk1,jan,7,event=release t=39.020 dz=0.286
+nk1,jan,8,event=off t=39.036 gravity=1
+nk1,lily,0,event=cast t=1.556 goal_z=-0.303 anchor_z=0.218
+nk1,lily,1,event=pull t=2.773
+nk1,lily,2,event=release t=2.923 dz=0.253
+nk1,lily,3,event=off t=2.940 gravity=1
+nk1,lily,4,event=cast t=45.339 goal_z=0.453 anchor_z=0.656
+nk1,lily,5,event=pull t=46.555
+nk1,lily,6,event=release t=46.722 dz=0.253
+nk1,lily,7,event=off t=46.739 gravity=1
+nk1,lily,8,event=cast t=50.505 goal_z=0.453 anchor_z=0.745
+nk1,lily,9,event=pull t=51.422
+nk1,lily,10,event=release t=51.589 dz=0.267
+nk1,lily,11,event=off t=51.605 gravity=1
+mw2a,jan,0,version=2 event=detected
+mw2a,jan,1,event=ignite t=20.44 z=26.719 vz=-0.02
+mw2a,jan,2,event=engaged t=20.54 z=26.963
+mw2a,jan,3,event=coast t=20.54 dz=0.244 vz=2.71
+mw2a,jan,4,event=off t=22.54 dz=-0.008 ground=1
+mw2a,jan,5,event=ignite t=25.06 z=26.720 vz=0.00
+mw2a,jan,6,event=engaged t=25.14 z=26.839
+mw2a,jan,7,event=coast t=25.14 dz=0.119 vz=1.68
+mw2a,jan,8,event=off t=27.04 dz=-0.210 ground=1
+mw2a,jan,9,version=2 event=detected
+mw2a,jan,10,event=ignite t=35.41 z=26.519 vz=-0.10
+mw2a,jan,11,event=engaged t=35.44 z=26.570
+mw2a,jan,12,event=coast t=35.44 dz=0.051 vz=1.83
+mw2a,jan,13,event=off t=37.14 dz=0.016 ground=1
+mw2a,jan,14,version=2 event=detected
+mw2a,lily,0,version=2 event=detected
+mw2a,lily,1,event=ignite t=1.01 z=26.819 vz=-0.02
+mw2a,lily,2,event=engaged t=1.03 z=26.838
+mw2a,lily,3,event=coast t=1.03 dz=0.019 vz=1.95
+mw2a,lily,4,event=off t=1.33 dz=0.384 ground=1
+mw2a,lily,5,event=ignite t=4.56 z=26.638 vz=-0.23
+mw2a,lily,6,event=engaged t=4.63 z=26.712
+mw2a,lily,7,event=coast t=4.63 dz=0.074 vz=1.50
+mw2a,lily,8,event=off t=6.33 dz=0.060 ground=1
+mw2a,lily,9,event=ignite t=8.53 z=26.665 vz=-0.00
+mw2a,lily,10,event=engaged t=8.63 z=26.789
+mw2a,lily,11,event=coast t=8.63 dz=0.125 vz=1.57
+mw2a,lily,12,event=off t=10.23 dz=0.053 ground=1
+mw2a,lily,13,event=ignite t=14.08 z=26.644 vz=-0.02
+mw2a,lily,14,event=engaged t=14.13 z=26.707
+mw2a,lily,15,event=coast t=14.13 dz=0.063 vz=1.79
+mw2a,lily,16,event=off t=15.73 dz=0.039 ground=1
+mw2a,lily,17,event=ignite t=19.38 z=26.516 vz=-0.10
+mw2a,lily,18,event=engaged t=19.43 z=26.575
+mw2a,lily,19,event=coast t=19.43 dz=0.059 vz=1.71
+mw2a,lily,20,event=off t=20.83 dz=0.163 ground=1
+mw2a,lily,21,event=ignite t=23.64 z=26.809 vz=-0.29
+mw2a,lily,22,event=engaged t=23.73 z=26.890
+mw2a,lily,23,event=coast t=23.73 dz=0.081 vz=1.38
+mw2a,lily,24,event=off t=24.93 dz=0.006 ground=1
+mw2a,lily,25,version=2 event=detected
+mw2a,lily,26,event=ignite t=40.18 z=28.320 vz=0.27
+mw2a,lily,27,event=engaged t=40.23 z=28.397
+mw2a,lily,28,event=coast t=40.23 dz=0.077 vz=2.08
+mw2a,lily,29,event=off t=43.43 dz=-1.740 ground=1
+mw2a,lily,30,event=ignite t=47.68 z=26.518 vz=0.01
+mw2a,lily,31,event=engaged t=47.73 z=26.523
+mw2a,lily,32,event=coast t=47.93 dz=0.171 vz=1.59
+mw3a,jan,0,version=3 event=detected
+mw3a,jan,1,event=ignite t=12.65 z=0.268 vz=-1.58
+mw3a,jan,2,event=engaged t=12.74 z=0.124
+mw3a,jan,3,event=coast t=13.19 dz=-0.391 vz=0.32
+mw3a,jan,4,event=off t=13.44 dz=-0.315 ground=0
+mw3a,jan,5,event=ignite t=24.44 z=-0.247 vz=-0.02
+mw3a,jan,6,event=engaged t=24.54 z=-0.118
+mw3a,jan,7,event=coast t=24.54 dz=0.129 vz=1.46
+mw3a,jan,8,event=off t=25.24 dz=0.102 ground=0
+mw3a,jan,9,event=ignite t=30.64 z=0.292 vz=0.14
+mw3a,jan,10,event=engaged t=30.74 z=0.436
+mw3a,jan,11,event=coast t=30.74 dz=0.144 vz=1.62
+mw3a,jan,12,event=off t=31.44 dz=0.526 ground=0
+mw3a,jan,13,event=ignite t=33.85 z=0.153 vz=-0.02
+mw3a,jan,14,event=engaged t=33.94 z=0.268
+mw3a,jan,15,event=coast t=33.94 dz=0.115 vz=1.52
+mw3a,jan,16,event=off t=34.44 dz=0.787 ground=0
+mw3a,jan,17,event=ignite t=41.49 z=0.154 vz=0.00
+mw3a,jan,18,event=engaged t=41.54 z=0.159
+mw3a,jan,19,event=coast t=41.84 dz=0.246 vz=1.48
+mw3a,jan,20,event=off t=42.24 dz=0.714 ground=0
+mw3a,jan,21,event=ignite t=50.29 z=0.154 vz=-0.01
+mw3a,jan,22,event=engaged t=50.34 z=0.232
+mw3a,jan,23,event=coast t=50.34 dz=0.078 vz=1.69
+mw3a,jan,24,event=off t=50.74 dz=0.690 ground=0
+mw3a,lily,0,version=3 event=detected
+mw3a,lily,1,event=ignite t=13.31 z=0.759 vz=-1.60
+mw3a,lily,2,event=engaged t=13.34 z=0.709
+mw3a,lily,3,event=off t=13.44 dz=-0.134 ground=1
+mw3a,lily,4,event=ignite t=17.59 z=0.268 vz=-1.58
+mw3a,lily,5,event=engaged t=17.64 z=0.184
+mw3a,lily,6,event=coast t=18.13 dz=-0.275 vz=0.40
+mw3a,lily,7,event=off t=18.44 dz=-0.166 ground=0
+mw3a,lily,8,event=ignite t=24.44 z=-0.247 vz=-0.02
+mw3a,lily,9,event=engaged t=24.54 z=-0.118
+mw3a,lily,10,event=coast t=24.54 dz=0.129 vz=1.46
+mw3a,lily,11,event=off t=25.24 dz=0.183 ground=0
+mw3a,lily,12,event=ignite t=28.24 z=-0.247 vz=-0.02
+mw3a,lily,13,event=engaged t=28.34 z=-0.119
+mw3a,lily,14,event=coast t=28.34 dz=0.129 vz=1.46
+mw3a,lily,15,event=off t=28.84 dz=0.698 ground=0
+mw3a,lily,16,event=ignite t=33.04 z=0.278 vz=0.18
+mw3a,lily,17,event=engaged t=33.14 z=0.426
+mw3a,lily,18,event=coast t=33.14 dz=0.148 vz=1.66
+mw3a,lily,19,event=off t=33.84 dz=0.545 ground=0
+mw3a,lily,20,event=ignite t=39.28 z=0.142 vz=-0.02
+mw3a,lily,21,event=engaged t=39.34 z=0.152
+mw3a,lily,22,event=coast t=39.64 dz=0.244 vz=1.46
+mw3a,lily,23,event=off t=40.04 dz=0.770 ground=0
+mw3a,lily,24,event=ignite t=45.86 z=0.153 vz=-0.02
+mw3a,lily,25,event=engaged t=45.94 z=0.268
+mw3a,lily,26,event=coast t=45.94 dz=0.115 vz=1.52
+mw3a,lily,27,event=off t=46.44 dz=0.788 ground=0
+mw3a,lily,28,version=3 event=detected
+20261220-201457-e3f9f6,jan,0,event=cast t=13.587 goal_z=1.120 anchor_z=2.069
+20261220-201457-e3f9f6,jan,1,event=pull t=14.903
+20261220-201457-e3f9f6,jan,2,event=release t=15.003 dz=0.229
+20261220-201457-e3f9f6,jan,3,event=off t=15.020 gravity=1
+20261220-201457-e3f9f6,lily,0,event=cast t=0.954 goal_z=-0.293 anchor_z=0.029
+20261220-201457-e3f9f6,lily,1,event=pull t=2.270
+20261220-201457-e3f9f6,lily,2,event=release t=2.387 dz=0.218
+20261220-201457-e3f9f6,lily,3,event=off t=2.404 gravity=1
+20261220-201457-e3f9f6,lily,4,event=cast t=5.954 goal_z=0.120 anchor_z=0.387
+20261220-201457-e3f9f6,lily,5,event=pull t=7.270
+20261220-201457-e3f9f6,lily,6,event=release t=7.387 dz=0.225
+20261220-201457-e3f9f6,lily,7,event=off t=7.404 gravity=1
+20261220-201457-e3f9f6,lily,8,event=cast t=21.820 goal_z=1.101 anchor_z=1.492
+20261220-201457-e3f9f6,lily,9,event=pull t=22.537
+20261220-201457-e3f9f6,lily,10,event=release t=22.753 dz=0.468
+20261220-201457-e3f9f6,lily,11,event=off t=22.770 gravity=1
+20261220-201457-e3f9f6,lily,12,event=cast t=27.903 goal_z=0.381 anchor_z=1.154
+20261220-201457-e3f9f6,lily,13,event=pull t=29.220
+20261220-201457-e3f9f6,lily,14,event=release t=29.537 dz=0.621
+20261220-201457-e3f9f6,lily,15,event=off t=29.553 gravity=1
+20261220-201556-4bd743,jan,0,version=2 event=detected
+20261220-201556-4bd743,jan,1,event=ignite t=15.89 z=26.493 vz=0.36
+20261220-201556-4bd743,jan,2,event=engaged t=15.94 z=26.577
+20261220-201556-4bd743,jan,3,event=coast t=15.94 dz=0.085 vz=2.19
+20261220-201556-4bd743,jan,4,event=off t=17.64 dz=0.017 ground=1
+20261220-201556-4bd743,jan,5,version=2 event=detected
+20261220-201556-4bd743,lily,0,version=2 event=detected
+20261220-201556-4bd743,lily,1,event=ignite t=8.36 z=26.819 vz=-0.02
+20261220-201556-4bd743,lily,2,event=engaged t=8.44 z=26.936
+20261220-201556-4bd743,lily,3,event=coast t=8.44 dz=0.117 vz=1.66
+20261220-201556-4bd743,lily,4,event=off t=8.84 dz=0.410 ground=1
+20261220-201556-4bd743,lily,5,event=ignite t=14.54 z=26.568 vz=-0.24
+20261220-201556-4bd743,lily,6,event=engaged t=14.64 z=26.678
+20261220-201556-4bd743,lily,7,event=coast t=14.64 dz=0.110 vz=1.40
+20261220-201556-4bd743,lily,8,event=off t=16.04 dz=0.115 ground=1
+20261220-201556-4bd743,lily,9,event=ignite t=18.31 z=26.616 vz=0.19
+20261220-201556-4bd743,lily,10,event=engaged t=18.34 z=26.676
+20261220-201556-4bd743,lily,11,event=coast t=18.34 dz=0.061 vz=2.12
+20261220-201556-4bd743,lily,12,event=off t=20.44 dz=-0.010 ground=1
+20261220-201556-4bd743,lily,13,event=ignite t=22.46 z=26.513 vz=-0.52
+20261220-201556-4bd743,lily,14,event=engaged t=22.54 z=26.492
+20261220-201556-4bd743,lily,15,event=coast t=22.84 dz=0.218 vz=1.72
+20261220-201556-4bd743,lily,16,event=off t=24.14 dz=0.158 ground=1
+20261220-201556-4bd743,lily,17,version=2 event=detected
+20261220-201556-4bd743,lily,18,event=ignite t=30.06 z=26.715 vz=-0.02
+20261220-201556-4bd743,lily,19,event=engaged t=30.14 z=26.831
+20261220-201556-4bd743,lily,20,event=coast t=30.14 dz=0.117 vz=1.66
+20261220-201556-4bd743,lily,21,event=off t=31.64 dz=0.097 ground=1
+20261220-201556-4bd743,lily,22,event=ignite t=33.86 z=26.819 vz=-0.02
+20261220-201556-4bd743,lily,23,event=engaged t=33.94 z=26.936
+20261220-201556-4bd743,lily,24,event=coast t=33.94 dz=0.117 vz=1.66
+20261220-201556-4bd743,lily,25,event=off t=35.44 dz=-0.115 ground=1
+20261220-201636-5d643c,jan,0,version=3 event=detected
+20261220-201636-5d643c,jan,1,event=ignite t=3.52 z=1.476 vz=-1.57
+20261220-201636-5d643c,jan,2,event=engaged t=3.53 z=1.449
+20261220-201636-5d643c,jan,3,event=coast t=4.05 dz=-0.143 vz=0.87
+20261220-201636-5d643c,jan,4,event=off t=4.33 dz=0.089 ground=0
+20261220-201636-5d643c,jan,5,event=ignite t=24.92 z=0.278 vz=-1.56
+20261220-201636-5d643c,jan,6,event=engaged t=24.93 z=0.249
+20261220-201636-5d643c,jan,7,event=coast t=25.45 dz=-0.163 vz=0.87
+20261220-201636-5d643c,jan,8,event=off t=25.73 dz=0.068 ground=0
+20261220-201636-5d643c,jan,9,event=ignite t=30.82 z=-0.247 vz=-0.02
+20261220-201636-5d643c,jan,10,event=engaged t=30.83 z=-0.216
+20261220-201636-5d643c,jan,11,event=coast t=30.83 dz=0.031 vz=1.81
+20261220-201636-5d643c,jan,12,event=off t=31.33 dz=0.657 ground=0
+20261220-201636-5d643c,lily,0,version=3 event=detected
+20261220-201636-5d643c,lily,1,event=ignite t=0.50 z=-0.184 vz=-0.01
+20261220-201636-5d643c,lily,2,event=engaged t=0.52 z=-0.155
+20261220-201636-5d643c,lily,3,event=coast t=0.52 dz=0.029 vz=1.79
+20261220-201636-5d643c,lily,4,event=off t=1.02 dz=0.762 ground=0
+20261220-201636-5d643c,lily,5,event=ignite t=12.67 z=-0.247 vz=-0.02
+20261220-201636-5d643c,lily,6,event=engaged t=12.72 z=-0.176
+20261220-201636-5d643c,lily,7,event=coast t=12.72 dz=0.071 vz=1.63
+20261220-201636-5d643c,lily,8,event=off t=13.52 dz=0.246 ground=0
+20261220-201636-5d643c,lily,9,event=ignite t=16.82 z=-0.247 vz=-0.02
+20261220-201636-5d643c,lily,10,event=engaged t=16.92 z=-0.124
+20261220-201636-5d643c,lily,11,event=coast t=16.92 dz=0.123 vz=1.41
+20261220-201636-5d643c,lily,12,event=off t=17.42 dz=0.663 ground=0
+20261220-201636-5d643c,lily,13,event=ignite t=20.75 z=0.293 vz=0.16
+20261220-201636-5d643c,lily,14,event=engaged t=20.82 z=0.392
+20261220-201636-5d643c,lily,15,event=coast t=20.82 dz=0.099 vz=1.74
+20261220-201636-5d643c,lily,16,event=off t=21.52 dz=0.473 ground=0
+20261220-201636-5d643c,lily,17,event=ignite t=23.84 z=0.153 vz=-0.02
+20261220-201636-5d643c,lily,18,event=engaged t=23.92 z=0.262
+20261220-201636-5d643c,lily,19,event=coast t=23.92 dz=0.109 vz=1.47
+20261220-201636-5d643c,lily,20,event=off t=24.42 dz=0.760 ground=0
+20261220-201636-5d643c,lily,21,event=ignite t=31.99 z=0.153 vz=-0.02
+20261220-201636-5d643c,lily,22,event=engaged t=32.02 z=0.199
+20261220-201636-5d643c,lily,23,event=coast t=32.02 dz=0.046 vz=1.72
+20261220-201636-5d643c,lily,24,event=off t=32.82 dz=0.617 ground=0

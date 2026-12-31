@@ -1,0 +1,9 @@
+pair,mode,size,count,v175_wins,draws,v176_wins,v175_score,v176_score,v175_kills,v176_kills,v175_deaths,v176_deaths,v175_kills_minus_score,v176_kills_minus_score,v175_stalls,v176_stalls,v175_arrivals,v176_arrivals,winner,flagged_legs
+1,nf-guns,1v1,2,0,1,1,0,1,0,1,1,0,0,0,0,0,95,62,v176,0
+2,nf-guns,2v2,2,0,0,2,5,8,5,8,8,5,0,0,0,0,59,102,v176,1
+3,ff-guns,1v1,2,0,0,2,0,3,0,3,3,0,0,0,1,0,38,79,v176,0
+4,ff-guns,2v2,2,1,1,0,5,4,5,4,4,5,0,0,0,3,162,140,v175,0
+5,nf-sabers,1v1,2,0,1,1,1,4,1,4,4,1,0,0,0,0,34,41,v176,0
+6,nf-sabers,2v2,2,0,2,0,6,6,6,6,6,6,0,0,1,0,36,101,draw,1
+7,ff-sabers,1v1,2,0,0,2,1,4,1,4,4,1,0,0,0,1,25,56,v176,0
+8,ff-sabers,2v2,2,0,0,2,3,5,3,5,5,3,0,0,0,0,76,79,v176,1
